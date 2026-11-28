@@ -478,7 +478,8 @@ test('auth connections create / update: a bad invocation is refused before any r
       'abc'
     ],
     ['auth', 'connections', 'create', '-n', 'x', '-t', 'not_a_type'],
-    ['auth', 'connections', 'update', 'email']
+    ['auth', 'connections', 'update', 'email'],
+    ['auth', 'connections', 'update', 'email', '--name', ' ']
   ]) {
     const { code, stderr } = await run(args, NONINTERACTIVE)
     t.is(code, 1, args.join(' '))

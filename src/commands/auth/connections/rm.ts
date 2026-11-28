@@ -30,7 +30,7 @@ export const connections_rm: CommandModule<unknown, ConnectionsRmArgs> = {
       .showHelpOnFail(false) as any,
   handler: withAuthHints(async args => {
     const api = await requireAuthAdmin(args)
-    const found = await find_connection(api, args.connection)
+    const { found } = await find_connection(api, args.connection)
 
     const go = await confirm({
       message: `Delete connection "${found.connection_name}" (${found.id})? Its users can no longer log in with it — \`disable\` is the reversible way.`,

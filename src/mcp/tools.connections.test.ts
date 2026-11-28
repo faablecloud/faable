@@ -91,3 +91,27 @@ test('update_auth_connection turns it on or off', t => {
     '--enabled'
   ])
 })
+
+test('create_auth_connection: Apple takes its team and key ids, the .p8 key on stdin', t => {
+  const def = tool('create_auth_connection')
+  const a = {
+    name: 'apple',
+    type: 'apple',
+    client_id: 'com.acme.web',
+    client_secret: '-----BEGIN PRIVATE KEY-----\nk\n-----END PRIVATE KEY-----',
+    apple_team_id: 'ABCDE12345',
+    apple_key_id: 'XYZ9876543'
+  }
+  const flags = def.flags(a)
+  t.false(flags.some(f => f.includes('PRIVATE KEY')))
+  t.true(flags.includes('--apple-team-id=ABCDE12345'))
+  t.true(flags.includes('--apple-key-id=XYZ9876543'))
+  t.is(def.stdin!(a), a.client_secret)
+  // Without them nothing Apple-specific travels (and the CLI refuses them on
+  // other types).
+  t.false(
+    def
+      .flags({ name: 'google', type: 'google_oauth2' })
+      .some(f => f.startsWith('--apple-'))
+  )
+})

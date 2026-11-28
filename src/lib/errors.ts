@@ -16,7 +16,7 @@ export type CliErrorCode =
   | 'confirmation_required' // a prompt nobody can answer (no TTY, no --yes)
   | 'app_required' // the command needs --app and could not infer one
   | 'project_required' // several projects and none chosen: --project
-  | 'name_taken' // creating an app with the name of one already in the project
+  | 'name_taken' // the name is another app's in the project, or another connection's in the tenant
   | 'operation_failed' // a queued operation (a volume backup, restore…) ended failed
   | 'usage' // bad invocation: unknown command, missing argument…
   | 'domain_taken' // 409, the api's code: the hostname is already registered

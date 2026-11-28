@@ -2089,7 +2089,7 @@ export const TOOLS: ToolDef[] = [
     name: 'create_auth_connection',
     title: 'Add a login method',
     description:
-      'Create a login method (connection) in the Auth tenant: `passwordless_email` (a code by email), `database` (username and password), a social provider (google_oauth2, github, microsoft, apple…) or `oidc` (any OpenID Connect identity provider, with `issuer`, `client_id` and `client_secret`). A new tenant has none, and its apps fail at login with "has no login method available" until one exists. Google, GitHub and Microsoft work without a client_id (Faable\'s shared app). Every app of the tenant offers it unless it removed it (update_auth_client_login). Check list_auth_connections first so you do not create a duplicate.',
+      'Create a login method (connection) in the Auth tenant: `passwordless_email` (a code by email), `database` (username and password), a social provider (google_oauth2, github, microsoft, apple…) or `oidc` (any OpenID Connect identity provider, with `issuer`, `client_id` and `client_secret`). Apple takes `client_id` (its Services ID), the .p8 key as `client_secret`, `apple_team_id` and `apple_key_id`. A new tenant has none, and its apps fail at login with "has no login method available" until one exists. Google, GitHub and Microsoft work without a client_id (Faable\'s shared app). Every app of the tenant offers it unless it removed it (update_auth_client_login). Check list_auth_connections first so you do not create a duplicate.',
     input: {
       name: z
         .string()
@@ -2109,6 +2109,16 @@ export const TOOLS: ToolDef[] = [
           "Social/oidc: the client secret of the user's own OAuth app (Apple: the .p8 key). Sent on stdin; never returned"
         ),
       issuer: z.string().optional().describe('oidc: the issuer URL'),
+      apple_team_id: z
+        .string()
+        .optional()
+        .describe('apple: the Apple Developer Team ID'),
+      apple_key_id: z
+        .string()
+        .optional()
+        .describe(
+          "apple: the Key ID of the .p8 key passed as client_secret. Faable signs Apple's client secret with that key"
+        ),
       scope: z
         .array(z.string())
         .max(30)
@@ -2132,6 +2142,8 @@ export const TOOLS: ToolDef[] = [
       // The secret goes on stdin, never in argv.
       ...(a.client_secret ? ['--client-secret-file', '-'] : []),
       ...optText('--issuer', a.issuer),
+      ...optText('--apple-team-id', a.apple_team_id),
+      ...optText('--apple-key-id', a.apple_key_id),
       ...(a.scope ?? []).flatMap((s: string) => [`--scope=${s}`]),
       ...(a.disable_signup === undefined
         ? []

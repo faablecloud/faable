@@ -5,7 +5,7 @@ import { log } from '../../../log'
 import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json } from '../render'
 import { public_connection } from './body'
-import { find_connection } from './resolve'
+import { find_connection, new_connection_name } from './resolve'
 
 interface ConnectionsUpdateArgs extends TenantArgs {
   connection: string
@@ -25,9 +25,20 @@ const apply = async (
   patch: { enabled?: boolean; connection_name?: string }
 ) => {
   const api = await requireAuthAdmin(args)
-  const found = await find_connection(api, args.connection)
+  const { found, all } = await find_connection(api, args.connection)
+  const body =
+    patch.connection_name === undefined
+      ? patch
+      : {
+          ...patch,
+          connection_name: new_connection_name(
+            all,
+            found.id,
+            patch.connection_name
+          )
+        }
   const updated = public_connection(
-    await api.connectionUpdate(found.id, patch as any)
+    await api.connectionUpdate(found.id, body as any)
   )
   if (args.json) return print_json(updated)
   log.info(
@@ -62,6 +73,10 @@ export const connections_update: CommandModule<unknown, ConnectionsUpdateArgs> =
       const patch = {
         ...(args.enabled !== undefined ? { enabled: args.enabled } : {}),
         ...(args.name !== undefined ? { connection_name: args.name } : {})
+      }
+      // Before any request, like the other bad invocations.
+      if (args.name !== undefined && !args.name.trim()) {
+        throw new CliError('usage', 'The new connection name is empty.')
       }
       if (Object.keys(patch).length === 0) {
         throw new CliError(
