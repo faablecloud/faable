@@ -17,11 +17,11 @@ export const find_connection = async (
 }
 
 /**
- * The name a connection is renamed to, trimmed, or a CliError. The auth
- * server only refuses a taken name on create, so a rename could leave two
- * connections with one name: every lookup by that name would then fail as
- * ambiguous, and creating it again would answer `already_exists`. Compared
- * case-insensitively, as `resolve_connection` looks names up.
+ * The name a connection is renamed to, trimmed, or a CliError. Until
+ * faablecloud/auth#81 the auth server never refused a taken name, so a rename
+ * could leave two connections with one name, and every lookup by that name
+ * would then fail as ambiguous. Compared case-insensitively, as
+ * `resolve_connection` looks names up (the server compares exactly).
  */
 export const new_connection_name = (
   all: ConnectionRef[],
