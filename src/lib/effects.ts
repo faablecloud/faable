@@ -145,6 +145,13 @@ export const EFFECTS: Record<string, EffectRule> = {
   'auth sessions list': R,
   'auth sessions revoke': W,
   'auth connections list': R,
+  'auth connections create': W,
+  'auth connections update': W,
+  'auth connections enable': W,
+  // Reversible: the connection and its identities stay.
+  'auth connections disable': W,
+  // Its identities and database credentials go with it (auth cascades).
+  'auth connections rm': D,
   'auth webhooks list': R,
   'auth webhooks get': R,
   'auth webhooks create': W,
