@@ -61,6 +61,7 @@ export const EFFECTS: Record<string, EffectRule> = {
   'deploy domains attach': W,
   'deploy domains check': R,
   'deploy domains redirect': W,
+  'deploy domains https-redirect': W,
   'deploy domains rm': D,
   'deploy waf list': R,
   'deploy waf block': W,

@@ -89,6 +89,9 @@ export interface FaableApp {
   // needs a paid plan): it does not run, and its in-flight builds are
   // CANCELED with this reason.
   disabled_reason?: string | null
+  // Plain HTTP to its faable.link and to the domains that follow it is
+  // redirected to HTTPS on the same host (new apps: on; older apps: off).
+  https_redirect?: boolean
   status?: {
     phase: string
     deployment: string | null
@@ -264,6 +267,8 @@ export interface FaableDomain {
   redirect_status?: number
   // False: search engines are told not to index it.
   indexable?: boolean
+  // HTTP→HTTPS on this host; null = follow the app's `https_redirect`.
+  https_redirect?: boolean | null
   // Outcome of the DNS verification worker's latest check. `dns_expected`
   // carries the CNAME target(s) the user must configure — the same
   // `<domain.id>.faable.link` the dashboard instructions show.
@@ -1415,7 +1420,11 @@ export class FaableApi<T = any> {
   async updateDomain(
     domain_id: string,
     team: string,
-    params: { app_id?: string | null; redirect?: string | null }
+    params: {
+      app_id?: string | null
+      redirect?: string | null
+      https_redirect?: boolean | null
+    }
   ) {
     return data(
       this.client.post<FaableDomain>(`/domain/${domain_id}`, params, {

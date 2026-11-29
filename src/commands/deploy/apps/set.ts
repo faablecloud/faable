@@ -12,6 +12,7 @@ interface AppsSetArgs {
   rootDir?: string
   mode?: (typeof MODES)[number]
   gitlabProject?: string
+  httpsRedirect?: 'on' | 'off'
   json?: boolean
 }
 
@@ -50,15 +51,22 @@ export const apps_set: CommandModule<unknown, AppsSetArgs> = {
         description:
           'GitLab project ID (the number on its page) whose CI may deploy this app without an API key ("" revokes it)'
       })
-      .check(({ branch, rootDir, mode, gitlabProject }: any) => {
+      .option('https-redirect', {
+        type: 'string',
+        choices: ['on', 'off'],
+        description:
+          'Redirect plain HTTP to HTTPS on the same host, for the faable.link and the domains that follow the app (GET → 301, other methods → 308)'
+      })
+      .check(({ branch, rootDir, mode, gitlabProject, httpsRedirect }: any) => {
         if (
           branch === undefined &&
           rootDir === undefined &&
           mode === undefined &&
-          gitlabProject === undefined
+          gitlabProject === undefined &&
+          httpsRedirect === undefined
         ) {
           throw new Error(
-            'Nothing to change: pass --branch, --root-dir, --mode or --gitlab-project.'
+            'Nothing to change: pass --branch, --root-dir, --mode, --gitlab-project or --https-redirect.'
           )
         }
         if (gitlabProject && !/^[0-9]+$/.test(String(gitlabProject))) {
@@ -70,6 +78,10 @@ export const apps_set: CommandModule<unknown, AppsSetArgs> = {
       })
       .example('$0 deploy apps set --branch release', 'Deploy from "release"')
       .example('$0 deploy apps set --root-dir apps/web', 'A monorepo app')
+      .example(
+        '$0 deploy apps set --https-redirect on',
+        'http:// to https:// on the same host'
+      )
       .example(
         '$0 deploy apps set --gitlab-project 12345678',
         'Let that GitLab project deploy keyless'
@@ -106,8 +118,27 @@ export const apps_set: CommandModule<unknown, AppsSetArgs> = {
       )
     }
 
+    if (args.httpsRedirect !== undefined) {
+      const on = args.httpsRedirect === 'on'
+      await ctx.api.updateApp(app_id, { https_redirect: on })
+      log.info(
+        on
+          ? '🔒 Plain HTTP now redirects to HTTPS on the same host (domains set to "inherit" follow). Takes effect within a couple of minutes.'
+          : '🔓 Plain HTTP is served without a redirect (domains set to "on" still redirect).'
+      )
+    }
+
     const app = await ctx.api.getApp(app_id)
     if (args.json) return print_json(app)
+    // The redirect is live config, not deploy config: nothing to trigger.
+    if (
+      args.httpsRedirect !== undefined &&
+      args.branch === undefined &&
+      args.rootDir === undefined &&
+      args.mode === undefined &&
+      args.gitlabProject === undefined
+    )
+      return
     log.info(
       `Applies to the next deploy of ${app.name}. Start one now with: faable deploy trigger -a ${app.id}`
     )
