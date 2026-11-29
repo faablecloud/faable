@@ -1464,6 +1464,61 @@ export const TOOLS: ToolDef[] = [
     example: { fqdn: 'www.example.com', target: 'example.com' }
   },
   {
+    name: 'set_app_https_redirect',
+    title: 'Redirect HTTP to HTTPS for an app',
+    description:
+      "Turn on or off the redirect of plain HTTP to HTTPS on the same host, path and query (GET → 301, other methods → 308) for an app's faable.link and every custom domain that follows the app (set_domain_https_redirect can override one). New apps have it on. Takes effect within a couple of minutes; the app does not restart.",
+    input: {
+      app,
+      project,
+      on: z.boolean().describe('true: redirect plain HTTP; false: serve it')
+    },
+    command: ['deploy', 'apps', 'set'],
+    flags: a => ['--https-redirect', a.on ? 'on' : 'off', ...target(a)],
+    write: true,
+    shape: (d: any) => ({
+      id: d.id,
+      name: d.name,
+      url: d.url,
+      https_redirect: d.https_redirect ?? false
+    }),
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
+    example: { app: 'web', on: true }
+  },
+  {
+    name: 'set_domain_https_redirect',
+    title: 'Redirect HTTP to HTTPS on a domain',
+    description:
+      "A custom domain's own HTTP→HTTPS setting: `on` always redirects plain HTTP to HTTPS on the same host, `off` never does, `inherit` follows the app (the default). Not set_domain_redirect, which sends a domain to another one. A domain without a certificate yet is not redirected.",
+    input: {
+      app: optional_app,
+      project,
+      fqdn: z.string().describe('The domain, e.g. shop.example.com'),
+      value: z.enum(['on', 'off', 'inherit'])
+    },
+    command: ['deploy', 'domains', 'https-redirect'],
+    flags: a => [a.fqdn, a.value, ...app_or_project(a)],
+    write: true,
+    shape: (d: any) => ({
+      id: d.id,
+      fqdn: d.fqdn,
+      app_id: d.app_id ?? null,
+      https_redirect: d.https_redirect ?? null
+    }),
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
+    example: { fqdn: 'shop.example.com', value: 'on' }
+  },
+  {
     name: 'add_waf_rule',
     title: 'Add a firewall rule',
     description:
