@@ -41,7 +41,10 @@ import { TOOLS, product_of } from './tools'
 //   POST /mcp/<project>    pinned to one project (id, name or slug)
 //   ?mode=write            also the reversible writes
 //   ?mode=code             Code Mode: `search` + `execute` (code_mode.ts);
-//                          ?mode=code,write with the writes
+//                          ?mode=code,write with the writes. The default
+//                          for an API key since 01-12; an OAuth connection
+//                          (claude.ai, ChatGPT) keeps the tools by default
+//   ?mode=tools            the tool catalog instead (?mode=tools,write)
 //   ?readonly=1            reads only — not even deploy_app
 
 export const PUBLIC_URL = 'https://mcp.faable.com'
@@ -93,6 +96,16 @@ export const modes_of = (url: URL) =>
       .map(m => m.trim())
       .filter(Boolean)
   )
+
+// Code Mode or the tool catalog. An API key (Claude Code, Cursor, agents)
+// gets Code Mode unless it asks for `tools`: two tools weigh ~0.8K tokens of
+// context against ~8.6K for the 34 reads and ~21K with the writes, and the
+// eval answered as well (arch/deploy/cli-code-mode-plan.md, F5). An OAuth
+// connection keeps the catalog unless it asks for `code`: the directory
+// listings of Claude and ChatGPT were reviewed with those tools, and inside
+// `execute` writes are not confirmed one by one.
+export const code_mode_of = (modes: Set<string>, oauth: boolean) =>
+  modes.has('code') || (!oauth && !modes.has('tools'))
 
 // /mcp → {}, /mcp/<project> → { project }; anything else → null.
 export const route_of = (pathname: string): { project?: string } | null => {
@@ -254,7 +267,7 @@ export const llms_txt = (base = PUBLIC_URL) =>
     `- \`${base}/mcp/<project>\` pins every call to one project.`,
     '- `?mode=write` adds the reversible writes (create apps, set secrets, add domains, retry or cancel builds, change deploy settings, rotate a Challenge secret). Nothing is ever deleted.',
     '- `?readonly=1` exposes reads only.',
-    '- `?mode=code` is Code Mode: two tools instead of the list below — `search` returns the TypeScript signatures of Faable CLI commands, and `execute` runs JavaScript that calls them as `faable.deploy.apps.list({ latest: true })` in a sandbox (QuickJS, no network or files), so one call can loop over every app. `?mode=code,write` adds the reversible writes.',
+    '- Code Mode: two tools instead of the list below — `search` returns the TypeScript signatures of Faable CLI commands, and `execute` runs JavaScript that calls them as `faable.deploy.apps.list({ latest: true })` in a sandbox (QuickJS, no network or files), so one call can loop over every app. It is the default with an API key (`?mode=tools` lists the tools instead); with OAuth, ask for it with `?mode=code`. `?mode=code,write` adds the reversible writes.',
     '- Local alternative, no key: `npx -y @faable/faable mcp` (uses `faable login`).',
     '',
     '## Tools',
@@ -425,7 +438,7 @@ export const create_http_server = (opts: HttpOptions) => {
       const writes = modes.has('write') || !!granted
       const server = create_server({
         hosted: true,
-        code: modes.has('code'),
+        code: code_mode_of(modes, !!granted),
         granted,
         writes,
         readonly: ['1', 'true'].includes(

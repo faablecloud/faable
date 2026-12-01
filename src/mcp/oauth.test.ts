@@ -302,7 +302,7 @@ test.serial('API keys keep working next to OAuth', async t => {
   const api = await start_api()
   const mcp = await start_mcp(api.url)
   try {
-    const c = await client_for(`${mcp.url}/mcp`, 'fk_live_alice001')
+    const c = await client_for(`${mcp.url}/mcp?mode=tools`, 'fk_live_alice001')
     const r: any = await c.callTool({ name: 'list_apps', arguments: {} })
     t.falsy(r.isError)
     await c.close()

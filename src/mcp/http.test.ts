@@ -9,6 +9,7 @@ import { APP, PROJECT, start_api } from '../test/stub_api'
 import {
   api_key_of,
   child_env,
+  code_mode_of,
   create_http_server,
   modes_of,
   route_of
@@ -116,8 +117,8 @@ test.serial("each call goes to the api with the caller's own key", async t => {
   const api = await start_api()
   const mcp = await start_mcp(api.url)
   const [a, b] = await Promise.all([
-    client_for(`${mcp.url}/mcp`, 'fk_live_alice001'),
-    client_for(`${mcp.url}/mcp`, 'fk_live_bob00002')
+    client_for(`${mcp.url}/mcp?mode=tools`, 'fk_live_alice001'),
+    client_for(`${mcp.url}/mcp?mode=tools`, 'fk_live_bob00002')
   ])
   try {
     // Concurrent, interleaved: each child carries its own caller's key.
@@ -164,16 +165,19 @@ test.serial('the URL picks the catalog and pins the project', async t => {
     return tools.map(x => x.name)
   }
   try {
-    const plain = await names('')
+    // An API key gets Code Mode unless it asks for the tools (01-12).
+    t.deepEqual((await names('')).sort(), ['execute', 'search'])
+    t.deepEqual((await names('?mode=write')).sort(), ['execute', 'search'])
+    const plain = await names('?mode=tools')
     t.true(plain.includes('deploy_app'))
     t.false(plain.includes('set_secrets'))
-    t.true((await names('?mode=write')).includes('set_secrets'))
-    const readonly = await names('?readonly=1')
+    t.true((await names('?mode=tools,write')).includes('set_secrets'))
+    const readonly = await names('?mode=tools&readonly=1')
     t.false(readonly.includes('deploy_app'))
     t.true(readonly.includes('get_build_logs'))
 
     const pinned = await client_for(
-      `${mcp.url}/mcp/${PROJECT}`,
+      `${mcp.url}/mcp/${PROJECT}?mode=tools`,
       'fk_live_alice001'
     )
     const r = await pinned.callTool({
@@ -243,6 +247,18 @@ test.serial(
     }
   }
 )
+
+test('Code Mode is the default for an API key, the tools for OAuth', t => {
+  const code = (q: string, oauth: boolean) =>
+    code_mode_of(modes_of(new URL(`http://x/mcp${q}`)), oauth)
+  t.true(code('', false))
+  t.true(code('?mode=write', false))
+  t.false(code('?mode=tools', false))
+  t.false(code('?mode=tools,write', false))
+  t.false(code('', true))
+  t.false(code('?mode=write', true))
+  t.true(code('?mode=code', true))
+})
 
 test('?mode= takes a list: code, write or both', t => {
   const m = (q: string) => [...modes_of(new URL(`http://x/mcp${q}`))].sort()
