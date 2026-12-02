@@ -102,6 +102,51 @@ const organization_create: CommandModule<
   }
 }
 
+const organization_delete: CommandModule<
+  unknown,
+  { organization: string; yes?: boolean }
+> = {
+  command: 'delete <organization>',
+  describe:
+    'Delete an organization: its projects become personal (none is deleted)',
+  builder: yargs =>
+    yargs
+      .positional('organization', { type: 'string', demandOption: true })
+      .option('yes', {
+        type: 'boolean',
+        alias: 'y',
+        description: 'Skip the confirmation prompt'
+      })
+      .example(
+        '$0 organization projects add Kirbic Ciapol && $0 organization delete "Moebia SL"',
+        'Move its projects to another organization first, then delete it'
+      )
+      .showHelpOnFail(false) as any,
+  handler: async args => {
+    const { api } = await requireApi()
+    const org = await api.getOrganization(
+      await resolveOrganization(api, args.organization)
+    )
+    // What goes with it, so the prompt says what is lost.
+    const losing = [
+      org.projects.length &&
+        `${org.projects.length} project(s) become personal (${project_names(org)})`,
+      org.domains?.length && `its domains (${org.domains.length})`,
+      org.idp && 'its identity provider becomes a plain connection',
+      org.require_sso && '«Require SSO» is turned off'
+    ].filter(Boolean)
+    const go = await confirm({
+      message: `Delete ${org.name} (${org.id})?${
+        losing.length ? ` ${losing.join('; ')}.` : ''
+      }`,
+      yes: args.yes
+    })
+    if (!go) return log.info('Cancelled.')
+    await api.deleteOrganization(org.id)
+    log.info(`✅ Organization ${org.name} (${org.id}) deleted`)
+  }
+}
+
 interface ProjectArgs {
   organization: string
   project_ref: string
@@ -228,12 +273,13 @@ const organization_admins: CommandModule = {
 
 export const organization: CommandModule = {
   command: ['organization', 'org'],
-  describe: 'Group projects under a company (list, get, create, projects, admins)',
+  describe: 'Group projects under a company (list, get, create, delete, projects, admins)',
   builder: yargs =>
     yargs
       .command(organization_list)
       .command(organization_get)
       .command(organization_create)
+      .command(organization_delete)
       .command(organization_projects)
       .command(organization_admins)
       .demandCommand(1)

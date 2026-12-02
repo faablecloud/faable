@@ -183,6 +183,8 @@ export const EFFECTS: Record<string, EffectRule> = {
   'organization list': R,
   'organization get': R,
   'organization create': W,
+  // Irreversible: its domains, auto-join and «Require SSO» go with it.
+  'organization delete': D,
   'organization projects add': W,
   'organization projects rm': W,
   'organization admins add': W,

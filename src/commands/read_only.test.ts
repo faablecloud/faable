@@ -65,6 +65,7 @@ const WRITES: string[][] = [
   ['deploy', 'launch', '--app', APP.id, '--workdir', '.'],
   ['deploy', '--app', APP.id, '--workdir', '.'],
   ['org', 'admins', 'rm', 'org_x', 'user_x'],
+  ['org', 'delete', 'org_x', '--yes'],
   [
     'deploy',
     'waf',
