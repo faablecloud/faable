@@ -332,6 +332,14 @@ test('organization: by name, and the removals need --yes', async t => {
       `DELETE /organization/${ORGANIZATION.id}/project/${PROJECT}`
     ])
 
+    const writes = api.writes.length
+    const unconfirmed = await run(['org', 'delete', 'Acme SL'], env)
+    t.is(unconfirmed.code, 1)
+    t.is(error_of(unconfirmed.stderr).code, 'confirmation_required')
+    t.is(api.writes.length, writes, 'nothing reached the api')
+    t.is((await run(['org', 'delete', 'Acme SL', '--yes'], env)).code, 0)
+    t.is(api.writes.at(-1), `DELETE /organization/${ORGANIZATION.id}`)
+
     const missing = await run(['org', 'get', 'Nope'], env)
     t.is(error_of(missing.stderr).code, 'not_found')
   } finally {

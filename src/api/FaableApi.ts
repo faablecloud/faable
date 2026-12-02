@@ -499,7 +499,11 @@ export type FaableOrganization = {
   slug: string
   is_admin: boolean
   projects: { id: string; name: string }[]
+  require_sso?: boolean
+  // Only for its admins.
   admins?: string[]
+  domains?: unknown[]
+  idp?: { id: string; name: string } | null
 }
 
 // A published blueprint of the catalogue (api GET /catalog/blueprints).
@@ -771,6 +775,12 @@ export class FaableApi<T = any> {
         project_id
       })
     )
+  }
+
+  // Its projects become personal again; none is deleted and nobody loses
+  // access. Its domains, auto-join and «Require SSO» go with it.
+  async deleteOrganization(id: string) {
+    return data(this.client.delete(`/organization/${id}`))
   }
 
   async addOrganizationProject(id: string, project_id: string) {
