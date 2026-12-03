@@ -84,6 +84,10 @@ export const EFFECTS: Record<string, EffectRule> = {
   'deploy databases info': R,
   // Creates a billed database (idempotent: a second call finds it).
   'deploy databases create': W,
+  // Another app uses it too, or stops using it (D-13): its variables come
+  // or go, and it restarts. Linking again brings them back.
+  'deploy databases link': W,
+  'deploy databases unlink': W,
   'deploy volumes list': R,
   'deploy volumes ls': R,
   'deploy volumes get': R,
