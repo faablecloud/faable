@@ -427,8 +427,10 @@ export type FaableVolumeEntry = {
 export type FaableDatabase = {
   id: string
   app_id: string
-  engine: 'mariadb' | 'postgres'
+  engine: 'mariadb' | 'postgres' | 'redis'
   state: 'provisioning' | 'ready' | 'failed' | 'retained'
+  // Every app of the project that uses it, the owner first (D-13).
+  app_ids?: string[]
   tier?: string
   connections?: number | null
   retain_until?: string | null
@@ -1242,13 +1244,34 @@ export class FaableApi<T = any> {
   async attachDatabase(
     team: string,
     app_id: string,
-    body: { engine?: 'mariadb' | 'postgres'; tier?: string }
+    body: { engine?: 'mariadb' | 'postgres' | 'redis'; tier?: string }
   ) {
     return data(
       this.client.post<FaableDatabase>(`/app/${app_id}/database`, body, {
         headers: projectHeader(team),
         timeout: 120_000
       })
+    )
+  }
+
+  /** Another app of the project uses it too (D-13): same connection. */
+  async linkDatabase(team: string, database_id: string, app_id: string) {
+    return data(
+      this.client.post<FaableDatabase>(
+        `/database/${database_id}/link`,
+        { app_id },
+        { headers: projectHeader(team), timeout: 60_000 }
+      )
+    )
+  }
+
+  /** The app stops using it: its variables go, and it restarts. */
+  async unlinkDatabase(team: string, database_id: string, app_id: string) {
+    return data(
+      this.client.delete<FaableDatabase>(
+        `/database/${database_id}/link/${app_id}`,
+        { headers: projectHeader(team), timeout: 60_000 }
+      )
     )
   }
 
