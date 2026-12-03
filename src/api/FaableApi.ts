@@ -22,6 +22,10 @@ const CREDENTIAL_ERRORS = new Set([
   'invalid_apikey',
   'apikey_expired'
 ])
+
+// POST /installation answers once the installation exists (createInstallation).
+export const INSTALL_TIMEOUT_MS = 180_000
+
 export const is_credential_error = (code: string | undefined) =>
   !code || CREDENTIAL_ERRORS.has(code)
 
@@ -1500,7 +1504,11 @@ export class FaableApi<T = any> {
   ) {
     return data(
       this.client.post<FaableInstallation>(`/installation`, params, {
-        headers: projectHeader(project)
+        headers: projectHeader(project),
+        // The api answers once the app, its volume and its database exist:
+        // a Postgres one alone may take 90 s to be ready. With the client's
+        // 10 s the call failed while the installation went on being created.
+        timeout: INSTALL_TIMEOUT_MS
       })
     )
   }
