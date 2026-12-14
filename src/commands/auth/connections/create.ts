@@ -47,9 +47,10 @@ const read_secret = async (path: string): Promise<string> => {
   }
 }
 
-// A tenant is born with no connections, and a client with no connection fails
-// at /authorize with "has no login method available". This is the first step
-// after `faable auth clients create` on a new tenant.
+// Since auth v2.134.0 (2026-12-14) a tenant is born with `email`
+// (passwordless_email) and `database`. One created before has none, and a
+// client with no connection fails at /authorize with "has no login method
+// available": there this is the first step after `faable auth clients create`.
 export const connections_create: CommandModule<unknown, ConnectionsCreateArgs> =
   {
     command: 'create',

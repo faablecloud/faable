@@ -2177,7 +2177,7 @@ export const TOOLS: ToolDef[] = [
     name: 'create_auth_connection',
     title: 'Add a login method',
     description:
-      'Create a login method (connection) in the Auth tenant: `passwordless_email` (a code by email), `database` (username and password), a social provider (google_oauth2, github, microsoft, apple…) or `oidc` (any OpenID Connect identity provider, with `issuer`, `client_id` and `client_secret`). Apple takes `client_id` (its Services ID), the .p8 key as `client_secret`, `apple_team_id` and `apple_key_id`. A new tenant has none, and its apps fail at login with "has no login method available" until one exists. Google, GitHub and Microsoft work without a client_id (Faable\'s shared app). Every app of the tenant offers it unless it removed it (update_auth_client_login). Check list_auth_connections first so you do not create a duplicate.',
+      'Create a login method (connection) in the Auth tenant: `passwordless_email` (a code by email), `database` (username and password), a social provider (google_oauth2, github, microsoft, apple…) or `oidc` (any OpenID Connect identity provider, with `issuer`, `client_id` and `client_secret`). Apple takes `client_id` (its Services ID), the .p8 key as `client_secret`, `apple_team_id` and `apple_key_id`. A tenant created since 2026-12-14 starts with `email` (passwordless_email) and `database`; an older one may have none, and its apps fail at login with "has no login method available" until one exists. Google, GitHub and Microsoft work without a client_id (Faable\'s shared app). Every app of the tenant offers it unless it removed it (update_auth_client_login). Check list_auth_connections first so you do not create a duplicate.',
     input: {
       name: z
         .string()
