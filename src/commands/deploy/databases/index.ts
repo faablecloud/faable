@@ -4,6 +4,7 @@ import { json_option, print, print_json } from '../../../lib/listing'
 import { log } from '../../../log'
 import { app_option, resolve_app } from '../schedule/shared'
 import { format_bytes } from '../volumes/operation'
+import { databases_connect } from './connect'
 import { owns, pick_in_slot, slot_of, users_of, uses } from './pick'
 
 // The managed database of a code app (api `/app/:id/database`, `/database`):
@@ -307,7 +308,7 @@ const databases_unlink: CommandModule<unknown, UnlinkArgs> = {
 export const databases: CommandModule = {
   command: 'databases <command>',
   describe:
-    "Manage the app's managed database and Redis: list, create, info, link, unlink",
+    "Manage the app's managed database and Redis: list, create, info, link, unlink, connect",
   builder: yargs =>
     yargs
       .command(databases_list)
@@ -315,9 +316,10 @@ export const databases: CommandModule = {
       .command(databases_info)
       .command(databases_link)
       .command(databases_unlink)
+      .command(databases_connect)
       .demandCommand(
         1,
-        'Specify a databases command: list, create, info, link or unlink'
+        'Specify a databases command: list, create, info, link, unlink or connect'
       ),
   handler: () => {
     // Unreachable: demandCommand(1) routes to a subcommand or fails.

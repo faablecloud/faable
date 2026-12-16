@@ -444,6 +444,19 @@ export type FaableDatabase = {
   user?: string | null
 }
 
+/** A ticket for one connection through the database tunnel (D-31). */
+export type FaableDatabaseTunnel = {
+  relay_url: string
+  ticket: string
+  expires_at: string
+  session_expires_at: string
+  engine: 'mariadb' | 'postgres' | 'redis'
+  name: string | null
+  user: string | null
+  password: string | null
+  ca: string | null
+}
+
 export type FaableDatabaseUsage = {
   size_bytes: number
   tables: number
@@ -1276,6 +1289,33 @@ export class FaableApi<T = any> {
         `/database/${database_id}/link/${app_id}`,
         { headers: projectHeader(team), timeout: 60_000 }
       )
+    )
+  }
+
+  /**
+   * A single-use ticket for one connection to the database through the
+   * db-relay of its cluster (D-31). With `credentials`, also the user,
+   * password and CA the app gets; the CLI asks for them once.
+   */
+  async openDatabaseTunnel(
+    team: string,
+    database_id: string,
+    credentials: boolean
+  ) {
+    return data(
+      this.client.post<FaableDatabaseTunnel>(
+        `/database/${database_id}/tunnel`,
+        { credentials },
+        { headers: projectHeader(team) }
+      )
+    )
+  }
+
+  async getDatabase(team: string, database_id: string) {
+    return data(
+      this.client.get<FaableDatabase>(`/database/${database_id}`, {
+        headers: projectHeader(team)
+      })
     )
   }
 

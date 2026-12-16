@@ -88,6 +88,9 @@ export const EFFECTS: Record<string, EffectRule> = {
   // or go, and it restarts. Linking again brings them back.
   'deploy databases link': W,
   'deploy databases unlink': W,
+  // A tunnel to the database from this computer (D-31): nothing in Faable
+  // changes, but whoever holds it can change the data.
+  'deploy databases connect': W,
   'deploy volumes list': R,
   'deploy volumes ls': R,
   'deploy volumes get': R,
