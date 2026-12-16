@@ -18,6 +18,9 @@ export const bridge = async (
     reported = true
     onClose(why)
   }
+  // The local client can go away before the websocket opens (a GUI probing
+  // the port): without a listener that reset would crash the command.
+  socket.on('error', () => socket.destroy())
   socket.pause()
   let t: { relay_url: string; ticket: string }
   try {
@@ -47,7 +50,6 @@ export const bridge = async (
     socket.pipe(stream).pipe(socket)
     socket.resume()
     stream.on('error', () => socket.destroy())
-    socket.on('error', () => ws.close())
     socket.on('close', () => ws.close())
   })
   ws.on('close', code => {
