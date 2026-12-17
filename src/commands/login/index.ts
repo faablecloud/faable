@@ -7,6 +7,8 @@ import open from "open";
 import ora from "ora";
 import prompts from "prompts";
 import { log } from "../../log";
+import { bearer_strategy } from "../../api/strategies/bearer.strategy";
+import { noProjectsNotice } from "./noProjects";
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -198,6 +200,14 @@ export const login: CommandModule = {
               email: me.email,
             });
             log.info(`✅ Successfully logged in as ${me.email}`);
+            const notice = await noProjectsNotice(
+              FaableApi.create({
+                authStrategy: bearer_strategy,
+                auth: { token: access_token },
+              }),
+              me.email
+            );
+            if (notice) log.warn(notice);
             return;
           }
         } catch (e: any) {
