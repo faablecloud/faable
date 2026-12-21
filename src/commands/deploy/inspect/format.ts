@@ -22,6 +22,38 @@ export const phase_badge = (phase?: string | null): string => {
   return `${PHASE_ICONS[p] ?? '⚪'} ${p}`
 }
 
+const TONE_ICONS: Record<string, string> = {
+  ok: '🟢',
+  busy: '🔵',
+  danger: '🔴',
+  muted: '⚪'
+}
+
+const PAUSED_FOR: Record<string, string> = {
+  unpaid_invoice: 'unpaid invoice',
+  over_free_limits: 'over the Free plan limits',
+  plan_required: 'needs a paid plan'
+}
+
+/**
+ * How an app is, as the api decided it (`display`, api 2.390.0): "🔴 down
+ * (until 2026-12-22 10:00Z)", "⚪ paused (unpaid invoice)". Its phase alone
+ * would say READY for a paused or broken-and-asleep app. An older api sends
+ * no `display`: then the phase, as before.
+ */
+export const app_badge = (
+  app: Pick<FaableApp, 'display' | 'status'>
+): string => {
+  const d = app.display
+  if (!d) return phase_badge(app.status?.phase)
+  const why = d.state === 'paused' && d.reason ? PAUSED_FOR[d.reason] : null
+  const until = d.until
+    ? `until ${d.until.slice(0, 16).replace('T', ' ')}Z`
+    : null
+  const detail = [why, until].filter(Boolean).join(', ')
+  return `${TONE_ICONS[d.tone] ?? '⚪'} ${d.state}${detail ? ` (${detail})` : ''}`
+}
+
 // "python 3.11.3 (django)" from the platform-detected metadata; null when
 // nothing was ever detected (no build yet).
 export const detected_summary = (

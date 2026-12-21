@@ -126,6 +126,11 @@ const app_row = (a: any) => ({
   name: a.name,
   slug: a.slug,
   url: a.url ? `https://${a.url}` : undefined,
+  // Whether it serves, as the api decided it (`display`): `phase` alone says
+  // READY for an app that is paused or broken and asleep.
+  state: a.display?.state,
+  state_reason: a.display?.reason ?? null,
+  state_until: a.display?.until ?? null,
   phase: a.status?.phase,
   live_deployment: a.status?.deployment ?? null,
   repository: a.repository || null,
@@ -338,7 +343,7 @@ export const TOOLS: ToolDef[] = [
     name: 'list_apps',
     title: 'List apps',
     description:
-      "The apps of a project, with their live phase, URL and linked repository. Start here to find the app the user means. With latest, also each app's newest deployment (serving or not): which apps' last deploy failed, in one call.",
+      "The apps of a project, with their state, URL and linked repository. `state` says whether each serves: `ready`, `deploying`, `failed`, `waiting` (never deployed), `down` (broken, put to sleep by the platform until `state_until`), `paused` (`state_reason`: unpaid_invoice, over_free_limits until `state_until`, plan_required), `hibernating`, `disabled` (taken down), `stopping`; `phase` is the live deployment's and stays READY on a paused app. Start here to find the app the user means. With latest, also each app's newest deployment (serving or not): which apps' last deploy failed, in one call.",
     input: {
       project,
       cursor,
@@ -391,7 +396,7 @@ export const TOOLS: ToolDef[] = [
     name: 'get_app',
     title: 'Get an app',
     description:
-      "One app: phase, URL, repository, deploy branch and mode, detected stack, and its newest deployment (which may have failed while an older one keeps serving). Use it to answer 'is my app up?' or 'what is deployed?'.",
+      "One app: its state (see list_apps: `down`, `paused`… — read it, not `phase`, to say whether it is up), URL, repository, deploy branch and mode, detected stack, and its newest deployment (which may have failed while an older one keeps serving). Use it to answer 'is my app up?' or 'what is deployed?'.",
     input: { app, project },
     command: ['deploy', 'apps', 'get'],
     flags: target,

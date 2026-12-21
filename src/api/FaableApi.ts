@@ -69,6 +69,25 @@ export interface PageParams {
   next?: string
 }
 
+export type AppDisplay = {
+  state:
+    | 'ready'
+    | 'deploying'
+    | 'failed'
+    | 'waiting'
+    | 'down'
+    | 'paused'
+    | 'hibernating'
+    | 'disabled'
+    | 'stopping'
+    | 'unknown'
+  tone: 'ok' | 'busy' | 'danger' | 'muted'
+  /** Only on `paused`. */
+  reason: 'unpaid_invoice' | 'over_free_limits' | 'plan_required' | null
+  /** `down`: when it wakes; `paused` over the free limits: when it ends. */
+  until: string | null
+}
+
 export interface FaableApp {
   id: string
   name: string
@@ -93,6 +112,12 @@ export interface FaableApp {
   // needs a paid plan): it does not run, and its in-flight builds are
   // CANCELED with this reason.
   disabled_reason?: string | null
+  // How the app is, decided by the api (2.390.0): whether it serves, and if
+  // not, why — paused for an invoice or the Free limits, taken down, broken
+  // and asleep until `until`. Read this, never `status.phase`, to say if an
+  // app is up: a paused app keeps its last phase (READY). Absent from an older
+  // api.
+  display?: AppDisplay
   // Plain HTTP to its faable.link and to the domains that follow it is
   // redirected to HTTPS on the same host (new apps: on; older apps: off).
   https_redirect?: boolean
