@@ -10,7 +10,7 @@ import {
   print_json
 } from '../../../lib/listing'
 import { log } from '../../../log'
-import { phase_badge } from './format'
+import { app_badge } from './format'
 
 export const apps_list: CommandModule<unknown, ListArgs & { latest?: boolean }> = {
   command: 'list',
@@ -73,7 +73,7 @@ export const apps_list: CommandModule<unknown, ListArgs & { latest?: boolean }> 
             ? '  last deploy: none'
             : ''
       print(
-        `  ${app.name.padEnd(width)}  ${phase_badge(app.status?.phase)}  ${app.id}  https://${app.url}${last}`
+        `  ${app.name.padEnd(width)}  ${app_badge(app)}  ${app.id}  https://${app.url}${last}`
       )
     }
     const hint = more_hint(page)

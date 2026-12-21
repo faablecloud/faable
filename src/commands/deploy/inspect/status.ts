@@ -3,7 +3,13 @@ import { requireApi } from '../../../api/context'
 import { json_option, print_json } from '../../../lib/listing'
 import { log } from '../../../log'
 import { resolve_app_id } from '../resolve_app_id'
-import { detected_summary, phase_badge, short_commit, when } from './format'
+import {
+  app_badge,
+  detected_summary,
+  phase_badge,
+  short_commit,
+  when
+} from './format'
 
 interface StatusArgs {
   app?: string
@@ -34,7 +40,7 @@ export const status: CommandModule<unknown, StatusArgs> = {
       return print_json({ ...app, latest_deployment: latest ?? null })
     }
 
-    log.info(`${phase_badge(app.status?.phase)}  ${app.name} (${app.id})`)
+    log.info(`${app_badge(app)}  ${app.name} (${app.id})`)
     log.info(`  URL:        https://${app.url}`)
     const stack = detected_summary(app.detected)
     if (stack) log.info(`  Stack:      ${stack}`)

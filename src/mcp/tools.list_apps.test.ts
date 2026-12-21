@@ -42,3 +42,34 @@ test('the shape keeps the newest deployment, without its message', t => {
   t.is(out.data[1].latest_deployment, null)
   t.false('latest_deployment' in out.data[2])
 })
+
+// `state` is what says whether an app serves (api `display`): its phase stays
+// READY while it is paused or broken and asleep.
+test('each app carries the state the api decided', t => {
+  const out: any = list_apps.shape!(
+    {
+      data: [
+        {
+          id: 'app_1',
+          name: 'web',
+          status: { phase: 'READY', deployment: 'deployment_1' },
+          display: {
+            state: 'paused',
+            tone: 'muted',
+            reason: 'over_free_limits',
+            until: '2026-12-24T08:30:00.000Z'
+          }
+        },
+        { id: 'app_2', name: 'old-api', status: { phase: 'READY' } }
+      ]
+    },
+    {}
+  )
+  t.like(out.data[0], {
+    state: 'paused',
+    state_reason: 'over_free_limits',
+    state_until: '2026-12-24T08:30:00.000Z',
+    phase: 'READY'
+  })
+  t.like(out.data[1], { state: undefined, state_reason: null, phase: 'READY' })
+})

@@ -4,6 +4,7 @@ import {
   deployment_row,
   format_log_lines,
   phase_badge,
+  app_badge,
   short_commit
 } from './format'
 
@@ -58,4 +59,56 @@ test('deployment_row is compact and phase-first', t => {
 test('short_commit truncates and dashes when absent', t => {
   t.is(short_commit('abcdef1234'), 'abcdef1')
   t.is(short_commit(undefined), '-')
+})
+
+// What the api decided (`display`), not the phase: a paused app keeps READY.
+test('app_badge says the state the api decided, with why and until', t => {
+  const ready = { status: { phase: 'READY', deployment: 'd' } }
+  t.is(
+    app_badge({
+      ...ready,
+      display: { state: 'ready', tone: 'ok', reason: null, until: null }
+    }),
+    '🟢 ready'
+  )
+  t.is(
+    app_badge({
+      ...ready,
+      display: {
+        state: 'down',
+        tone: 'danger',
+        reason: null,
+        until: '2026-12-22T10:00:00.000Z'
+      }
+    }),
+    '🔴 down (until 2026-12-22 10:00Z)'
+  )
+  t.is(
+    app_badge({
+      ...ready,
+      display: {
+        state: 'paused',
+        tone: 'muted',
+        reason: 'unpaid_invoice',
+        until: null
+      }
+    }),
+    '⚪ paused (unpaid invoice)'
+  )
+  t.is(
+    app_badge({
+      ...ready,
+      display: {
+        state: 'paused',
+        tone: 'muted',
+        reason: 'over_free_limits',
+        until: '2026-12-24T08:30:00.000Z'
+      }
+    }),
+    '⚪ paused (over the Free plan limits, until 2026-12-24 08:30Z)'
+  )
+})
+
+test('app_badge falls back to the phase when the api sends no display', t => {
+  t.is(app_badge({ status: { phase: 'READY', deployment: null } }), '🟢 READY')
 })
