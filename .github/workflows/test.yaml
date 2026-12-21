@@ -1,23 +1,31 @@
 name: CLI tests
+# `pull_request`, not `pull_request_target`: GitHub refuses the latter on
+# public repositories by default (every PR run was a startup_failure from
+# 2026-12-03), and it is the wrong trigger anyway — it runs with the base
+# repository's token while this job checks out and runs the PR's code. The
+# tests need no secret.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - synchronize
       - reopened
     branches:
       - main
+permissions:
+  contents: read
 jobs:
   build-cli:
     name: Test + package CLI
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
 
-      - run: npm i
-      - run: npm test
+      - run: npm ci
+      # Before the tests: the MCP end-to-end tests run the built CLI (dist/).
       - run: npm run build
+      - run: npm test
