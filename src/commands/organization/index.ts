@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { FaableApi, FaableOrganization } from '../../api/FaableApi'
+import { FaableClient, FaableOrganization } from '../../api/client'
 import { requireApi } from '../../api/context'
 import { requireProject, resolveProjectRef } from '../../api/project'
 import { CliError } from '../../lib/errors'
@@ -15,7 +15,7 @@ import { log } from '../../log'
 const ID_RE = /^organization_[0-9a-f]{24}$/
 
 const resolveOrganization = async (
-  api: Pick<FaableApi, 'listOrganizations'>,
+  api: Pick<FaableClient, 'listOrganizations'>,
   ref: string
 ): Promise<string> => {
   if (ID_RE.test(ref)) return ref

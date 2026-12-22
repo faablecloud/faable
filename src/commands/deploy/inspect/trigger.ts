@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { dashboardAppUrl } from '../../../lib/dashboard_url'
 import { json_option, print_json } from '../../../lib/listing'
 import { log } from '../../../log'

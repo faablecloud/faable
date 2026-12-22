@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs'
 import { FaableArtifact } from '../../../api/FaableApi'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { log } from '../../../log'
 import { resolve_app_for_deployment } from '../resolve_app_id'
 import { deployment_detail } from './detail'

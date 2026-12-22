@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { requireProject } from '../../../api/project'
 import {
   ListArgs,

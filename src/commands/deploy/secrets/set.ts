@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { CommandModule } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { json_option, print_json } from '../../../lib/listing'
 import { read_stdin } from '../../../lib/stdin'
 import { log } from '../../../log'

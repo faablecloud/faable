@@ -2,7 +2,7 @@ import { CommandModule } from "yargs";
 
 import { getMe } from "../../api/auth";
 import { resolveTenant, type Tenant } from "../../api/auth_admin";
-import { FaableApi } from "../../api/FaableApi";
+import { FaableClient } from "../../api/client";
 import { requireApi } from "../../api/context";
 import { SOURCE_LABEL, requireProject } from "../../api/project";
 import { loadLiveCredentials } from "../../api/session";
@@ -15,7 +15,7 @@ import { CliError, NOT_LOGGED_IN } from "../../lib/errors";
 // tenant `faable auth` would manage. The context is best-effort — a missing
 // project is something to show, not a reason to fail `whoami`.
 const describeContext = async (token: string) => {
-  const api = FaableApi.create({ authStrategy: bearer_strategy, auth: { token } });
+  const api = FaableClient.create({ authStrategy: bearer_strategy, auth: { token } });
   let project: { id: string; name?: string; source: string } | { error: string };
   let tenant: Tenant | { error: string };
   try {

@@ -1,11 +1,11 @@
-import { FaableApi } from "../../api/FaableApi";
+import { FaableClient } from "../../api/client";
 
 // The device page signs up an email it does not know (arch/backlog.md §661): a
 // typo in `faable login` gives a brand-new, empty account and the CLI used to
 // say "Successfully logged in" all the same. Say so when the account the CLI
 // ended up in has no project. Never fails the login: on any error, no notice.
 export const noProjectsNotice = async (
-  api: Pick<FaableApi, "listProjects">,
+  api: Pick<FaableClient, "listProjects">,
   email: string
 ): Promise<string | undefined> => {
   try {

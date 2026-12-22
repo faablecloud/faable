@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs'
 import { FaableApp } from '../../../api/FaableApi'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { requireProject } from '../../../api/project'
 import { CliError } from '../../../lib/errors'
 import { json_option, print_json } from '../../../lib/listing'

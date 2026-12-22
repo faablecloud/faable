@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs'
 import type { FaableApi } from '../../../api/FaableApi'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { json_option, print, print_json } from '../../../lib/listing'
 import { log } from '../../../log'
 

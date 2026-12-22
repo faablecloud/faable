@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { FaableApi } from '../../../api/FaableApi'
+import { FaableClient } from '../../../api/client'
 import { requireSessionToken } from '../../../api/auth_admin'
 import { requireProject } from '../../../api/project'
 import { apikey_strategy } from '../../../api/strategies/apikey.strategy'
@@ -19,11 +19,11 @@ import { log } from '../../../log'
 // A deploy API key (the hosted MCP) lists its own project's tenants too.
 const deploy_api = async () =>
   !process.env.FAABLE_TOKEN && process.env.FAABLE_API_KEY
-    ? FaableApi.create({
+    ? FaableClient.create({
         authStrategy: apikey_strategy,
         auth: { apikey: process.env.FAABLE_API_KEY }
       })
-    : FaableApi.create({
+    : FaableClient.create({
         authStrategy: bearer_strategy,
         auth: { token: await requireSessionToken() }
       })

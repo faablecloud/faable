@@ -1,5 +1,5 @@
 import { CommandModule } from "yargs";
-import { requireApi } from "../../api/context";
+import { requireApi } from "../deploy/api";
 import prompts from "prompts";
 import { log } from "../../log";
 import { getGitRemoteUrl } from "../../lib/git_remote";

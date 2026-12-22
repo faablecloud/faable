@@ -1,6 +1,6 @@
 import { ContextStore } from '../lib/ContextStore'
 import { CliError } from '../lib/errors'
-import type { FaableApi, FaableProject } from './FaableApi'
+import type { FaableClient, FaableProject } from './client'
 
 // Which project a command acts on, in precedence order:
 //
@@ -45,7 +45,7 @@ export const toProjectId = (id: string) => id.replace(/^team_/, 'project_')
 // An id is taken as-is (the api checks membership on use); a name or slug is
 // looked up — exactly one project must match.
 export const resolveProjectRef = async (
-  api: Pick<FaableApi, 'listProjects'>,
+  api: Pick<FaableClient, 'listProjects'>,
   ref: string
 ): Promise<string> => {
   if (ID_RE.test(ref)) return toProjectId(ref)
@@ -72,7 +72,7 @@ const describe = (projects: FaableProject[]) =>
 // who belongs to exactly one project gets that one; otherwise it's an error
 // that says how to choose.
 export const requireProject = async (
-  api: Pick<FaableApi, 'listProjects'>,
+  api: Pick<FaableClient, 'listProjects'>,
   store = new ContextStore(),
   env = process.env
 ): Promise<{ id: string; source: ProjectSource }> => {
