@@ -230,5 +230,429 @@
       "effect": "read"
     }
   ],
-  "whoami": false
+  "whoami": false,
+  "mcp_tools": [
+    {
+      "name": "list_challenge_sites",
+      "title": "List Challenge sites",
+      "description": "The project's Faable Challenge sites (bot protection for forms): each one's id, name, domains and public `site_key` (what the widget embeds). The secret is never listed — it is shown once, by create_challenge_site or rotate_challenge_secret.",
+      "command": [
+        "challenge",
+        "sites",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_challenge_sites",
+        "title": "List Challenge sites",
+        "description": "The project's Faable Challenge sites (bot protection for forms): each one's id, name, domains and public `site_key` (what the widget embeds). The secret is never listed — it is shown once, by create_challenge_site or rotate_challenge_secret.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List Challenge sites",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_challenge_usage",
+      "title": "Read Challenge usage",
+      "description": "This month's Faable Challenge usage of a project against its plan: `verified` (successful server-side verifications — what the quota counts) vs `plan.verifications_month`, and `sites` vs `plan.sites` (null = unlimited). Also challenges issued and solved, and failed verifications. Free: 1 site, 1,000 verifications/month; Hobby: 5 and 10,000; Pro: unlimited sites, 100,000.",
+      "command": [
+        "challenge",
+        "usage"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "get_challenge_usage",
+        "title": "Read Challenge usage",
+        "description": "This month's Faable Challenge usage of a project against its plan: `verified` (successful server-side verifications — what the quota counts) vs `plan.verifications_month`, and `sites` vs `plan.sites` (null = unlimited). Also challenges issued and solved, and failed verifications. Free: 1 site, 1,000 verifications/month; Hobby: 5 and 10,000; Pro: unlimited sites, 100,000.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "Read Challenge usage",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_challenge_site",
+      "title": "Create a Challenge site",
+      "description": "Register a site for Faable Challenge (bot protection for the user's forms). Returns its public `site_key` (for the widget) and its `secret` (for the server-side verify), the secret only this once. Fails with plan_required when the plan's site limit is reached (Free 1, Hobby 5, Pro unlimited) — tell the user to upgrade the project.",
+      "command": [
+        "challenge",
+        "sites",
+        "create"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "create_challenge_site",
+        "title": "Create a Challenge site",
+        "description": "Register a site for Faable Challenge (bot protection for the user's forms). Returns its public `site_key` (for the widget) and its `secret` (for the server-side verify), the secret only this once. Fails with plan_required when the plan's site limit is reached (Free 1, Hobby 5, Pro unlimited) — tell the user to upgrade the project.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "A name for the site, e.g. \"Contact form\""
+            },
+            "domains": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Hostnames the widget runs on, e.g. [\"example.com\"]; a domain also covers its subdomains. At most 10."
+            }
+          },
+          "required": [
+            "name",
+            "domains"
+          ]
+        },
+        "annotations": {
+          "title": "Create a Challenge site",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "A name for the site, e.g. \"Contact form\""
+          },
+          "domains": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Hostnames the widget runs on, e.g. [\"example.com\"]; a domain also covers its subdomains. At most 10."
+          }
+        },
+        "required": [
+          "name",
+          "domains"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "update_challenge_site",
+      "title": "Update a Challenge site",
+      "description": "Rename a Faable Challenge site or replace its domains. `domains` is the FULL new list (read it with list_challenge_sites and add or drop entries). The site key and secret do not change.",
+      "command": [
+        "challenge",
+        "sites",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_challenge_site",
+        "title": "Update a Challenge site",
+        "description": "Rename a Faable Challenge site or replace its domains. `domains` is the FULL new list (read it with list_challenge_sites and add or drop entries). The site key and secret do not change.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "site": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "Site id (site_…), site key (fcs_pk_…) or name — list_challenge_sites shows them"
+            },
+            "name": {
+              "description": "New name",
+              "type": "string",
+              "maxLength": 100
+            },
+            "domains": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Hostnames the widget runs on, e.g. [\"example.com\"]; a domain also covers its subdomains. At most 10."
+            }
+          },
+          "required": [
+            "site"
+          ]
+        },
+        "annotations": {
+          "title": "Update a Challenge site",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[^-]",
+            "description": "Site id (site_…), site key (fcs_pk_…) or name — list_challenge_sites shows them"
+          },
+          "name": {
+            "description": "New name",
+            "type": "string",
+            "maxLength": 100
+          },
+          "domains": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Hostnames the widget runs on, e.g. [\"example.com\"]; a domain also covers its subdomains. At most 10."
+          }
+        },
+        "required": [
+          "site"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "rotate_challenge_secret",
+      "title": "Rotate a Challenge secret",
+      "description": "Issue a new secret for a Faable Challenge site, e.g. when the old one leaked. The old secret stops working AT ONCE: until the user's server has the new one, its verifications fail. Confirm with the user first. Returns the new `secret`, only this once.",
+      "command": [
+        "challenge",
+        "sites",
+        "rotate-secret"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "rotate_challenge_secret",
+        "title": "Rotate a Challenge secret",
+        "description": "Issue a new secret for a Faable Challenge site, e.g. when the old one leaked. The old secret stops working AT ONCE: until the user's server has the new one, its verifications fail. Confirm with the user first. Returns the new `secret`, only this once.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "site": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "Site id (site_…), site key (fcs_pk_…) or name — list_challenge_sites shows them"
+            }
+          },
+          "required": [
+            "site"
+          ]
+        },
+        "annotations": {
+          "title": "Rotate a Challenge secret",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[^-]",
+            "description": "Site id (site_…), site key (fcs_pk_…) or name — list_challenge_sites shows them"
+          }
+        },
+        "required": [
+          "site"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "delete_challenge_site",
+      "title": "Delete a Challenge site",
+      "description": "Delete a Faable Challenge site: its site key and secret stop working at once, so forms that verify against it start failing. It cannot be undone (a new site gets new keys) — confirm with the user which site (list_challenge_sites) before calling it. Only on the local server with `faable mcp --writes`.",
+      "command": [
+        "challenge",
+        "sites",
+        "delete"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "delete_challenge_site",
+        "title": "Delete a Challenge site",
+        "description": "Delete a Faable Challenge site: its site key and secret stop working at once, so forms that verify against it start failing. It cannot be undone (a new site gets new keys) — confirm with the user which site (list_challenge_sites) before calling it. Only on the local server with `faable mcp --writes`.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "site": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "Site id (site_…), site key (fcs_pk_…) or name — list_challenge_sites shows them"
+            }
+          },
+          "required": [
+            "site"
+          ]
+        },
+        "annotations": {
+          "title": "Delete a Challenge site",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[^-]",
+            "description": "Site id (site_…), site key (fcs_pk_…) or name — list_challenge_sites shows them"
+          }
+        },
+        "required": [
+          "site"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    }
+  ]
 }

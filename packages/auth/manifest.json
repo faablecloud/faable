@@ -4239,5 +4239,3084 @@
       "effect": "local"
     }
   ],
-  "whoami": true
+  "whoami": true,
+  "mcp_tools": [
+    {
+      "name": "list_auth_tenants",
+      "title": "List Auth tenants",
+      "description": "The Faable Auth tenants (user directories) of a project. Most projects have one and every Auth tool uses it; with several, pass the right one as `tenant`. A `disabled` tenant refuses every sign-in and change (reads still work); disabled_by `staff` means only support@faable.com can restore it, `owner` that it is enabled again from the dashboard.",
+      "command": [
+        "auth",
+        "accounts",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_tenants",
+        "title": "List Auth tenants",
+        "description": "The Faable Auth tenants (user directories) of a project. Most projects have one and every Auth tool uses it; with several, pass the right one as `tenant`. A `disabled` tenant refuses every sign-in and change (reads still work); disabled_by `staff` means only support@faable.com can restore it, `owner` that it is enabled again from the dashboard.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List Auth tenants",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_auth_logins",
+      "title": "Recent logins",
+      "description": "Who logged in to the app's Faable Auth, newest first: one row per login with the user's email, when, from which IP and with which method. Answers 'who logged in recently?' or 'did X log in today?'. For 'how many', use count_auth_users.",
+      "command": [
+        "auth",
+        "logs",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_logins",
+        "title": "Recent logins",
+        "description": "Who logged in to the app's Faable Auth, newest first: one row per login with the user's email, when, from which IP and with which method. Answers 'who logged in recently?' or 'did X log in today?'. For 'how many', use count_auth_users.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "since": {
+              "description": "How far back: 30m, 24h, 7d, a date (default 24h)",
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "status": {
+              "description": "Only successful or only failed attempts (default: both)",
+              "type": "string",
+              "enum": [
+                "success",
+                "failed"
+              ]
+            },
+            "limit": {
+              "description": "How many (default 50)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "Recent logins",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "since": {
+            "description": "How far back: 30m, 24h, 7d, a date (default 24h)",
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "status": {
+            "description": "Only successful or only failed attempts (default: both)",
+            "type": "string",
+            "enum": [
+              "success",
+              "failed"
+            ]
+          },
+          "limit": {
+            "description": "How many (default 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "untrusted": true
+    },
+    {
+      "name": "count_auth_users",
+      "title": "Count users",
+      "description": "How many users of the Auth tenant match: logged in since a time ('how many users logged in today / this week'), signed up since a time ('how many sign-ups this month'), suspended, or all of them. Counts users, not logins.",
+      "command": [
+        "auth",
+        "users",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "count_auth_users",
+        "title": "Count users",
+        "description": "How many users of the Auth tenant match: logged in since a time ('how many users logged in today / this week'), signed up since a time ('how many sign-ups this month'), suspended, or all of them. Counts users, not logins.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "last_login_since": {
+              "description": "Logged in at or after: 24h, 7d, a date",
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "created_since": {
+              "description": "Signed up at or after: 24h, 7d, a date",
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "created_until": {
+              "description": "Signed up at or before",
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "suspended": {
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "Count users",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "last_login_since": {
+            "description": "Logged in at or after: 24h, 7d, a date",
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "created_since": {
+            "description": "Signed up at or after: 24h, 7d, a date",
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "created_until": {
+            "description": "Signed up at or before",
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_auth_users",
+      "title": "List users",
+      "description": "Users of the Auth tenant. Find one by email or text, list the suspended ones, or sort: `-last_login` (most recent login first), `last_login` (longest without logging in), `-logins_count` (most active), `-createdAt` (newest sign-ups, the default). Sorting by last_login leaves out users who never logged in.",
+      "command": [
+        "auth",
+        "users",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_users",
+        "title": "List users",
+        "description": "Users of the Auth tenant. Find one by email or text, list the suspended ones, or sort: `-last_login` (most recent login first), `last_login` (longest without logging in), `-logins_count` (most active), `-createdAt` (newest sign-ups, the default). Sorting by last_login leaves out users who never logged in.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "search": {
+              "description": "Text in name, email or phone",
+              "type": "string"
+            },
+            "email": {
+              "description": "Exact email",
+              "type": "string"
+            },
+            "suspended": {
+              "type": "boolean"
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "-last_login",
+                "last_login",
+                "-logins_count",
+                "-createdAt",
+                "createdAt"
+              ]
+            },
+            "last_login_since": {
+              "description": "Logged in at or after: 24h, 7d, a date",
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "created_since": {
+              "description": "Signed up at or after",
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "limit": {
+              "description": "How many (default 50)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "cursor": {
+              "description": "next_cursor from the previous page, to continue a listing",
+              "type": "string"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List users",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "search": {
+            "description": "Text in name, email or phone",
+            "type": "string"
+          },
+          "email": {
+            "description": "Exact email",
+            "type": "string"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "-last_login",
+              "last_login",
+              "-logins_count",
+              "-createdAt",
+              "createdAt"
+            ]
+          },
+          "last_login_since": {
+            "description": "Logged in at or after: 24h, 7d, a date",
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "created_since": {
+            "description": "Signed up at or after",
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "limit": {
+            "description": "How many (default 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "cursor": {
+            "description": "next_cursor from the previous page, to continue a listing",
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "untrusted": true
+    },
+    {
+      "name": "get_auth_user",
+      "title": "Get a user",
+      "description": "One user of the Auth tenant by id or email: profile, verification, suspension (and why), last login and login count, the social identities they sign in with, and `credentials` — the email/username they actually TYPE at the database (password) login. That login identifier can differ from the profile `email`; when it does, a login failing with the profile email is the bug. Use it to confirm who a user is before suspending them, or to see why they can't log in (together with list_auth_logs).",
+      "command": [
+        "auth",
+        "users",
+        "get"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "get_auth_user",
+        "title": "Get a user",
+        "description": "One user of the Auth tenant by id or email: profile, verification, suspension (and why), last login and login count, the social identities they sign in with, and `credentials` — the email/username they actually TYPE at the database (password) login. That login identifier can differ from the profile `email`; when it does, a login failing with the profile email is the bug. Use it to confirm who a user is before suspending them, or to see why they can't log in (together with list_auth_logs).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Get a user",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "untrusted": true
+    },
+    {
+      "name": "diagnose_auth_login",
+      "title": "Diagnose a login identifier",
+      "description": "Given the exact email or username a person is trying to log in with, explain in one call whether it signs anyone in. `logs_in: true` → it is a real login identifier (so a failure is the password or a suspension, not the identifier). `logs_in: false` with `profile_email_only` populated → a user has that address as their PROFILE email but logs in with a different identifier (the usual trap: the address they were given is not the one on the account); `login_identifiers` lists what they must actually type. `suggestions` offers near matches when nothing matched. Use this first for 'X cannot log in'.",
+      "command": [
+        "auth",
+        "users",
+        "diagnose"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "diagnose_auth_login",
+        "title": "Diagnose a login identifier",
+        "description": "Given the exact email or username a person is trying to log in with, explain in one call whether it signs anyone in. `logs_in: true` → it is a real login identifier (so a failure is the password or a suspension, not the identifier). `logs_in: false` with `profile_email_only` populated → a user has that address as their PROFILE email but logs in with a different identifier (the usual trap: the address they were given is not the one on the account); `login_identifiers` lists what they must actually type. `suggestions` offers near matches when nothing matched. Use this first for 'X cannot log in'.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "identifier": {
+              "type": "string",
+              "description": "The email or username the person is trying to log in with"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "identifier"
+          ]
+        },
+        "annotations": {
+          "title": "Diagnose a login identifier",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The email or username the person is trying to log in with"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "additionalProperties": false
+      },
+      "untrusted": true
+    },
+    {
+      "name": "list_auth_logs",
+      "title": "Read the Auth audit log",
+      "description": "The Auth tenant's audit log, newest first: logins, failed logins (`status: failed`), sign-ups, password resets, admin changes (`type` prefix `admin.user`). Filter by user to answer 'why can't X log in?' — the failed attempts say why. On a failed login no user resolves, so each row also carries `attempted_identifier`: the email/username the person actually typed (diagnose_auth_login turns that into the account they should be using).",
+      "command": [
+        "auth",
+        "logs",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_logs",
+        "title": "Read the Auth audit log",
+        "description": "The Auth tenant's audit log, newest first: logins, failed logins (`status: failed`), sign-ups, password resets, admin changes (`type` prefix `admin.user`). Filter by user to answer 'why can't X log in?' — the failed attempts say why. On a failed login no user resolves, so each row also carries `attempted_identifier`: the email/username the person actually typed (diagnose_auth_login turns that into the account they should be using).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "email": {
+              "description": "Only this user's events (exact email)",
+              "type": "string"
+            },
+            "user": {
+              "description": "Only this user id (user_…)",
+              "type": "string"
+            },
+            "type": {
+              "description": "Exact event type, e.g. user.login, user.signup",
+              "type": "string"
+            },
+            "origin": {
+              "description": "Type prefix, e.g. oauth, admin",
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "success",
+                "failed",
+                "skipped",
+                "info"
+              ]
+            },
+            "since": {
+              "description": "30m, 24h, 7d or a date (default 7d)",
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "until": {
+              "type": "string",
+              "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+            },
+            "limit": {
+              "description": "How many (default 50)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "Read the Auth audit log",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "email": {
+            "description": "Only this user's events (exact email)",
+            "type": "string"
+          },
+          "user": {
+            "description": "Only this user id (user_…)",
+            "type": "string"
+          },
+          "type": {
+            "description": "Exact event type, e.g. user.login, user.signup",
+            "type": "string"
+          },
+          "origin": {
+            "description": "Type prefix, e.g. oauth, admin",
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failed",
+              "skipped",
+              "info"
+            ]
+          },
+          "since": {
+            "description": "30m, 24h, 7d or a date (default 7d)",
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "until": {
+            "type": "string",
+            "pattern": "^(\\d+[mhd]|\\d{4}-\\d{2}-\\d{2}|\\d{10,})$"
+          },
+          "limit": {
+            "description": "How many (default 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "untrusted": true
+    },
+    {
+      "name": "list_auth_sessions",
+      "title": "List a user's sessions",
+      "description": "The devices a user is signed in on (one row per login session): IP, device, last activity and whether it is still active.",
+      "command": [
+        "auth",
+        "sessions",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_sessions",
+        "title": "List a user's sessions",
+        "description": "The devices a user is signed in on (one row per login session): IP, device, last activity and whether it is still active.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "active": {
+              "description": "Only active sessions (default true)",
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "List a user's sessions",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "active": {
+            "description": "Only active sessions (default true)",
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "untrusted": true
+    },
+    {
+      "name": "list_auth_connections",
+      "title": "List login methods",
+      "description": "How users can log in to the Auth tenant: social providers (Google, GitHub…), passwordless (email or SMS codes) and username/password, and which are enabled.",
+      "command": [
+        "auth",
+        "connections",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_connections",
+        "title": "List login methods",
+        "description": "How users can log in to the Auth tenant: social providers (Google, GitHub…), passwordless (email or SMS codes) and username/password, and which are enabled.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List login methods",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_auth_clients",
+      "title": "List Auth applications",
+      "description": "The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`).",
+      "command": [
+        "auth",
+        "clients",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_clients",
+        "title": "List Auth applications",
+        "description": "The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "search": {
+              "type": "string"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List Auth applications",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_auth_roles",
+      "title": "List roles",
+      "description": "Roles of the Auth tenant and how many API permissions each grants. A role assigned to a user gives them its permissions in tokens for APIs with RBAC on; team roles grant none. Use get_auth_role for what one role grants and who holds it.",
+      "command": [
+        "auth",
+        "roles",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_roles",
+        "title": "List roles",
+        "description": "Roles of the Auth tenant and how many API permissions each grants. A role assigned to a user gives them its permissions in tokens for APIs with RBAC on; team roles grant none. Use get_auth_role for what one role grants and who holds it.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "description": "How many (default 50)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "cursor": {
+              "description": "next_cursor from the previous page, to continue a listing",
+              "type": "string"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List roles",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "description": "How many (default 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "cursor": {
+            "description": "next_cursor from the previous page, to continue a listing",
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_auth_role",
+      "title": "Get a role",
+      "description": "One role of the Auth tenant, by id or exact name: the API permissions it grants (with their API) and the users it is assigned to.",
+      "command": [
+        "auth",
+        "roles",
+        "get"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "get_auth_role",
+        "title": "Get a role",
+        "description": "One role of the Auth tenant, by id or exact name: the API permissions it grants (with their API) and the users it is assigned to.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "description": "Role id (role_…) or exact name"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "role"
+          ]
+        },
+        "annotations": {
+          "title": "Get a role",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Role id (role_…) or exact name"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "untrusted": true
+    },
+    {
+      "name": "get_auth_user_access",
+      "title": "Get a user's roles and permissions",
+      "description": "What a user of the Auth tenant may do: the roles assigned to them and the API permissions those roles grant, with the role behind each one. Answers 'why can (or can't) X do Y?'. A token carries the permissions the client requests that the user holds, for APIs with RBAC on.",
+      "command": [
+        "auth",
+        "users",
+        "permissions"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "get_auth_user_access",
+        "title": "Get a user's roles and permissions",
+        "description": "What a user of the Auth tenant may do: the roles assigned to them and the API permissions those roles grant, with the role behind each one. Answers 'why can (or can't) X do Y?'. A token carries the permissions the client requests that the user holds, for APIs with RBAC on.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Get a user's roles and permissions",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_auth_apis",
+      "title": "List APIs",
+      "description": "APIs (resource servers) of the Auth tenant: the audience each token is issued for, its token dialect, whether RBAC is on and how many permissions its catalog has.",
+      "command": [
+        "auth",
+        "apis",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_auth_apis",
+        "title": "List APIs",
+        "description": "APIs (resource servers) of the Auth tenant: the audience each token is issued for, its token dialect, whether RBAC is on and how many permissions its catalog has.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "description": "How many (default 50)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "cursor": {
+              "description": "next_cursor from the previous page, to continue a listing",
+              "type": "string"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List APIs",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "description": "How many (default 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "cursor": {
+            "description": "next_cursor from the previous page, to continue a listing",
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_auth_role",
+      "title": "Create a role",
+      "description": "Create a role in the Auth tenant. It grants nothing until you give it permissions with update_auth_role_permissions.",
+      "command": [
+        "auth",
+        "roles",
+        "create"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "create_auth_role",
+        "title": "Create a role",
+        "description": "Create a role in the Auth tenant. It grants nothing until you give it permissions with update_auth_role_permissions.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Role name, e.g. support"
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "annotations": {
+          "title": "Create a role",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Role name, e.g. support"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "update_auth_role_permissions",
+      "title": "Change a role's permissions",
+      "description": "Grant (`add`) or revoke (`remove`) permissions of ONE API on a role. Each must be in that API's catalog (see list_auth_apis). Everyone who holds the role gets the change in their next tokens, refreshes included.",
+      "command": [
+        "auth",
+        "roles",
+        "permissions"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_role_permissions",
+        "title": "Change a role's permissions",
+        "description": "Grant (`add`) or revoke (`remove`) permissions of ONE API on a role. Each must be in that API's catalog (see list_auth_apis). Everyone who holds the role gets the change in their next tokens, refreshes included.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "description": "Role id (role_…) or exact name"
+            },
+            "api": {
+              "type": "string",
+              "description": "API id (api_…) or identifier (audience URL) the permissions belong to"
+            },
+            "add": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "remove": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "role",
+            "api"
+          ]
+        },
+        "annotations": {
+          "title": "Change a role's permissions",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Role id (role_…) or exact name"
+          },
+          "api": {
+            "type": "string",
+            "description": "API id (api_…) or identifier (audience URL) the permissions belong to"
+          },
+          "add": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remove": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "api"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "create_auth_api",
+      "title": "Create an API",
+      "description": "Create an API (resource server) in the Auth tenant: the audience clients request tokens for. The identifier becomes the `aud` claim and cannot change later. Settings left out take the defaults (tokens last 86400 s, no roles or teams claims).",
+      "command": [
+        "auth",
+        "apis",
+        "create"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "create_auth_api",
+        "title": "Create an API",
+        "description": "Create an API (resource server) in the Auth tenant: the audience clients request tokens for. The identifier becomes the `aud` claim and cannot change later. Settings left out take the defaults (tokens last 86400 s, no roles or teams claims).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "identifier": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "Audience URL, e.g. https://api.example.com (cannot change later)"
+            },
+            "name": {
+              "description": "Display name (defaults to the identifier)",
+              "type": "string",
+              "maxLength": 120
+            },
+            "permissions": {
+              "description": "Its permission catalog, e.g. tickets:read",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "token_lifetime": {
+              "description": "Access token lifetime in seconds, 60–2592000 (30 days). A new API gets 86400",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 2592000
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "rbac": {
+              "description": "User tokens carry only the requested permissions their roles grant. On create it also sets the access_token_authz dialect",
+              "type": "boolean"
+            },
+            "allow_offline_access": {
+              "description": "Clients may request offline_access and get a refresh_token",
+              "type": "boolean"
+            },
+            "skip_consent": {
+              "description": "Skip the consent screen for first-party clients",
+              "type": "boolean"
+            },
+            "include_roles_in_access_token": {
+              "description": "Access tokens carry a `roles` claim with the user's role names",
+              "type": "boolean"
+            },
+            "include_teams_in_access_token": {
+              "description": "Access tokens carry a `teams` claim with the user's team slugs",
+              "type": "boolean"
+            },
+            "include_roles_in_id_token": {
+              "description": "id_tokens issued with an access token for this API carry `roles`",
+              "type": "boolean"
+            },
+            "include_teams_in_id_token": {
+              "description": "id_tokens issued with an access token for this API carry `teams`",
+              "type": "boolean"
+            },
+            "enforce_policies": {
+              "description": "Filter requested scopes against the permission catalog at issuance",
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "identifier"
+          ]
+        },
+        "annotations": {
+          "title": "Create an API",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "pattern": "^[^-]",
+            "description": "Audience URL, e.g. https://api.example.com (cannot change later)"
+          },
+          "name": {
+            "description": "Display name (defaults to the identifier)",
+            "type": "string",
+            "maxLength": 120
+          },
+          "permissions": {
+            "description": "Its permission catalog, e.g. tickets:read",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "token_lifetime": {
+            "description": "Access token lifetime in seconds, 60–2592000 (30 days). A new API gets 86400",
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "rbac": {
+            "description": "User tokens carry only the requested permissions their roles grant. On create it also sets the access_token_authz dialect",
+            "type": "boolean"
+          },
+          "allow_offline_access": {
+            "description": "Clients may request offline_access and get a refresh_token",
+            "type": "boolean"
+          },
+          "skip_consent": {
+            "description": "Skip the consent screen for first-party clients",
+            "type": "boolean"
+          },
+          "include_roles_in_access_token": {
+            "description": "Access tokens carry a `roles` claim with the user's role names",
+            "type": "boolean"
+          },
+          "include_teams_in_access_token": {
+            "description": "Access tokens carry a `teams` claim with the user's team slugs",
+            "type": "boolean"
+          },
+          "include_roles_in_id_token": {
+            "description": "id_tokens issued with an access token for this API carry `roles`",
+            "type": "boolean"
+          },
+          "include_teams_in_id_token": {
+            "description": "id_tokens issued with an access token for this API carry `teams`",
+            "type": "boolean"
+          },
+          "enforce_policies": {
+            "description": "Filter requested scopes against the permission catalog at issuance",
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "update_auth_api",
+      "title": "Change an API's settings",
+      "description": "Change an API's token settings: token lifetime, RBAC, the roles and teams claims, offline access, consent, description. Only the settings passed change. Applies to tokens issued from now on; tokens already issued keep theirs until they expire. The identifier cannot change. The permission catalog is not edited here.",
+      "command": [
+        "auth",
+        "apis",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_api",
+        "title": "Change an API's settings",
+        "description": "Change an API's token settings: token lifetime, RBAC, the roles and teams claims, offline access, consent, description. Only the settings passed change. Applies to tokens issued from now on; tokens already issued keep theirs until they expire. The identifier cannot change. The permission catalog is not edited here.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "api": {
+              "type": "string",
+              "description": "API id (api_…) or identifier (audience URL)"
+            },
+            "token_lifetime": {
+              "description": "Access token lifetime in seconds, 60–2592000 (30 days). A new API gets 86400",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 2592000
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "rbac": {
+              "description": "User tokens carry only the requested permissions their roles grant. On create it also sets the access_token_authz dialect",
+              "type": "boolean"
+            },
+            "allow_offline_access": {
+              "description": "Clients may request offline_access and get a refresh_token",
+              "type": "boolean"
+            },
+            "skip_consent": {
+              "description": "Skip the consent screen for first-party clients",
+              "type": "boolean"
+            },
+            "include_roles_in_access_token": {
+              "description": "Access tokens carry a `roles` claim with the user's role names",
+              "type": "boolean"
+            },
+            "include_teams_in_access_token": {
+              "description": "Access tokens carry a `teams` claim with the user's team slugs",
+              "type": "boolean"
+            },
+            "include_roles_in_id_token": {
+              "description": "id_tokens issued with an access token for this API carry `roles`",
+              "type": "boolean"
+            },
+            "include_teams_in_id_token": {
+              "description": "id_tokens issued with an access token for this API carry `teams`",
+              "type": "boolean"
+            },
+            "enforce_policies": {
+              "description": "Filter requested scopes against the permission catalog at issuance",
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "api"
+          ]
+        },
+        "annotations": {
+          "title": "Change an API's settings",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "api": {
+            "type": "string",
+            "description": "API id (api_…) or identifier (audience URL)"
+          },
+          "token_lifetime": {
+            "description": "Access token lifetime in seconds, 60–2592000 (30 days). A new API gets 86400",
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "rbac": {
+            "description": "User tokens carry only the requested permissions their roles grant. On create it also sets the access_token_authz dialect",
+            "type": "boolean"
+          },
+          "allow_offline_access": {
+            "description": "Clients may request offline_access and get a refresh_token",
+            "type": "boolean"
+          },
+          "skip_consent": {
+            "description": "Skip the consent screen for first-party clients",
+            "type": "boolean"
+          },
+          "include_roles_in_access_token": {
+            "description": "Access tokens carry a `roles` claim with the user's role names",
+            "type": "boolean"
+          },
+          "include_teams_in_access_token": {
+            "description": "Access tokens carry a `teams` claim with the user's team slugs",
+            "type": "boolean"
+          },
+          "include_roles_in_id_token": {
+            "description": "id_tokens issued with an access token for this API carry `roles`",
+            "type": "boolean"
+          },
+          "include_teams_in_id_token": {
+            "description": "id_tokens issued with an access token for this API carry `teams`",
+            "type": "boolean"
+          },
+          "enforce_policies": {
+            "description": "Filter requested scopes against the permission catalog at issuance",
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "update_auth_user_roles",
+      "title": "Change a user's roles",
+      "description": "Assign (`add`) or remove (`remove`) roles of a user of the Auth tenant. Their permissions reach the user's next tokens, refreshes included; tokens already issued keep theirs until they expire. Confirm with get_auth_user that it is the right person first.",
+      "command": [
+        "auth",
+        "users",
+        "roles"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_user_roles",
+        "title": "Change a user's roles",
+        "description": "Assign (`add`) or remove (`remove`) roles of a user of the Auth tenant. Their permissions reach the user's next tokens, refreshes included; tokens already issued keep theirs until they expire. Confirm with get_auth_user that it is the right person first.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "add": {
+              "description": "Role ids or exact names",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "remove": {
+              "description": "Role ids or exact names",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Change a user's roles",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "add": {
+            "description": "Role ids or exact names",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remove": {
+            "description": "Role ids or exact names",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "suspend_auth_user",
+      "title": "Suspend a user",
+      "description": "Suspend one user of the Auth tenant: they can no longer log in, and their sessions and refresh tokens stop working (access tokens already issued live until they expire). Reversible with reinstate_auth_user. Confirm with get_auth_user that it is the right person first, and say why in `reason` — it is recorded on the user.",
+      "command": [
+        "auth",
+        "users",
+        "suspend"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "suspend_auth_user",
+        "title": "Suspend a user",
+        "description": "Suspend one user of the Auth tenant: they can no longer log in, and their sessions and refresh tokens stop working (access tokens already issued live until they expire). Reversible with reinstate_auth_user. Confirm with get_auth_user that it is the right person first, and say why in `reason` — it is recorded on the user.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 512,
+              "description": "Why — recorded on the user"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user",
+            "reason"
+          ]
+        },
+        "annotations": {
+          "title": "Suspend a user",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Why — recorded on the user"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "reinstate_auth_user",
+      "title": "Reinstate a user",
+      "description": "Lift the suspension of a user: they can log in again.",
+      "command": [
+        "auth",
+        "users",
+        "reinstate"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "reinstate_auth_user",
+        "title": "Reinstate a user",
+        "description": "Lift the suspension of a user: they can log in again.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Reinstate a user",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "revoke_auth_sessions",
+      "title": "Sign a user out everywhere",
+      "description": "End every active session of a user (the 'sign out of all devices' button): they have to log in again on each device. Access tokens already issued live until they expire.",
+      "command": [
+        "auth",
+        "sessions",
+        "revoke"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "revoke_auth_sessions",
+        "title": "Sign a user out everywhere",
+        "description": "End every active session of a user (the 'sign out of all devices' button): they have to log in again on each device. Access tokens already issued live until they expire.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Sign a user out everywhere",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "update_auth_client_fields",
+      "title": "Change an app's profile fields",
+      "description": "Declare which custom profile fields the users of one Auth application may write on themselves (auth-js `updateProfile`, stored in user_metadata[\"faable.com/fields\"]). `add` takes `key`, `key:string:120` or `key:enum:a,b,c`; re-adding a key replaces it. `inherit: true` drops the app's own list and uses the tenant's again. An app's own list replaces the tenant's for that app. Only the fields: the app's URLs and settings are not changed here.",
+      "command": [
+        "auth",
+        "clients",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_client_fields",
+        "title": "Change an app's profile fields",
+        "description": "Declare which custom profile fields the users of one Auth application may write on themselves (auth-js `updateProfile`, stored in user_metadata[\"faable.com/fields\"]). `add` takes `key`, `key:string:120` or `key:enum:a,b,c`; re-adding a key replaces it. `inherit: true` drops the app's own list and uses the tenant's again. An app's own list replaces the tenant's for that app. Only the fields: the app's URLs and settings are not changed here.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "client": {
+              "type": "string",
+              "description": "The application: client resource id (client_…) or OAuth client_id"
+            },
+            "add": {
+              "description": "Fields to declare: key, key:string[:max_length] or key:enum:a,b,c",
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "remove": {
+              "description": "Field keys to stop accepting",
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "inherit": {
+              "description": "Drop the app's own list and use the tenant's",
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "client"
+          ]
+        },
+        "annotations": {
+          "title": "Change an app's profile fields",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "description": "The application: client resource id (client_…) or OAuth client_id"
+          },
+          "add": {
+            "description": "Fields to declare: key, key:string[:max_length] or key:enum:a,b,c",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remove": {
+            "description": "Field keys to stop accepting",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inherit": {
+            "description": "Drop the app's own list and use the tenant's",
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "update_auth_client_login",
+      "title": "Change how users sign in to an app",
+      "description": "Choose which login methods one Auth application offers: which connections (by id or name, as list_auth_connections shows them) and whether the passkey button appears. `only` keeps exactly those connections and removes the rest; `disable`/`enable` change one at a time. A removed connection is refused at /authorize too, not just hidden. `passkey` needs the Pro plan. `inherit: true` drops the app's own settings and follows the tenant's again. Settings not mentioned keep their current value.",
+      "command": [
+        "auth",
+        "clients",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_client_login",
+        "title": "Change how users sign in to an app",
+        "description": "Choose which login methods one Auth application offers: which connections (by id or name, as list_auth_connections shows them) and whether the passkey button appears. `only` keeps exactly those connections and removes the rest; `disable`/`enable` change one at a time. A removed connection is refused at /authorize too, not just hidden. `passkey` needs the Pro plan. `inherit: true` drops the app's own settings and follows the tenant's again. Settings not mentioned keep their current value.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "client": {
+              "type": "string",
+              "description": "The application: client resource id (client_…) or OAuth client_id"
+            },
+            "only": {
+              "description": "Offer exactly these connections (id or name)",
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "disable": {
+              "description": "Connections (id or name) to stop offering",
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "enable": {
+              "description": "Removed connections (id or name) to offer again",
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "passkey": {
+              "description": "Passkey sign-in button; inherit follows the tenant",
+              "type": "string",
+              "enum": [
+                "on",
+                "off",
+                "inherit"
+              ]
+            },
+            "inherit": {
+              "description": "Drop the app's own login methods and use the tenant's",
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "client"
+          ]
+        },
+        "annotations": {
+          "title": "Change how users sign in to an app",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "description": "The application: client resource id (client_…) or OAuth client_id"
+          },
+          "only": {
+            "description": "Offer exactly these connections (id or name)",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disable": {
+            "description": "Connections (id or name) to stop offering",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enable": {
+            "description": "Removed connections (id or name) to offer again",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "passkey": {
+            "description": "Passkey sign-in button; inherit follows the tenant",
+            "type": "string",
+            "enum": [
+              "on",
+              "off",
+              "inherit"
+            ]
+          },
+          "inherit": {
+            "description": "Drop the app's own login methods and use the tenant's",
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "create_auth_connection",
+      "title": "Add a login method",
+      "description": "Create a login method (connection) in the Auth tenant: `passwordless_email` (a code by email), `database` (username and password), a social provider (google_oauth2, github, microsoft, apple…) or `oidc` (any OpenID Connect identity provider, with `issuer`, `client_id` and `client_secret`). Apple takes `client_id` (its Services ID), the .p8 key as `client_secret`, `apple_team_id` and `apple_key_id`. A tenant created since 2026-12-14 starts with `email` (passwordless_email) and `database`; an older one may have none, and its apps fail at login with \"has no login method available\" until one exists. Google, GitHub and Microsoft work without a client_id (Faable's shared app). Every app of the tenant offers it unless it removed it (update_auth_client_login). Check list_auth_connections first so you do not create a duplicate.",
+      "command": [
+        "auth",
+        "connections",
+        "create"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "create_auth_connection",
+        "title": "Add a login method",
+        "description": "Create a login method (connection) in the Auth tenant: `passwordless_email` (a code by email), `database` (username and password), a social provider (google_oauth2, github, microsoft, apple…) or `oidc` (any OpenID Connect identity provider, with `issuer`, `client_id` and `client_secret`). Apple takes `client_id` (its Services ID), the .p8 key as `client_secret`, `apple_team_id` and `apple_key_id`. A tenant created since 2026-12-14 starts with `email` (passwordless_email) and `database`; an older one may have none, and its apps fail at login with \"has no login method available\" until one exists. Google, GitHub and Microsoft work without a client_id (Faable's shared app). Every app of the tenant offers it unless it removed it (update_auth_client_login). Check list_auth_connections first so you do not create a duplicate.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Connection name, e.g. email or google"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "passwordless_email",
+                "database",
+                "google_oauth2",
+                "github",
+                "microsoft",
+                "apple",
+                "facebook",
+                "linkedin",
+                "discord",
+                "gitlab",
+                "slack",
+                "x",
+                "twitch",
+                "bitbucket",
+                "spotify",
+                "figma",
+                "oidc",
+                "custom"
+              ]
+            },
+            "enabled": {
+              "description": "Create it on (default) or off",
+              "type": "boolean"
+            },
+            "client_id": {
+              "description": "Social/oidc: the client id of the user's own OAuth app",
+              "type": "string"
+            },
+            "client_secret": {
+              "description": "Social/oidc: the client secret of the user's own OAuth app (Apple: the .p8 key). Sent on stdin; never returned",
+              "type": "string"
+            },
+            "issuer": {
+              "description": "oidc: the issuer URL",
+              "type": "string"
+            },
+            "apple_team_id": {
+              "description": "apple: the Apple Developer Team ID",
+              "type": "string"
+            },
+            "apple_key_id": {
+              "description": "apple: the Key ID of the .p8 key passed as client_secret. Faable signs Apple's client secret with that key",
+              "type": "string"
+            },
+            "scope": {
+              "description": "OAuth scopes (default: the provider's)",
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "disable_signup": {
+              "description": "Only existing users may log in with it",
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "type"
+          ]
+        },
+        "annotations": {
+          "title": "Add a login method",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Connection name, e.g. email or google"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "passwordless_email",
+              "database",
+              "google_oauth2",
+              "github",
+              "microsoft",
+              "apple",
+              "facebook",
+              "linkedin",
+              "discord",
+              "gitlab",
+              "slack",
+              "x",
+              "twitch",
+              "bitbucket",
+              "spotify",
+              "figma",
+              "oidc",
+              "custom"
+            ]
+          },
+          "enabled": {
+            "description": "Create it on (default) or off",
+            "type": "boolean"
+          },
+          "client_id": {
+            "description": "Social/oidc: the client id of the user's own OAuth app",
+            "type": "string"
+          },
+          "client_secret": {
+            "description": "Social/oidc: the client secret of the user's own OAuth app (Apple: the .p8 key). Sent on stdin; never returned",
+            "type": "string"
+          },
+          "issuer": {
+            "description": "oidc: the issuer URL",
+            "type": "string"
+          },
+          "apple_team_id": {
+            "description": "apple: the Apple Developer Team ID",
+            "type": "string"
+          },
+          "apple_key_id": {
+            "description": "apple: the Key ID of the .p8 key passed as client_secret. Faable signs Apple's client secret with that key",
+            "type": "string"
+          },
+          "scope": {
+            "description": "OAuth scopes (default: the provider's)",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disable_signup": {
+            "description": "Only existing users may log in with it",
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "update_auth_connection",
+      "title": "Turn a login method on or off",
+      "description": "Enable or disable one login method (connection) of the Auth tenant, by id or name as list_auth_connections shows them. Off is reversible: the connection and the identities linked to it stay, but nobody can log in with it until it is on again — confirm with the user before turning off the only one an app offers. To hide it on a single app instead, use update_auth_client_login.",
+      "command": [
+        "auth",
+        "connections",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_connection",
+        "title": "Turn a login method on or off",
+        "description": "Enable or disable one login method (connection) of the Auth tenant, by id or name as list_auth_connections shows them. Off is reversible: the connection and the identities linked to it stay, but nobody can log in with it until it is on again — confirm with the user before turning off the only one an app offers. To hide it on a single app instead, use update_auth_client_login.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "connection": {
+              "type": "string",
+              "description": "Connection id (connection_…) or name"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "connection",
+            "enabled"
+          ]
+        },
+        "annotations": {
+          "title": "Turn a login method on or off",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "connection": {
+            "type": "string",
+            "description": "Connection id (connection_…) or name"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection",
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "update_auth_client_signup_protection",
+      "title": "Change an app's signup bot protection",
+      "description": "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. Nothing else on the app changes.",
+      "command": [
+        "auth",
+        "clients",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_client_signup_protection",
+        "title": "Change an app's signup bot protection",
+        "description": "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. Nothing else on the app changes.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "client": {
+              "type": "string",
+              "description": "The application: client resource id (client_…) or OAuth client_id"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "off",
+                "on_risk",
+                "always"
+              ],
+              "description": "off, on_risk (new apps start here) or always"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "client",
+            "mode"
+          ]
+        },
+        "annotations": {
+          "title": "Change an app's signup bot protection",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "description": "The application: client resource id (client_…) or OAuth client_id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "on_risk",
+              "always"
+            ],
+            "description": "off, on_risk (new apps start here) or always"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "send_password_setup",
+      "title": "Send a password setup email",
+      "description": "Send a user the email (or code) to set or reset their password — to invite a user created by hand, or to unblock one who forgot it.",
+      "command": [
+        "auth",
+        "users",
+        "password-setup"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "send_password_setup",
+        "title": "Send a password setup email",
+        "description": "Send a user the email (or code) to set or reset their password — to invite a user created by hand, or to unblock one who forgot it.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "email",
+                "sms",
+                "whatsapp"
+              ]
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Send a password setup email",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "sms",
+              "whatsapp"
+            ]
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "update_auth_user",
+      "title": "Update a user profile",
+      "description": "Change a user's profile: `email`, `name`, `email_verified`. Changing `email` also moves their database login identifier (the email they type at the password login) so sign-in keeps working — pass `profile_only: true` to change only the profile email and leave the login identifier. Use this when someone cannot log in because the address they were given is not the one on their account. Confirm the person first with get_auth_user.",
+      "command": [
+        "auth",
+        "users",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "update_auth_user",
+        "title": "Update a user profile",
+        "description": "Change a user's profile: `email`, `name`, `email_verified`. Changing `email` also moves their database login identifier (the email they type at the password login) so sign-in keeps working — pass `profile_only: true` to change only the profile email and leave the login identifier. Use this when someone cannot log in because the address they were given is not the one on their account. Confirm the person first with get_auth_user.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "email": {
+              "description": "New email — also the database login identifier unless profile_only",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email_verified": {
+              "description": "Mark the email verified (true) or clear verification (false)",
+              "type": "boolean"
+            },
+            "profile_only": {
+              "description": "With email, change only the profile email, not the login identifier",
+              "type": "boolean"
+            },
+            "connection": {
+              "description": "Database connection id or name, when the user has more than one credential",
+              "type": "string"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Update a user profile",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "email": {
+            "description": "New email — also the database login identifier unless profile_only",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email_verified": {
+            "description": "Mark the email verified (true) or clear verification (false)",
+            "type": "boolean"
+          },
+          "profile_only": {
+            "description": "With email, change only the profile email, not the login identifier",
+            "type": "boolean"
+          },
+          "connection": {
+            "description": "Database connection id or name, when the user has more than one credential",
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "set_auth_user_password",
+      "title": "Set a user's password",
+      "description": "Set a user's database password directly, to a value you choose or one this tool generates. Use it only when the person cannot receive a password-setup link at all (e.g. the email on the account does not exist) — with a link they pick their own password and it never passes through anyone else. Pass `generate: true` to get a strong password back once, or put the exact password in `password`. The password is sent to the CLI over stdin, never in the command line; it is returned only when generated.",
+      "command": [
+        "auth",
+        "users",
+        "set-password"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "set_auth_user_password",
+        "title": "Set a user's password",
+        "description": "Set a user's database password directly, to a value you choose or one this tool generates. Use it only when the person cannot receive a password-setup link at all (e.g. the email on the account does not exist) — with a link they pick their own password and it never passes through anyone else. Pass `generate: true` to get a strong password back once, or put the exact password in `password`. The password is sent to the CLI over stdin, never in the command line; it is returned only when generated.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "password": {
+              "description": "The exact new password. Omit and set generate:true to have one made.",
+              "type": "string"
+            },
+            "generate": {
+              "description": "Generate a strong password and return it once",
+              "type": "boolean"
+            },
+            "connection": {
+              "description": "Database connection id or name, when the user has more than one credential",
+              "type": "string"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Set a user's password",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "password": {
+            "description": "The exact new password. Omit and set generate:true to have one made.",
+            "type": "string"
+          },
+          "generate": {
+            "description": "Generate a strong password and return it once",
+            "type": "boolean"
+          },
+          "connection": {
+            "description": "Database connection id or name, when the user has more than one credential",
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "get_auth_recovery_link",
+      "title": "Get a password-reset link",
+      "description": "Mint a fresh password-reset link for a user and return it, so you can hand it over by another channel when the reset email will not reach them (e.g. the address on the account is not a real inbox). This ALSO sends the standard reset email. The link lets whoever holds it set the password, so treat it like a password; it works once, until used or expired. Returns `link` (email channel only), `ticket_id` and `channel`.",
+      "command": [
+        "auth",
+        "users",
+        "password-setup"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "get_auth_recovery_link",
+        "title": "Get a password-reset link",
+        "description": "Mint a fresh password-reset link for a user and return it, so you can hand it over by another channel when the reset email will not reach them (e.g. the address on the account is not a real inbox). This ALSO sends the standard reset email. The link lets whoever holds it set the password, so treat it like a password; it works once, until used or expired. Returns `link` (email channel only), `ticket_id` and `channel`.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User id (user_…) or exact email"
+            },
+            "tenant": {
+              "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "user"
+          ]
+        },
+        "annotations": {
+          "title": "Get a password-reset link",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User id (user_…) or exact email"
+          },
+          "tenant": {
+            "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    }
+  ]
 }

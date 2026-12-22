@@ -92,4 +92,11 @@ export type {
 
 // The contract of a product (each package's src/plugin.ts).
 export { CONTRACT, definePlugin } from '../../../src/plugins/contract'
-export type { Plugin, WhoamiSection } from '../../../src/plugins/contract'
+export type {
+  Plugin,
+  ToolDef,
+  ToolMeta,
+  WhoamiSection
+} from '../../../src/plugins/contract'
+// The MCP tools of every product, from the manifests; a tool's code to call it.
+export { load_tool, tool_catalog } from '../../../src/plugins/registry'

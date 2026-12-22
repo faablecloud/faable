@@ -1,10 +1,9 @@
-import { version } from '@faable/cli-kit'
+import { tool_catalog, version } from '@faable/cli-kit'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { mkdtemp, rm } from 'node:fs/promises'
 import http, { IncomingMessage, ServerResponse } from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import { z } from 'zod'
 import {
   ALL_SCOPES,
   AUTH_ISSUER,
@@ -22,7 +21,7 @@ import {
 } from './oauth'
 import { CliResult, RunOptions, run_cli } from './run_cli'
 import { create_server, tools_for } from './server'
-import { TOOLS, product_of } from './tools'
+import { product_of } from './tools'
 
 // `faable mcp --http` — the hosted Faable MCP server (Fase 2 of
 // arch/deploy/mcp-server-faable.md), what runs at mcp.faable.com.
@@ -243,14 +242,16 @@ export const catalog = (base = PUBLIC_URL) => ({
         keys: KEYS_URL
       },
   docs: DOCS_URL,
-  tools: TOOLS.filter(t => !t.local_only).map(t => ({
+  tools: tool_catalog()
+    .filter(t => !t.local_only)
+    .map(t => ({
     name: t.name,
     title: t.title,
     description: t.description,
     product: product_of(t),
     access: t.annotations.readOnlyHint ? 'read' : t.write ? 'write' : 'deploy',
     requires: t.write ? 'mode=write' : undefined,
-    input_schema: z.toJSONSchema(z.object(t.input))
+    input_schema: t.input_schema
   }))
 })
 
@@ -272,7 +273,9 @@ export const llms_txt = (base = PUBLIC_URL) =>
     '',
     '## Tools',
     '',
-    ...TOOLS.filter(t => !t.local_only).map(
+    ...tool_catalog()
+      .filter(t => !t.local_only)
+      .map(
       t => `- \`${t.name}\`${t.write ? ' (mode=write)' : ''}: ${t.description}`
     ),
     '',
@@ -406,8 +409,8 @@ export const create_http_server = (opts: HttpOptions) => {
       // client asks the user for it on the consent screen.
       if (granted) {
         const needed = calls_in(body)
-          .map(name => TOOLS.find(t => t.name === name))
-          .filter((t): t is (typeof TOOLS)[number] => !!t)
+          .map(name => tool_catalog().find(t => t.name === name))
+          .filter(t => !!t)
           .map(permission_of)
           .filter(p => !granted.includes(p))
         if (needed.length) {

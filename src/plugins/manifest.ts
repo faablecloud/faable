@@ -1,5 +1,7 @@
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { z } from 'zod'
 import { walk } from '../lib/catalog'
-import type { Manifest, Plugin } from './contract'
+import type { Manifest, Plugin, ToolDef, ToolMeta } from './contract'
 
 const as_list = (v: unknown): string[] =>
   v === undefined ? [] : Array.isArray(v) ? v.map(String) : [String(v)]
@@ -9,7 +11,45 @@ const as_list = (v: unknown): string[] =>
 // walk the catalog does (src/lib/catalog.ts), so the two cannot drift; and
 // scripts/manifests.ts writes it to packages/<p>/manifest.json, which
 // src/plugins/manifest.test.ts keeps in step with the code.
-export const build_manifest = (plugin: Plugin): Manifest => {
+// The tools as `faable mcp` lists them, written down by the MCP SDK itself:
+// they are registered as cli-mcp's server does (server.ts) and its tools/list
+// handler is asked, so the manifest holds what that list would send.
+export const tool_metas = async (tools: ToolDef[]): Promise<ToolMeta[]> => {
+  const server = new McpServer({ name: 'manifest', version: '0' })
+  for (const tool of tools)
+    server.registerTool(
+      tool.name,
+      {
+        title: tool.title,
+        description: tool.description,
+        inputSchema: tool.input,
+        annotations: { title: tool.title, ...tool.annotations }
+      },
+      (() => ({ content: [] })) as never
+    )
+  const list = (server.server as any)._requestHandlers.get('tools/list')
+  const { tools: listed } = await list({ method: 'tools/list', params: {} }, {})
+  return tools.map((tool, i) => {
+    const meta: ToolMeta = {
+      name: tool.name,
+      title: tool.title,
+      description: tool.description,
+      command: tool.command,
+      annotations: tool.annotations,
+      listed: JSON.parse(JSON.stringify(listed[i])),
+      input_schema: z.toJSONSchema(z.object(tool.input)) as Record<
+        string,
+        unknown
+      >
+    }
+    if (tool.write) meta.write = true
+    if (tool.local_only) meta.local_only = true
+    if (tool.untrusted) meta.untrusted = true
+    return meta
+  })
+}
+
+export const build_manifest = async (plugin: Plugin): Promise<Manifest> => {
   const groups: Manifest['groups'] = []
   const walked = walk(plugin.commands, [], false, groups)
   const paths = new Set(walked.map(c => c.path))
@@ -45,7 +85,10 @@ export const build_manifest = (plugin: Plugin): Manifest => {
         ...(read_when && { read_when })
       }
     }),
-    whoami: Boolean(plugin.whoami)
+    whoami: Boolean(plugin.whoami),
+    mcp_tools: plugin.mcp_tools
+      ? await tool_metas(await plugin.mcp_tools())
+      : []
   }
 }
 

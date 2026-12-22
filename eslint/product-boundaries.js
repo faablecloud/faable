@@ -12,11 +12,8 @@
 import path from 'node:path'
 
 // Known crossings, each with the step that removes it.
-const PRODUCT_TO_PRODUCT = {
-  // The MCP's Auth tools need the connection types until the tools move to
-  // the Auth product (each product exports its own MCP tools, phase 2).
-  'mcp -> @faable/cli-auth/src/commands/auth/connections/body': true
-}
+// None left: each product's MCP tools are its own (phase 2, step 3).
+const PRODUCT_TO_PRODUCT = {}
 const CORE_TO_PRODUCT = {
   // The products inside @faable/faable: their manifests and their code, which
   // the registry loads when a command of theirs runs (phase 4: the installer).

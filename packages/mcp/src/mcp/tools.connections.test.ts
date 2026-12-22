@@ -1,6 +1,6 @@
 import test from 'ava'
 import { tools_for } from './server'
-import { TOOLS } from './tools'
+import { TOOLS } from '../../../../src/test/tools'
 
 const tool = (name: string) => TOOLS.find(t => t.name === name)!
 

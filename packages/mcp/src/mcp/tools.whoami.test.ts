@@ -1,6 +1,6 @@
 import test from 'ava'
 import { version } from '../../../../src/config'
-import { TOOLS } from './tools'
+import { TOOLS } from '../../../../src/test/tools'
 
 const whoami = TOOLS.find(t => t.name === 'whoami')!
 

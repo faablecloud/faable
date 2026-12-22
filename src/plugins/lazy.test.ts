@@ -1,3 +1,5 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import test from 'ava'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, rmSync } from 'node:fs'
@@ -116,6 +118,34 @@ if (process.env.FAABLE_TEST_SRC) {
       const r = run(dir, ['--read-only', 'deploy', 'install', '--json'])
       t.regex(r.stderr, /plugins\/deploy\.js/)
     } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  test('`faable mcp` lists every tool without loading a product', async t => {
+    const dir = without('deploy', 'auth', 'challenge', 'files')
+    const client = new Client({ name: 'test', version: '0' })
+    try {
+      await client.connect(
+        new StdioClientTransport({
+          command: process.execPath,
+          args: [path.join(dir, 'bin', 'faable.js'), 'mcp'],
+          env: env()
+        })
+      )
+      const { tools } = await client.listTools()
+      t.true(tools.some(x => x.name === 'list_apps'))
+      t.true(tools.some(x => x.name === 'list_auth_users'))
+      t.true(tools.some(x => x.name === 'list_challenge_sites'))
+      // A call loads the product of its tool: here, the file that is gone.
+      const r: any = await client.callTool({
+        name: 'list_apps',
+        arguments: { project: 'p' }
+      })
+      t.true(r.isError)
+      t.regex(r.content[0].text, /plugins\/deploy\.js/)
+    } finally {
+      await client.close()
       rmSync(dir, { recursive: true, force: true })
     }
   })

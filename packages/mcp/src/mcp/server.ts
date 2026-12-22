@@ -1,6 +1,23 @@
-import { version } from '@faable/cli-kit'
+import {
+  type ToolDef,
+  type ToolMeta,
+  load_tool,
+  tool_catalog,
+  version
+} from '@faable/cli-kit'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import {
+  getParseErrorMessage,
+  objectFromShape,
+  safeParseAsync
+} from '@modelcontextprotocol/sdk/server/zod-compat.js'
+import {
+  CallToolRequestSchema,
+  ErrorCode,
+  ListToolsRequestSchema,
+  McpError
+} from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import {
   CodeAccess,
@@ -10,7 +27,6 @@ import {
 } from './code_mode'
 import type { Permission } from './oauth'
 import { CliError, CliResult, RunOptions, run_cli } from './run_cli'
-import { TOOLS, ToolDef } from './tools'
 
 // `faable mcp` — the Faable MCP server over stdio (Fase 1 of
 // arch/deploy/mcp-server-faable.md). Reads plus `deploy_app` by default;
@@ -268,7 +284,7 @@ export interface ServerOptions {
   hosted?: boolean
   // On top of the above: only the tools this returns true for (an OAuth
   // connection shows what its permissions allow — oauth.ts).
-  allow?: (tool: ToolDef) => boolean
+  allow?: (tool: ToolMeta) => boolean
   // How a tool runs the CLI — per request on the hosted server, with the
   // caller's own key.
   run?: (argv: string[], opts: RunOptions) => Promise<CliResult>
@@ -281,12 +297,67 @@ export interface ServerOptions {
 export const tools_for = (
   opts: Pick<ServerOptions, 'writes' | 'readonly' | 'allow' | 'hosted'>
 ) =>
-  TOOLS.filter(
+  tool_catalog().filter(
     t =>
       (opts.readonly ? t.annotations.readOnlyHint : !t.write || opts.writes) &&
       !(opts.hosted && t.local_only) &&
       (!opts.allow || opts.allow(t))
   )
+
+// The tools, listed from the manifests and loaded to be called: what the
+// SDK's registerTool would do (list, validate the arguments, call; an error
+// becomes an error result), without loading a product to list its tools.
+// src/mcp/catalog.test.ts holds it to the SDK's own answers.
+const register_catalog = (
+  server: McpServer,
+  tools: ToolMeta[],
+  opts: ServerOptions
+) => {
+  const by_name = new Map(tools.map(t => [t.name, t]))
+  server.server.registerCapabilities({ tools: { listChanged: true } })
+  server.server.setRequestHandler(ListToolsRequestSchema, () => ({
+    tools: tools.map(t => t.listed) as never
+  }))
+  server.server.setRequestHandler(CallToolRequestSchema, async request => {
+    const { name } = request.params
+    try {
+      if (!by_name.has(name))
+        throw new McpError(ErrorCode.InvalidParams, `Tool ${name} not found`)
+      const tool = await load_tool(name)
+      const parsed = await safeParseAsync(
+        objectFromShape(tool.input),
+        request.params.arguments ?? {}
+      )
+      if (!parsed.success)
+        throw new McpError(
+          ErrorCode.InvalidParams,
+          `Input validation error: Invalid arguments for tool ${name}: ${getParseErrorMessage('error' in parsed ? parsed.error : 'Unknown error')}`
+        )
+      const args = parsed.data as Record<string, unknown>
+      return await call_tool(
+        tool,
+        // A pinned project wins over whatever the agent passes.
+        opts.project ? { ...args, project: opts.project } : args,
+        opts.run
+      )
+    } catch (error) {
+      if (
+        error instanceof McpError &&
+        error.code === ErrorCode.UrlElicitationRequired
+      )
+        throw error
+      return {
+        content: [
+          {
+            type: 'text' as const,
+            text: error instanceof Error ? error.message : String(error)
+          }
+        ],
+        isError: true
+      }
+    }
+  })
+}
 
 export const create_server = (opts: ServerOptions = {}) => {
   const server = new McpServer(
@@ -297,26 +368,7 @@ export const create_server = (opts: ServerOptions = {}) => {
     register_code_tools(server, opts)
     return server
   }
-  for (const tool of tools_for(opts)) {
-    server.registerTool(
-      tool.name,
-      {
-        title: tool.title,
-        description: tool.description,
-        inputSchema: tool.input,
-        annotations: { title: tool.title, ...tool.annotations }
-      },
-      ((args: Record<string, unknown>) =>
-        call_tool(
-          tool,
-          // A pinned project wins over whatever the agent passes.
-          opts.project
-            ? { ...(args ?? {}), project: opts.project }
-            : (args ?? {}),
-          opts.run
-        )) as never
-    )
-  }
+  register_catalog(server, tools_for(opts), opts)
   return server
 }
 

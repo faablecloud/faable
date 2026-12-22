@@ -5,7 +5,9 @@ import {
   EFFECTS,
   Effect,
   effect_of,
-  matches
+  matches,
+  tool_catalog,
+  type ToolMeta
 } from '@faable/cli-kit'
 import type {
   QuickJSContext,
@@ -15,7 +17,6 @@ import type {
 } from 'quickjs-emscripten-core'
 import { Permission, permission_of } from './oauth'
 import { CliError, CliResult, RunOptions } from './run_cli'
-import { TOOLS } from './tools'
 
 // Code Mode on the hosted MCP server (`?mode=code`, arch/deploy/
 // cli-code-mode-plan.md F5): instead of 80 tools, two — `search` finds CLI
@@ -94,8 +95,8 @@ const path_of_tool = (words: string[], paths: Set<string>) => {
 
 export const build_code_commands = (catalog: CatalogCommand[]) => {
   const by_path = new Map(catalog.map(c => [c.path, c]))
-  const tools_of = new Map<string, typeof TOOLS>()
-  for (const t of TOOLS) {
+  const tools_of = new Map<string, ToolMeta[]>()
+  for (const t of tool_catalog()) {
     if (t.local_only) continue
     const p = path_of_tool(t.command, new Set(by_path.keys()))
     if (p) tools_of.set(p, [...(tools_of.get(p) ?? []), t])

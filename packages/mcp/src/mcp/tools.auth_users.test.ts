@@ -1,5 +1,5 @@
 import test from 'ava'
-import { TOOLS } from './tools'
+import { TOOLS } from '../../../../src/test/tools'
 
 const tool = (name: string) => TOOLS.find(t => t.name === name)!
 // Every shape takes (data, args); the tests only exercise the mapping.
