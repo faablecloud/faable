@@ -1,0 +1,3533 @@
+{
+  "name": "@faable/cli-deploy",
+  "contract": 1,
+  "roots": [
+    {
+      "name": "deploy",
+      "command": "deploy",
+      "aliases": [],
+      "describe": "Deploy a faable app and manage it (secrets, domains, logs, deployments…)"
+    },
+    {
+      "name": "link",
+      "command": "link",
+      "aliases": [],
+      "describe": false,
+      "deprecated": true
+    }
+  ],
+  "groups": [
+    {
+      "path": "deploy",
+      "aliases": []
+    },
+    {
+      "path": "deploy apps",
+      "aliases": []
+    },
+    {
+      "path": "deploy github",
+      "aliases": []
+    },
+    {
+      "path": "deploy secrets",
+      "aliases": []
+    },
+    {
+      "path": "deploy domains",
+      "aliases": []
+    },
+    {
+      "path": "deploy waf",
+      "aliases": []
+    },
+    {
+      "path": "deploy schedule",
+      "aliases": []
+    },
+    {
+      "path": "deploy volumes",
+      "aliases": []
+    },
+    {
+      "path": "deploy databases",
+      "aliases": []
+    }
+  ],
+  "commands": [
+    {
+      "path": "deploy launch",
+      "aliases": [],
+      "describe": "Deploy the current directory (the default: `faable deploy`)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the app linked to this repository)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "workdir",
+          "aliases": [
+            "w"
+          ],
+          "type": "string",
+          "describe": "Working directory",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "release",
+          "aliases": [],
+          "type": "string",
+          "describe": "Release version to record on the deployment (injected as FAABLE_RELEASE). Defaults to FAABLE_RELEASE env or the latest git tag",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt (only asked in interactive terminals — CI is unaffected)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "create",
+          "aliases": [],
+          "type": "string",
+          "describe": "No app yet: create one with this name in the active project (or --project) and deploy the directory to it",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Print the outcome as JSON on stdout: app, deployment, phase and the URL once live",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": true,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy apps list",
+      "aliases": [],
+      "describe": "List the apps of the active project",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "latest",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Also each app's newest deployment, serving or not (`latest_deployment` with --json): which apps' last deploy failed, in one call",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy apps get",
+      "aliases": [],
+      "describe": "Show one app: what is live, the latest deployment, the stack",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy apps create",
+      "aliases": [],
+      "describe": "Create an app from a GitHub repository and start its first deploy",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "repo",
+          "aliases": [
+            "r"
+          ],
+          "type": "string",
+          "describe": "GitHub repository (owner/repo or its URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "App name (defaults to the repository name)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [],
+          "type": "string",
+          "describe": "App description",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "branch",
+          "aliases": [
+            "b"
+          ],
+          "type": "string",
+          "describe": "Branch to deploy (defaults to the repository default)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "deploy",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Start the first deploy (--no-deploy to only link)",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until the deploy is live or fails, and print the URL (or why it failed)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "timeout",
+          "aliases": [],
+          "type": "number",
+          "describe": "With --wait: give up waiting after this many seconds (the build goes on)",
+          "required": false,
+          "array": false,
+          "default": 900
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy apps set",
+      "aliases": [],
+      "describe": "Change how the app deploys: branch, root directory, trigger",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "branch",
+          "aliases": [
+            "b"
+          ],
+          "type": "string",
+          "describe": "Branch to deploy from",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "root-dir",
+          "aliases": [],
+          "type": "string",
+          "describe": "Monorepo Root Directory, inside the repository (\"\" clears it: faable.json rootDir applies again)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "mode",
+          "aliases": [],
+          "type": "string",
+          "describe": "push: every push deploys · ci: once CI tags a release · workflow: your own GitHub workflow runs faable deploy",
+          "required": false,
+          "array": false,
+          "choices": [
+            "push",
+            "ci",
+            "workflow"
+          ]
+        },
+        {
+          "name": "gitlab-project",
+          "aliases": [],
+          "type": "string",
+          "describe": "GitLab project ID (the number on its page) whose CI may deploy this app without an API key (\"\" revokes it)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "https-redirect",
+          "aliases": [],
+          "type": "string",
+          "describe": "Redirect plain HTTP to HTTPS on the same host, for the faable.link and the domains that follow the app (GET → 301, other methods → 308)",
+          "required": false,
+          "array": false,
+          "choices": [
+            "on",
+            "off"
+          ]
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy apps rm",
+      "aliases": [],
+      "describe": "Delete an app: its deployments, domains and secrets go with it",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (always explicit)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy install",
+      "aliases": [],
+      "describe": "Install an app from the Faable catalogue (WordPress…); without one, list the catalogue",
+      "positionals": [
+        {
+          "name": "app",
+          "aliases": [],
+          "type": "string",
+          "describe": "Catalogue app to install (e.g. wordpress), or `restore` to bring back an uninstalled one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "installation",
+          "aliases": [],
+          "type": "string",
+          "describe": "With restore: the uninstalled installation, by name or id; without it, list what can be restored",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "Name of the app it creates (lowercase, digits and dashes); defaults to the site title as a slug",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "input",
+          "aliases": [
+            "i"
+          ],
+          "type": "string",
+          "describe": "What the app asks for, as name=value; repeat it (see `faable deploy install`)",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "tier",
+          "aliases": [],
+          "type": "string",
+          "describe": "Database tier (db-s, db-m); defaults to the plan's",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "domain",
+          "aliases": [],
+          "type": "string",
+          "describe": "Production domain of the site (e.g. www.example.com), besides its faable.link address; you configure its DNS",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until the installation is ready or fails",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "timeout",
+          "aliases": [],
+          "type": "number",
+          "describe": "With --wait: give up waiting after this many seconds",
+          "required": false,
+          "array": false,
+          "default": 900
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write",
+      "read_if": [
+        {
+          "absent": [
+            "app"
+          ]
+        },
+        {
+          "equals": {
+            "app": "restore"
+          },
+          "absent": [
+            "installation"
+          ]
+        }
+      ],
+      "read_when": "without <app>, or `restore` without <installation>"
+    },
+    {
+      "path": "deploy github repos",
+      "aliases": [],
+      "describe": "GitHub repositories Faable can deploy (where the Faable GitHub App is installed)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "q",
+          "aliases": [],
+          "type": "string",
+          "describe": "Filter by name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Repositories per GitHub account (max 100)",
+          "required": false,
+          "array": false,
+          "default": 30
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy secrets list",
+      "aliases": [],
+      "describe": "List app secrets (values masked by default)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "show",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Reveal full secret values",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy secrets set",
+      "aliases": [],
+      "describe": "Set secrets as KEY=VALUE pairs or from a .env file",
+      "positionals": [
+        {
+          "name": "pairs",
+          "aliases": [],
+          "type": "string",
+          "describe": "KEY=VALUE pairs (quote values containing spaces)",
+          "required": false,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "env-file",
+          "aliases": [
+            "f"
+          ],
+          "type": "string",
+          "describe": "Load variables from a .env file (defaults to ./.env; `-f -` reads stdin)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy secrets rm",
+      "aliases": [],
+      "describe": "Remove a secret by name",
+      "positionals": [
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "Secret name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy domains list",
+      "aliases": [],
+      "describe": "List custom domains of the app (or of the project, outside a linked repo)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy domains add",
+      "aliases": [],
+      "describe": "Add a custom domain to the app",
+      "positionals": [
+        {
+          "name": "fqdn",
+          "aliases": [],
+          "type": "string",
+          "describe": "Fully qualified domain name (e.g. www.example.com)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "tls",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Provision a TLS certificate automatically (default)",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "www",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Also add the www (or root) counterpart, redirecting to this domain: example.com and www.example.com",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy domains attach",
+      "aliases": [],
+      "describe": "Link a domain of the project to an app — one left with no app, or one moving from another app",
+      "positionals": [
+        {
+          "name": "fqdn",
+          "aliases": [],
+          "type": "string",
+          "describe": "A domain already in the project",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation when the domain moves from another app",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy domains check",
+      "aliases": [],
+      "describe": "Show the DNS verification status of a domain",
+      "positionals": [
+        {
+          "name": "fqdn",
+          "aliases": [],
+          "type": "string",
+          "describe": "Domain to check",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug. Optional: the domain is looked up in the project",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy domains redirect",
+      "aliases": [],
+      "describe": "Make a domain redirect every request to another domain of the project (or serve again with --off)",
+      "positionals": [
+        {
+          "name": "fqdn",
+          "aliases": [],
+          "type": "string",
+          "describe": "The domain that redirects",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "target",
+          "aliases": [],
+          "type": "string",
+          "describe": "The domain it redirects to: same project, and one that serves",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "off",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Stop redirecting: the domain serves its app again",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug. Optional: the domain is looked up in the project",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy domains https-redirect",
+      "aliases": [],
+      "describe": "Redirect plain HTTP to HTTPS on a domain: on, off, or inherit (follow the app's setting)",
+      "positionals": [
+        {
+          "name": "fqdn",
+          "aliases": [],
+          "type": "string",
+          "describe": "The domain",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "value",
+          "aliases": [],
+          "type": "string",
+          "describe": "on: always redirect · off: never · inherit: follow the app's setting (the default)",
+          "required": true,
+          "array": false,
+          "choices": [
+            "on",
+            "off",
+            "inherit"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug. Optional: the domain is looked up in the project",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy domains rm",
+      "aliases": [],
+      "describe": "Remove a custom domain (from its app, or one linked to no app)",
+      "positionals": [
+        {
+          "name": "fqdn",
+          "aliases": [],
+          "type": "string",
+          "describe": "Domain to remove",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug. Optional: the domain is looked up in the project",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy waf list",
+      "aliases": [],
+      "describe": "Show the WAF rules in effect for the app",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy waf block",
+      "aliases": [],
+      "describe": "Block requests at the edge with a 403 (they never reach your app)",
+      "positionals": [
+        {
+          "name": "pattern",
+          "aliases": [],
+          "type": "string",
+          "describe": "Anchored path regex, e.g. ^/\\.well-known/ (quote it in your shell)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "user-agent",
+          "aliases": [
+            "u"
+          ],
+          "type": "string",
+          "describe": "RE2 fragment matched against User-Agent, e.g. YisouSpider. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "query",
+          "aliases": [
+            "q"
+          ],
+          "type": "string",
+          "describe": "Literal query parameter name, e.g. rest_route (not a regex). With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "ip",
+          "aliases": [],
+          "type": "string",
+          "describe": "Client IP or CIDR, e.g. 203.0.113.7 or 203.0.113.0/24 (at most a /16, or a /48 for IPv6). Matched against the connecting address, never X-Forwarded-For. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Why this rule exists (shown in `waf list`)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "force",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Accept a user-agent that also matches a known search/AI crawler or uptime monitor, or a query parameter that carries an auth flow",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy waf sink",
+      "aliases": [],
+      "describe": "Answer requests with a 404 from Faable, without waking your app",
+      "positionals": [
+        {
+          "name": "pattern",
+          "aliases": [],
+          "type": "string",
+          "describe": "Anchored path regex, e.g. ^/robots\\.txt$ (quote it in your shell)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "user-agent",
+          "aliases": [
+            "u"
+          ],
+          "type": "string",
+          "describe": "RE2 fragment matched against User-Agent, e.g. YisouSpider. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "query",
+          "aliases": [
+            "q"
+          ],
+          "type": "string",
+          "describe": "Literal query parameter name, e.g. rest_route (not a regex). With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "ip",
+          "aliases": [],
+          "type": "string",
+          "describe": "Client IP or CIDR, e.g. 203.0.113.7 or 203.0.113.0/24 (at most a /16, or a /48 for IPv6). Matched against the connecting address, never X-Forwarded-For. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Why this rule exists (shown in `waf list`)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "force",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Accept a user-agent that also matches a known search/AI crawler or uptime monitor, or a query parameter that carries an auth flow",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy waf monitor",
+      "aliases": [],
+      "describe": "Watch what a rule would stop, without blocking anything (try it before `block`)",
+      "positionals": [
+        {
+          "name": "pattern",
+          "aliases": [],
+          "type": "string",
+          "describe": "Anchored path regex, e.g. ^/admin (quote it in your shell)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "user-agent",
+          "aliases": [
+            "u"
+          ],
+          "type": "string",
+          "describe": "RE2 fragment matched against User-Agent, e.g. YisouSpider. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "query",
+          "aliases": [
+            "q"
+          ],
+          "type": "string",
+          "describe": "Literal query parameter name, e.g. rest_route (not a regex). With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "ip",
+          "aliases": [],
+          "type": "string",
+          "describe": "Client IP or CIDR, e.g. 203.0.113.7 or 203.0.113.0/24 (at most a /16, or a /48 for IPv6). Matched against the connecting address, never X-Forwarded-For. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Why this rule exists (shown in `waf list`)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "force",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Accept a user-agent that also matches a known search/AI crawler or uptime monitor, or a query parameter that carries an auth flow",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy waf allow",
+      "aliases": [],
+      "describe": "Let a path Faable blocks for every app (e.g. *.zip) reach your app",
+      "positionals": [
+        {
+          "name": "pattern",
+          "aliases": [],
+          "type": "string",
+          "describe": "Anchored path regex, e.g. ^/downloads/.*\\.zip$ (quote it in your shell)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Why this rule exists (shown in `waf list`)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy waf limit",
+      "aliases": [],
+      "describe": "Rate-limit matching requests: over the limit they get a 429 at the edge",
+      "positionals": [
+        {
+          "name": "pattern",
+          "aliases": [],
+          "type": "string",
+          "describe": "Anchored path regex, e.g. ^/api/login$ (quote it in your shell)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "rate",
+          "aliases": [
+            "r"
+          ],
+          "type": "string",
+          "describe": "Requests allowed per second or per minute, e.g. 10/m or 5/s",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "burst",
+          "aliases": [
+            "b"
+          ],
+          "type": "number",
+          "describe": "Requests allowed at once before the rate applies (defaults to the rate)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "per",
+          "aliases": [],
+          "describe": "ip: each client IP has its own count. rule: one count shared by every client (per domain of the app).",
+          "required": false,
+          "array": false,
+          "choices": [
+            "ip",
+            "rule"
+          ],
+          "default": "ip"
+        },
+        {
+          "name": "user-agent",
+          "aliases": [
+            "u"
+          ],
+          "type": "string",
+          "describe": "RE2 fragment matched against User-Agent, e.g. GPTBot. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "query",
+          "aliases": [
+            "q"
+          ],
+          "type": "string",
+          "describe": "Literal query parameter name, e.g. s (not a regex). With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Why this rule exists (shown in `waf list`)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "force",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Accept a user-agent that also matches a known search/AI crawler or uptime monitor, or a query parameter that carries an auth flow",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy waf rm",
+      "aliases": [],
+      "describe": "Remove one of your WAF rules",
+      "positionals": [
+        {
+          "name": "pattern",
+          "aliases": [],
+          "type": "string",
+          "describe": "The exact pattern to remove (see `faable deploy waf list`)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "user-agent",
+          "aliases": [
+            "u"
+          ],
+          "type": "string",
+          "describe": "The user-agent of the rule to remove",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "query",
+          "aliases": [
+            "q"
+          ],
+          "type": "string",
+          "describe": "The query parameter of the rule to remove",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "ip",
+          "aliases": [],
+          "type": "string",
+          "describe": "The IP or CIDR of the rule to remove (203.0.113.7/32 finds 203.0.113.7)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "action",
+          "aliases": [],
+          "type": "string",
+          "describe": "Only needed when the same rule exists as both",
+          "required": false,
+          "array": false,
+          "choices": [
+            "deny",
+            "sink",
+            "allow",
+            "monitor",
+            "limit"
+          ]
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy waf add",
+      "aliases": [],
+      "describe": "false",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "action",
+          "aliases": [],
+          "describe": "deny → 403, sink → 404 from Faable, monitor, limit, allow",
+          "required": true,
+          "array": false,
+          "choices": [
+            "deny",
+            "sink",
+            "monitor",
+            "limit",
+            "allow"
+          ]
+        },
+        {
+          "name": "pattern",
+          "aliases": [],
+          "type": "string",
+          "describe": "Anchored path regex, e.g. ^/wp-admin",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "user-agent",
+          "aliases": [
+            "u"
+          ],
+          "type": "string",
+          "describe": "RE2 fragment matched against User-Agent",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "query",
+          "aliases": [
+            "q"
+          ],
+          "type": "string",
+          "describe": "Literal query parameter name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "ip",
+          "aliases": [],
+          "type": "string",
+          "describe": "Client IP or CIDR, e.g. 203.0.113.7 or 203.0.113.0/24 (at most a /16, or a /48 for IPv6). Matched against the connecting address, never X-Forwarded-For. With a path, BOTH must match.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "rate",
+          "aliases": [
+            "r"
+          ],
+          "type": "string",
+          "describe": "limit only: e.g. 10/m or 5/s",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "burst",
+          "aliases": [
+            "b"
+          ],
+          "type": "number",
+          "describe": "limit only: requests allowed at once",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "per",
+          "aliases": [],
+          "describe": "limit only: one count per client IP, or one shared",
+          "required": false,
+          "array": false,
+          "choices": [
+            "ip",
+            "rule"
+          ]
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Why this rule exists (shown in `waf list`)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "force",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Accept a user-agent that also matches a known crawler or monitor, or a query parameter that carries an auth flow",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": true,
+      "effect": "write"
+    },
+    {
+      "path": "deploy logs",
+      "aliases": [],
+      "describe": "Show runtime logs of the app (or build logs with --build)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "build",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Show the build output of the latest deployment instead",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "deployment",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Scope to one deployment id",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "follow",
+          "aliases": [
+            "f"
+          ],
+          "type": "boolean",
+          "describe": "With --build: keep tailing the output while the build runs",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "tail",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Only the last N lines",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy status",
+      "aliases": [],
+      "describe": "Show what is live for the app",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy run",
+      "aliases": [],
+      "describe": "Run a one-off command with the image, variables and volumes of the live deployment",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait for the result and print its output (--no-wait to only queue it)",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "timeout",
+          "aliases": [],
+          "type": "number",
+          "describe": "Seconds before the task is stopped (default 900, max 3600)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy schedule list",
+      "aliases": [],
+      "describe": "Show the task schedules of the app",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy schedule add",
+      "aliases": [],
+      "describe": "Run a command of the app on a cron schedule (UTC)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "cron",
+          "aliases": [],
+          "type": "string",
+          "describe": "Five-field cron expression in UTC (minute hour day month weekday), at most every 5 minutes",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "A name to recognise it by",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "timeout",
+          "aliases": [],
+          "type": "number",
+          "describe": "Seconds before each run is stopped (default 900, max 3600)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy schedule enable",
+      "aliases": [],
+      "describe": "Turn a schedule back on (it runs from its next slot)",
+      "positionals": [
+        {
+          "name": "id",
+          "aliases": [],
+          "type": "string",
+          "describe": "The schedule id (see `faable deploy schedule list`)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy schedule disable",
+      "aliases": [],
+      "describe": "Stop a schedule without deleting it",
+      "positionals": [
+        {
+          "name": "id",
+          "aliases": [],
+          "type": "string",
+          "describe": "The schedule id (see `faable deploy schedule list`)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy schedule rm",
+      "aliases": [],
+      "describe": "Delete a schedule (runs already queued keep going)",
+      "positionals": [
+        {
+          "name": "id",
+          "aliases": [],
+          "type": "string",
+          "describe": "The schedule id (see `faable deploy schedule list`)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy volumes list",
+      "aliases": [],
+      "describe": "List the volumes of the app, with their measured usage",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy volumes ls",
+      "aliases": [],
+      "describe": "List a directory of a volume (default its root), with the app serving",
+      "positionals": [
+        {
+          "name": "path",
+          "aliases": [],
+          "type": "string",
+          "describe": "A directory of the volume, relative to its root",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy volumes get",
+      "aliases": [],
+      "describe": "Copy a file or directory of a volume here, like cp: it lands as <output>/<its name>. Existing local files are never overwritten",
+      "positionals": [
+        {
+          "name": "path",
+          "aliases": [],
+          "type": "string",
+          "describe": "A file or directory of the volume, relative to its root",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "output",
+          "aliases": [
+            "o"
+          ],
+          "type": "string",
+          "describe": "The local directory it goes into",
+          "required": false,
+          "array": false,
+          "default": "."
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy volumes rm",
+      "aliases": [],
+      "describe": "Move files or directories of a volume to its trash, with the app serving: --undo brings them back for 7 days, then they are emptied",
+      "positionals": [
+        {
+          "name": "paths",
+          "aliases": [],
+          "type": "string",
+          "describe": "Files or directories of the volume, relative to its root",
+          "required": false,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until it finishes (--no-wait to only queue it)",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "undo",
+          "aliases": [],
+          "type": "string",
+          "describe": "Bring back what an rm moved to the trash (its id)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy volumes backups",
+      "aliases": [],
+      "describe": "List the backups of a volume (nightly, and the ones you take)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy volumes backup",
+      "aliases": [],
+      "describe": "Back a volume up now (the app keeps running)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until it finishes (--no-wait to only queue it)",
+          "required": false,
+          "array": false,
+          "default": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy volumes restore",
+      "aliases": [],
+      "describe": "Replace the contents of a volume with a backup (a backup of what is there now goes first)",
+      "positionals": [
+        {
+          "name": "backup_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "The backup (see `faable deploy volumes backups`). It may be one of another app of the project: a look at it without touching that app",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until it finishes (--no-wait to only queue it)",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy volumes clone",
+      "aliases": [],
+      "describe": "Make an app a copy of another of the project: its volume (and with --database its database) replaced by the other's",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "from",
+          "aliases": [],
+          "type": "string",
+          "describe": "The app to copy (id, name or slug), in the same project",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "backup",
+          "aliases": [],
+          "type": "string",
+          "describe": "Copy one of its backups instead of what it holds now (see volumes backups -a <it>)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "database",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Its database's data too (each app has its own)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy volumes export",
+      "aliases": [],
+      "describe": "Download the contents of a volume (or of a path of it) as a .tar.gz; the app keeps running",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "path",
+          "aliases": [],
+          "type": "string",
+          "describe": "Only this file or directory of the volume (its path inside the archive is the same)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "output",
+          "aliases": [
+            "o"
+          ],
+          "type": "string",
+          "describe": "Where to save it (default <app>-<volume>-<date>.tar.gz in the current directory)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy volumes import",
+      "aliases": [],
+      "describe": "Copy a directory (or a .tar.gz) into a volume: same names are replaced, the rest is kept. The app stops while it copies; a backup goes first",
+      "positionals": [
+        {
+          "name": "sources",
+          "aliases": [],
+          "type": "string",
+          "describe": "A directory, or a .tar.gz whose root is the volume root",
+          "required": true,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until it finishes (--no-wait to only queue it)",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "to",
+          "aliases": [],
+          "type": "string",
+          "describe": "The directory inside the volume it goes to (default its root): a directory’s contents go into it, a file keeps its name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy volumes put",
+      "aliases": [],
+      "describe": "Copy a few files into a volume while the app keeps serving (up to 100 MB): each one replaces its old version at once; nothing else changes",
+      "positionals": [
+        {
+          "name": "sources",
+          "aliases": [],
+          "type": "string",
+          "describe": "Files and directories (a directory’s contents go into --to)",
+          "required": true,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "volume",
+          "aliases": [],
+          "type": "string",
+          "describe": "Volume name or id, when the app has more than one (a WordPress app has one: site)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until it finishes (--no-wait to only queue it)",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "to",
+          "aliases": [],
+          "type": "string",
+          "describe": "The directory inside the volume it goes to (default its root): a directory’s contents go into it, a file keeps its name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "deploy databases list",
+      "aliases": [],
+      "describe": "List the databases of the app",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy databases create",
+      "aliases": [],
+      "describe": "Give the app a managed database (MariaDB, or PostgreSQL where it is offered), or a Redis for its background jobs",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "engine",
+          "aliases": [],
+          "type": "string",
+          "describe": "The server: mariadb (default), postgres, or redis — a broker for Celery, BullMQ or RQ, next to the SQL database",
+          "required": false,
+          "array": false,
+          "choices": [
+            "mariadb",
+            "postgres",
+            "redis"
+          ]
+        },
+        {
+          "name": "tier",
+          "aliases": [],
+          "type": "string",
+          "describe": "The database tier (db-s, db-m…); the plan's default if omitted. A Redis has none: it is billed in compute hours",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy databases info",
+      "aliases": [],
+      "describe": "Where the app’s database connects and how big it is",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy databases link",
+      "aliases": [],
+      "describe": "Give the app the database (or the Redis) of another app of the project: the same connection, one bill",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "engine",
+          "aliases": [],
+          "type": "string",
+          "describe": "Which of the other app’s: redis for its Redis; anything else, or nothing, its SQL database",
+          "required": false,
+          "array": false,
+          "choices": [
+            "mariadb",
+            "postgres",
+            "redis"
+          ]
+        },
+        {
+          "name": "from",
+          "aliases": [],
+          "type": "string",
+          "describe": "The app whose database (or Redis) to share",
+          "required": true,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy databases unlink",
+      "aliases": [],
+      "describe": "The app stops using a database (or Redis) it shares: its variables go, and it restarts",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "engine",
+          "aliases": [],
+          "type": "string",
+          "describe": "redis for its Redis; anything else, or nothing, its SQL database",
+          "required": false,
+          "array": false,
+          "choices": [
+            "mariadb",
+            "postgres",
+            "redis"
+          ]
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy databases connect",
+      "aliases": [],
+      "describe": "Open the app’s database (PostgreSQL, MariaDB or Redis) on a local port, to use it from this computer with psql, mysql, redis-cli, TablePlus or DBeaver",
+      "positionals": [
+        {
+          "name": "database",
+          "aliases": [],
+          "type": "string",
+          "describe": "A database id (database_…) of the active project, instead of --app",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "engine",
+          "aliases": [],
+          "type": "string",
+          "describe": "Which of the app’s two: its SQL database (default) or its Redis",
+          "required": false,
+          "array": false,
+          "choices": [
+            "sql",
+            "redis"
+          ]
+        },
+        {
+          "name": "port",
+          "aliases": [],
+          "type": "number",
+          "describe": "Local port (default: 15432 Postgres, 13306 MariaDB, 16379 Redis, or the next free one)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy traffic",
+      "aliases": [],
+      "describe": "Requests the app served: top paths, errors, status codes and client IPs",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "since",
+          "aliases": [],
+          "type": "string",
+          "describe": "How far back: 30m, 24h, 7d…",
+          "required": false,
+          "array": false,
+          "default": "24h"
+        },
+        {
+          "name": "deployment",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Only the traffic one deployment served",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy usage",
+      "aliases": [],
+      "describe": "This billing period's usage of the project (apps, deploys, traffic)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "traffic",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Include egress (the slow part; --no-traffic skips it)",
+          "required": false,
+          "array": false,
+          "default": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy quota",
+      "aliases": [],
+      "describe": "Today's deploy allowance of the project, and builds held by it",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy list",
+      "aliases": [],
+      "describe": "false",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "latest",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Also each app's newest deployment, serving or not (`latest_deployment` with --json): which apps' last deploy failed, in one call",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": true,
+      "effect": "read"
+    },
+    {
+      "path": "deploy deployments",
+      "aliases": [],
+      "describe": "List recent deployments of the app",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 10
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy inspect",
+      "aliases": [],
+      "describe": "Show everything recorded about one deployment",
+      "positionals": [
+        {
+          "name": "deployment",
+          "aliases": [],
+          "type": "string",
+          "describe": "Deployment id (defaults to the latest one of the app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output raw JSON (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy open",
+      "aliases": [],
+      "describe": "Open the app in the browser",
+      "positionals": [],
+      "options": [
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "dashboard",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Open the Faable dashboard page of the app instead",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "deploy trigger",
+      "aliases": [],
+      "describe": "Build and deploy the latest commit of the deploy branch, server-side",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "wait",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Wait until the deploy is live or fails, and print the URL (or why it failed)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "timeout",
+          "aliases": [],
+          "type": "number",
+          "describe": "With --wait: give up waiting after this many seconds (the build goes on)",
+          "required": false,
+          "array": false,
+          "default": 900
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy redeploy",
+      "aliases": [],
+      "describe": "Rebuild a failed deployment from its recorded source",
+      "positionals": [
+        {
+          "name": "deployment",
+          "aliases": [],
+          "type": "string",
+          "describe": "Deployment id to rebuild (defaults to the latest failed one)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy cancel",
+      "aliases": [],
+      "describe": "Stop a deployment that is still queued or building",
+      "positionals": [
+        {
+          "name": "deployment",
+          "aliases": [],
+          "type": "string",
+          "describe": "Deployment id to cancel (defaults to the one currently in flight)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "deploy link",
+      "aliases": [],
+      "describe": "Link the local repository with a Faable app",
+      "positionals": [],
+      "options": [
+        {
+          "name": "workdir",
+          "aliases": [
+            "w"
+          ],
+          "type": "string",
+          "describe": "Working directory",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug to link (no list to pick from: what a script or agent uses)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "repo",
+          "aliases": [
+            "r"
+          ],
+          "type": "string",
+          "describe": "GitHub repository, owner/repo or its URL (defaults to the origin remote of --workdir)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "gitlab",
+          "aliases": [],
+          "type": "string",
+          "describe": "Link a gitlab.com project instead: its Project ID (the number on its page). Needs --app and GitLab connected in the dashboard",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "branch",
+          "aliases": [
+            "b"
+          ],
+          "type": "string",
+          "describe": "Branch to deploy (defaults to the repository default)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Print the link as JSON: app, repository, branch and how it deploys",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "link",
+      "aliases": [],
+      "describe": "false",
+      "positionals": [],
+      "options": [
+        {
+          "name": "workdir",
+          "aliases": [
+            "w"
+          ],
+          "type": "string",
+          "describe": "Working directory",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug to link (no list to pick from: what a script or agent uses)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "repo",
+          "aliases": [
+            "r"
+          ],
+          "type": "string",
+          "describe": "GitHub repository, owner/repo or its URL (defaults to the origin remote of --workdir)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "gitlab",
+          "aliases": [],
+          "type": "string",
+          "describe": "Link a gitlab.com project instead: its Project ID (the number on its page). Needs --app and GitLab connected in the dashboard",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "branch",
+          "aliases": [
+            "b"
+          ],
+          "type": "string",
+          "describe": "Branch to deploy (defaults to the repository default)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Print the link as JSON: app, repository, branch and how it deploys",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": true,
+      "effect": "write"
+    }
+  ],
+  "whoami": false
+}

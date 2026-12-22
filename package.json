@@ -63,6 +63,7 @@
     "cli": "tsx src/index.ts",
     "gh-action-cli": "GITHUB_ACTIONS=true FAABLE_ID_TOKEN=fake-token tsx src/index.ts",
     "build": "node scripts/build.mjs",
+    "manifests": "tsx scripts/manifests.ts",
     "pretest": "npm run build",
     "test": "ava",
     "lint": "npx eslint .",

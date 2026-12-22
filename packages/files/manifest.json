@@ -1,0 +1,515 @@
+{
+  "name": "@faable/cli-files",
+  "contract": 1,
+  "roots": [
+    {
+      "name": "files",
+      "command": "files",
+      "aliases": [],
+      "describe": "Faable Files: file storage for your apps (stores, tokens, ls, put, rm, url, connect)"
+    }
+  ],
+  "groups": [
+    {
+      "path": "files",
+      "aliases": []
+    },
+    {
+      "path": "files stores",
+      "aliases": []
+    },
+    {
+      "path": "files tokens",
+      "aliases": []
+    }
+  ],
+  "commands": [
+    {
+      "path": "files stores list",
+      "aliases": [
+        "ls"
+      ],
+      "describe": "List the project's Faable Files stores",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "files stores create",
+      "aliases": [],
+      "describe": "Create a store: lowercase letters, digits and dashes",
+      "positionals": [
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "e.g. uploads",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "files stores delete",
+      "aliases": [
+        "rm"
+      ],
+      "describe": "Delete an empty store and its tokens (asks first; --yes to skip)",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "files tokens list",
+      "aliases": [
+        "ls"
+      ],
+      "describe": "List a store's tokens (never their values)",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "files tokens create",
+      "aliases": [],
+      "describe": "Create a token: prints it, the only time it is shown",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "label",
+          "aliases": [],
+          "type": "string",
+          "describe": "What uses it, e.g. \"api\"",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "kind",
+          "aliases": [],
+          "describe": "rw reads and writes; ro only reads",
+          "required": false,
+          "array": false,
+          "choices": [
+            "rw",
+            "ro"
+          ],
+          "default": "rw"
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "files tokens revoke",
+      "aliases": [],
+      "describe": "Revoke a token: what uses it stops at once (asks first; --yes to skip)",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "token",
+          "aliases": [],
+          "type": "string",
+          "describe": "Token id (tok_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "files ls",
+      "aliases": [],
+      "describe": "List the files of a store, by pathname",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "prefix",
+          "aliases": [],
+          "type": "string",
+          "describe": "Only pathnames that start with it, e.g. renders/",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [],
+          "type": "number",
+          "describe": "At most this many (1000 by default)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "cursor",
+          "aliases": [],
+          "type": "string",
+          "describe": "Where the previous page ended",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "files put",
+      "aliases": [],
+      "describe": "Upload a file (private unless --public; up to 100 MB)",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "file",
+          "aliases": [],
+          "type": "string",
+          "describe": "A file on this machine",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "pathname",
+          "aliases": [],
+          "type": "string",
+          "describe": "Where it goes in the store; its name by default",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "public",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Served to anyone from the store host",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "random-suffix",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Add 16 random characters before the extension",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "overwrite",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Replace a file at that pathname",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "content-type",
+          "aliases": [],
+          "type": "string",
+          "describe": "By default, from the extension",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "files rm",
+      "aliases": [],
+      "describe": "Delete files by pathname (asks first; --yes to skip)",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "pathnames",
+          "aliases": [],
+          "type": "string",
+          "describe": "One or more pathnames (up to 100)",
+          "required": true,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "files url",
+      "aliases": [],
+      "describe": "A signed URL that reads one file, private or public, until it expires",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "pathname",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "expires-in",
+          "aliases": [],
+          "type": "number",
+          "describe": "Seconds; 7 days (604800) at most",
+          "required": false,
+          "array": false,
+          "default": 3600
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "files connect",
+      "aliases": [],
+      "describe": "Give an app the store: a token in its secrets as FAABLE_FILES_TOKEN (restarts it)",
+      "positionals": [
+        {
+          "name": "store",
+          "aliases": [],
+          "type": "string",
+          "describe": "Store id (store_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "app",
+          "aliases": [
+            "a"
+          ],
+          "type": "string",
+          "describe": "App id, name or slug (defaults to the linked app)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    }
+  ],
+  "whoami": false
+}

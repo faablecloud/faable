@@ -5,8 +5,8 @@
 //   - A product (packages/<p>, @faable/cli-<p>) imports the core only through
 //     @faable/cli-kit, and never another product.
 //   - The core (src/) never imports @faable/cli-kit, which re-exports it.
-//   - The core imports a product only where it is listed below: each one is a
-//     place where the loader of phase 2 takes over.
+//   - The core imports a product only where it is listed below: the list of
+//     the products it carries (src/plugins/embedded.ts).
 //
 // Tests (*.test.ts, src/test) are exempt: they assemble the whole CLI.
 import path from 'node:path'
@@ -18,10 +18,9 @@ const PRODUCT_TO_PRODUCT = {
   'mcp -> @faable/cli-auth/src/commands/auth/connections/body': true
 }
 const CORE_TO_PRODUCT = {
-  // The root command list: the loader registers products in phase 2.
-  'commands/root.ts': true,
-  // `faable whoami` shows the Auth tenant: in phase 2 it asks the product.
-  'commands/whoami/index.ts': true
+  // The products inside @faable/faable: their manifests and their code, which
+  // the registry loads when a command of theirs runs (phase 4: the installer).
+  'plugins/embedded.ts': true
 }
 
 const is_test = rel => /\.test\.ts$/.test(rel) || rel.startsWith('src/test/')
@@ -43,7 +42,7 @@ export default {
             "{{product}} imports {{target}}, which is {{other}}'s: a product never imports another one.",
           kit: 'The core imports @faable/cli-kit, which re-exports the core: a cycle. Import the core module itself.',
           core_to_product:
-            'The core imports the product {{other}} ({{target}}) from a place not listed in eslint/product-boundaries.js: the core reaches products through the registration only (phase 2: the loader).'
+            'The core imports the product {{other}} ({{target}}) from a place not listed in eslint/product-boundaries.js: the core reaches products through src/plugins/registry.ts only.'
         },
         schema: []
       },

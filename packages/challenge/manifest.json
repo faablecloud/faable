@@ -1,0 +1,234 @@
+{
+  "name": "@faable/cli-challenge",
+  "contract": 1,
+  "roots": [
+    {
+      "name": "challenge",
+      "command": "challenge",
+      "aliases": [],
+      "describe": "Faable Challenge: bot protection for your forms (sites, usage)"
+    }
+  ],
+  "groups": [
+    {
+      "path": "challenge",
+      "aliases": []
+    },
+    {
+      "path": "challenge sites",
+      "aliases": []
+    }
+  ],
+  "commands": [
+    {
+      "path": "challenge sites list",
+      "aliases": [
+        "ls"
+      ],
+      "describe": "List the project's Challenge sites",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "challenge sites create",
+      "aliases": [],
+      "describe": "Register a site: prints its site key and its secret (shown only once)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "A name for the site, e.g. \"Contact form\"",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "domain",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "A domain the widget runs on (repeatable, up to 10; subdomains match too)",
+          "required": false,
+          "array": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "challenge sites update",
+      "aliases": [],
+      "describe": "Rename a site or replace its domains (its keys don't change)",
+      "positionals": [
+        {
+          "name": "site",
+          "aliases": [],
+          "type": "string",
+          "describe": "Site id (site_…), site key (fcs_pk_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "New name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "domain",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "The full new list of domains (repeatable; replaces the current one)",
+          "required": false,
+          "array": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "challenge sites delete",
+      "aliases": [
+        "rm"
+      ],
+      "describe": "Delete a site: its key and secret stop working at once (asks first; --yes to skip)",
+      "positionals": [
+        {
+          "name": "site",
+          "aliases": [],
+          "type": "string",
+          "describe": "Site id (site_…), site key (fcs_pk_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "challenge sites rotate-secret",
+      "aliases": [],
+      "describe": "Issue a new secret: the old one stops working at once (asks first; --yes to skip)",
+      "positionals": [
+        {
+          "name": "site",
+          "aliases": [],
+          "type": "string",
+          "describe": "Site id (site_…), site key (fcs_pk_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "challenge usage",
+      "aliases": [],
+      "describe": "This month's Challenge verifications and sites against the plan's quota",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    }
+  ],
+  "whoami": false
+}
