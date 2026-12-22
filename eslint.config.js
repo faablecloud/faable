@@ -40,8 +40,8 @@ export default [
     },
   },
   {
-    // A product sees the core only through src/kit (eslint/product-boundaries.js).
-    files: ["src/**/*.ts"],
+    // A product sees the core only through @faable/cli-kit (eslint/product-boundaries.js).
+    files: ["src/**/*.ts", "packages/*/src/**/*.ts"],
     plugins: { faable },
     rules: { "faable/product-boundaries": "error" },
   },

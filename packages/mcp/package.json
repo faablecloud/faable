@@ -1,0 +1,10 @@
+{
+  "name": "@faable/cli-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "faable mcp: the MCP server (stdio and HTTP) and Code Mode \u2014 a product of the Faable CLI, bundled into @faable/faable (not published on its own yet).",
+  "type": "module",
+  "dependencies": {
+    "@faable/cli-kit": "*"
+  }
+}

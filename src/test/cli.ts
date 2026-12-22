@@ -8,6 +8,10 @@ import { fileURLToPath } from 'node:url'
 // build.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
+// The repository: where a test runs the CLI from, wherever the test lives
+// (src/ for the core, packages/<product>/src/ for a product).
+export const REPO_ROOT = root
+
 export const CLI_ARGV: string[] = process.env.FAABLE_TEST_SRC
   ? ['--import', 'tsx', path.join(root, 'src', 'index.ts')]
   : [path.join(root, 'bin', 'faable.js')]
