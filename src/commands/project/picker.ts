@@ -1,5 +1,5 @@
 import prompts from 'prompts'
-import type { FaableApi, FaableProject } from '../../api/FaableApi'
+import type { FaableClient, FaableProject } from '../../api/client'
 
 // `faable project use` with no argument: an interactive picker. Type to
 // filter by name, slug or id.
@@ -9,7 +9,7 @@ import type { FaableApi, FaableProject } from '../../api/FaableApi'
 // GET /project, so there it starts from the projects you own and searches
 // the rest on the server as you type.
 
-type Api = Pick<FaableApi, 'listProjects'>
+type Api = Pick<FaableClient, 'listProjects'>
 
 export interface Candidates {
   projects: FaableProject[]

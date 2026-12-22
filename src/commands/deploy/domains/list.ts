@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { FaableApi, FaableDomain } from '../../../api/FaableApi'
 import {
   ListArgs,

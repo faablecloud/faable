@@ -1,5 +1,5 @@
 import { Argv } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { resolve_app_id } from '../resolve_app_id'
 
 export const app_option = <T>(yargs: Argv<T>) =>

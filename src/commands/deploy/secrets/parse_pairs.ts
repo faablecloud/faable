@@ -1,3 +1,5 @@
+import type { SecretPair } from '../../../api/secrets'
+
 // API limits for a secret (mirrors the server-side schema).
 export const NAME_MAX = 255
 export const VALUE_MAX = 50000
@@ -7,10 +9,7 @@ export const VALUE_MAX = 50000
 // fails before the request instead of 400-ing the whole batch.
 const PRINTABLE_ASCII_NO_EQUALS = /^[\x20-\x3C\x3E-\x7E]+$/
 
-export interface SecretPair {
-  name: string
-  value: string
-}
+export type { SecretPair }
 
 // Shared by the KEY=VALUE arguments and the --env-file parser, so both reject
 // the same names and sizes with the same wording.

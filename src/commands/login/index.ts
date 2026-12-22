@@ -1,5 +1,5 @@
 import { CommandModule } from "yargs";
-import { FaableApi } from "../../api/FaableApi";
+import { FaableClient } from "../../api/client";
 import { getDeviceCode, getDeviceToken, getMe } from "../../api/auth";
 import { isTokenLive } from "../../api/session";
 import { CredentialsStore } from "../../lib/CredentialsStore";
@@ -84,7 +84,7 @@ export const login: CommandModule = {
 
     if (apikey) {
       log.info("Logging in with API Key...");
-      const tempApi = FaableApi.create({ auth: { apikey }, authStrategy: (await import("../../api/strategies/apikey.strategy")).apikey_strategy });
+      const tempApi = FaableClient.create({ auth: { apikey }, authStrategy: (await import("../../api/strategies/apikey.strategy")).apikey_strategy });
       try {
         const me = await tempApi.getMe();
         await store.saveCredentials({ apikey, email: me.email });
@@ -98,7 +98,7 @@ export const login: CommandModule = {
 
     if (token) {
         log.info("Logging in with OIDC token...");
-        const tempApi = FaableApi.create({ auth: { idToken: token }, authStrategy: (await import("../../api/strategies/oidc.strategy")).oidc_strategy });
+        const tempApi = FaableClient.create({ auth: { idToken: token }, authStrategy: (await import("../../api/strategies/oidc.strategy")).oidc_strategy });
         try {
           const me = await tempApi.getMe();
           await store.saveCredentials({ token, email: me.email });
@@ -201,7 +201,7 @@ export const login: CommandModule = {
             });
             log.info(`✅ Successfully logged in as ${me.email}`);
             const notice = await noProjectsNotice(
-              FaableApi.create({
+              FaableClient.create({
                 authStrategy: bearer_strategy,
                 auth: { token: access_token },
               }),

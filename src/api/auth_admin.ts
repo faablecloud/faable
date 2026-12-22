@@ -5,7 +5,7 @@ import path from 'path'
 import { ContextStore } from '../lib/ContextStore'
 import { CredentialsStore } from '../lib/CredentialsStore'
 import { CliError, NOT_LOGGED_IN, tenant_disabled_error } from '../lib/errors'
-import { FaableApi, FaableAuthAccount } from './FaableApi'
+import { FaableClient, FaableAuthAccount } from './client'
 import {
   AUTH_DOMAIN,
   createAnonymousAuthApi,
@@ -59,7 +59,7 @@ export const requireSessionToken = async (): Promise<string> => {
 // customer who forgot --auth-url was listing (or suspending) OUR users.
 export const resolveTenant = async (
   opts: AuthAdminOpts,
-  api: Pick<FaableApi, 'listProjects' | 'listProjectAuthAccounts'>,
+  api: Pick<FaableClient, 'listProjects' | 'listProjectAuthAccounts'>,
   store = new ContextStore(),
   env = process.env
 ): Promise<Tenant> => {
@@ -123,7 +123,7 @@ export const requireAuthAdmin = async (
     return requireAuthAdminWithApiKey(opts, process.env.FAABLE_API_KEY)
   }
   const token = await requireSessionToken()
-  const deploy = FaableApi.create({
+  const deploy = FaableClient.create({
     authStrategy: bearer_strategy,
     auth: { token }
   })
@@ -146,9 +146,9 @@ export const requireAuthAdminWithApiKey = async (
   opts: AuthAdminOpts,
   apikey: string,
   deploy: Pick<
-    FaableApi,
+    FaableClient,
     'listProjects' | 'listProjectAuthAccounts' | 'issueAuthAccountToken'
-  > = FaableApi.create({ authStrategy: apikey_strategy, auth: { apikey } })
+  > = FaableClient.create({ authStrategy: apikey_strategy, auth: { apikey } })
 ): Promise<FaableAuthApi> => {
   const tenant = await resolveTenant(opts, deploy)
   if (!tenant.account) {
@@ -177,7 +177,7 @@ export const requireAuthAdminWithApiKey = async (
 export const cachedTenantToken = async (
   session_token: string,
   account_id: string,
-  api: Pick<FaableApi, 'issueAuthAccountToken'>,
+  api: Pick<FaableClient, 'issueAuthAccountToken'>,
   cache = new TenantTokenCache()
 ): Promise<string | undefined> => {
   const sub = subject(session_token)
@@ -263,7 +263,7 @@ const FALLBACK_STATUSES = new Set([404, 501, 503])
 export const issueTenantToken = async (
   session_token: string,
   account_id: string,
-  api: Pick<FaableApi, 'issueAuthAccountToken'> = FaableApi.create({
+  api: Pick<FaableClient, 'issueAuthAccountToken'> = FaableClient.create({
     authStrategy: bearer_strategy,
     auth: { token: session_token }
   })

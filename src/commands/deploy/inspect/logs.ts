@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { CliError } from '../../../lib/errors'
 import { as_list, json_option, print_json } from '../../../lib/listing'
 import { log } from '../../../log'

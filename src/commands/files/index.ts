@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs'
 import { basename } from 'node:path'
 import { Argv, CommandModule } from 'yargs'
+import { resolve_app_id } from '../../api/app'
 import { requireApi } from '../../api/context'
 import {
   FilesApi,
@@ -9,12 +10,11 @@ import {
   resolveStore
 } from '../../api/files'
 import { requireProject } from '../../api/project'
+import { merge_app_secrets } from '../../api/secrets'
 import { CliError } from '../../lib/errors'
 import { confirm } from '../../lib/interactive'
 import { json_option, print, print_json, table_lines } from '../../lib/listing'
 import { log } from '../../log'
-import { resolve_app_id } from '../deploy/resolve_app_id'
-import { merge_app_secrets } from '../deploy/secrets/merge'
 
 // `faable files` — Faable Files, file storage for a project's apps
 // (arch/files/plan.md): its stores, their tokens and their files. The API is

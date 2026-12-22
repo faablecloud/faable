@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { json_option, print_json, print_noop } from '../../../lib/listing'
 import { log } from '../../../log'
 import { resolve_app_for_deployment } from '../resolve_app_id'

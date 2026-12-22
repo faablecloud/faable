@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { requireApi } from '../../../api/context'
+import { requireApi } from '../api'
 import { json_option, print_json } from '../../../lib/listing'
 import { log } from '../../../log'
 import { acme_record, cname_target, dns_badge, tls_line } from './format'

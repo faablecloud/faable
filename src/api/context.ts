@@ -1,7 +1,7 @@
 import { getIDToken } from '@actions/core'
 import { CredentialsStore } from '../lib/CredentialsStore'
 import { CliError, NOT_LOGGED_IN } from '../lib/errors'
-import { FaableApi } from './FaableApi'
+import { FaableClient } from './client'
 import { configuredProject, resolveProjectRef } from './project'
 import { loadLiveCredentials } from './session'
 import { apikey_strategy } from './strategies/apikey.strategy'
@@ -10,19 +10,25 @@ import { oidc_strategy } from './strategies/oidc.strategy'
 import { session_strategy } from './strategies/session.strategy'
 
 export const context = async (targetAppId?: string) => {
-  let api: FaableApi | undefined
+  let api: FaableClient | undefined
 
   // Auth resolution: FAABLE_TOKEN → FAABLE_API_KEY → OIDC (CI) → local
   // `faable login` credentials.
   if (process.env.FAABLE_TOKEN) {
     // Token in environment
     const token = process.env.FAABLE_TOKEN
-    api = FaableApi.create({ authStrategy: bearer_strategy, auth: { token } })
+    api = FaableClient.create({
+      authStrategy: bearer_strategy,
+      auth: { token }
+    })
   } else if (process.env.FAABLE_API_KEY) {
     // A dashboard API key, scoped to its project — how the hosted MCP server
     // (`faable mcp --http`) runs each call with the caller's own key.
     const apikey = process.env.FAABLE_API_KEY
-    api = FaableApi.create({ authStrategy: apikey_strategy, auth: { apikey } })
+    api = FaableClient.create({
+      authStrategy: apikey_strategy,
+      auth: { apikey }
+    })
   } else if (process.env.GITHUB_ACTIONS === 'true') {
     // Github actions environment
     try {
@@ -30,7 +36,7 @@ export const context = async (targetAppId?: string) => {
         process.env.FAABLE_ID_TOKEN || (await getIDToken('https://faable.com'))
       // targetAppId disambiguates a monorepo (several apps, one repo) in the
       // OIDC exchange — from `faable deploy --app <app_id>`.
-      api = FaableApi.create({
+      api = FaableClient.create({
         authStrategy: oidc_strategy,
         auth: { idToken, appId: targetAppId }
       })
@@ -45,7 +51,7 @@ export const context = async (targetAppId?: string) => {
     // and the app must trust its project (`deploy apps set --gitlab-project`).
     // Without FAABLE_ID_TOKEN a GitLab job falls through to an API key or
     // the local credentials, as before.
-    api = FaableApi.create({
+    api = FaableClient.create({
       authStrategy: oidc_strategy,
       auth: {
         idToken: process.env.FAABLE_ID_TOKEN,
@@ -60,12 +66,12 @@ export const context = async (targetAppId?: string) => {
     if (config) {
       if (config.token) {
         // Refreshed mid-command too, not only here (session.strategy.ts).
-        api = FaableApi.create({
+        api = FaableClient.create({
           authStrategy: session_strategy,
           auth: { token: config.token }
         })
       } else if (config.apikey) {
-        api = FaableApi.create({
+        api = FaableClient.create({
           authStrategy: apikey_strategy,
           auth: { apikey: config.apikey }
         })
@@ -96,5 +102,5 @@ export const context = async (targetAppId?: string) => {
 export const requireApi = async (targetAppId?: string) => {
   const ctx = await context(targetAppId)
   if (!ctx.api) throw new CliError('not_logged_in', NOT_LOGGED_IN)
-  return ctx as { api: FaableApi; appId?: string }
+  return ctx as { api: FaableClient; appId?: string }
 }
