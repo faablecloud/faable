@@ -3,6 +3,7 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import prettierConfig from "eslint-config-prettier";
 import globals from "globals";
+import faable from "./eslint/product-boundaries.js";
 
 export default [
   {
@@ -39,8 +40,10 @@ export default [
     },
   },
   {
-    files: ["**/*.ts", "**/*.tsx"],
-    rules: {},
+    // A product sees the core only through src/kit (eslint/product-boundaries.js).
+    files: ["src/**/*.ts"],
+    plugins: { faable },
+    rules: { "faable/product-boundaries": "error" },
   },
   {
     files: ["examples/**/*.{js,ts}"],

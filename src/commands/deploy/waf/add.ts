@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs'
+import { json_option, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { json_option, print_json } from '../../../lib/listing'
 import { resolve_app_id } from '../resolve_app_id'
 import { IP_OPTION, add_rule, check_selector, refuse_ip } from './add_rule'
 import { parse_rate } from './rate'

@@ -1,8 +1,6 @@
 import { CommandModule } from 'yargs'
+import { dashboardAppUrl, json_option, log, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { dashboardAppUrl } from '../../../lib/dashboard_url'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 import { resolve_app_id } from '../resolve_app_id'
 import { app_url, wait_for_deployment } from '../wait'
 

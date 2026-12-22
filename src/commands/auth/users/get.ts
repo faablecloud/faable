@@ -1,7 +1,6 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { fetch_page, from_paginator } from '../../../lib/listing'
-import { log } from '../../../log'
+import { fetch_page, from_paginator, log } from '../../../kit'
 import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json, when, yes_no } from '../render'
 import { resolve_user_ref } from './resolve'

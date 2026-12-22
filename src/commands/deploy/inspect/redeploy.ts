@@ -1,7 +1,6 @@
 import { CommandModule } from 'yargs'
+import { json_option, log, print_json, print_noop } from '../../../kit'
 import { requireApi } from '../api'
-import { json_option, print_json, print_noop } from '../../../lib/listing'
-import { log } from '../../../log'
 import { resolve_app_for_deployment } from '../resolve_app_id'
 
 const FAILED_PHASES = new Set(['ERROR', 'BUILD_ERROR'])

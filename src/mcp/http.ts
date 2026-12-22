@@ -4,7 +4,7 @@ import http, { IncomingMessage, ServerResponse } from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { z } from 'zod'
-import { version } from '../config'
+import { version } from '../kit'
 import {
   ALL_SCOPES,
   AUTH_ISSUER,

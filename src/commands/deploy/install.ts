@@ -1,10 +1,13 @@
 import { CommandModule } from 'yargs'
 import type { FaableInstallation } from '../../api/FaableApi'
+import {
+  CliError,
+  json_option,
+  log,
+  print_json,
+  requireProject
+} from '../../kit'
 import { requireApi } from './api'
-import { requireProject } from '../../api/project'
-import { CliError } from '../../lib/errors'
-import { json_option, print_json } from '../../lib/listing'
-import { log } from '../../log'
 import { acme_record, cname_target } from './domains/format'
 import {
   InstallWaitResult,

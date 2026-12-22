@@ -1,5 +1,5 @@
 import type { FaableAuthApi } from '@faable/auth-sdk'
-import { CliError } from '../../../lib/errors'
+import { CliError } from '../../../kit'
 import { ConnectionRef, resolve_connection } from '../clients/login_methods'
 
 // A connection by id or by name (case-insensitive), from the whole list: a

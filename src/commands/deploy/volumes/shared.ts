@@ -1,6 +1,6 @@
 import { Argv } from 'yargs'
 import type { FaableVolume } from '../../../api/FaableApi'
-import { CliError } from '../../../lib/errors'
+import { CliError } from '../../../kit'
 import { resolve_app } from '../schedule/shared'
 
 export { app_option } from '../schedule/shared'

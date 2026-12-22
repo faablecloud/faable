@@ -1,4 +1,3 @@
-import { getIDToken } from '@actions/core'
 import { CredentialsStore } from '../lib/CredentialsStore'
 import { CliError, NOT_LOGGED_IN } from '../lib/errors'
 import { FaableClient } from './client'
@@ -33,7 +32,10 @@ export const context = async (targetAppId?: string) => {
     // Github actions environment
     try {
       const idToken =
-        process.env.FAABLE_ID_TOKEN || (await getIDToken('https://faable.com'))
+        process.env.FAABLE_ID_TOKEN ||
+        // Loaded only here, in a GitHub Actions run: every other command
+        // would pay for it, and ESM-only it cannot be required (the tests).
+        (await (await import('@actions/core')).getIDToken('https://faable.com'))
       // targetAppId disambiguates a monorepo (several apps, one repo) in the
       // OIDC exchange — from `faable deploy --app <app_id>`.
       api = FaableClient.create({

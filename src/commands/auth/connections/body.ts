@@ -1,4 +1,4 @@
-import { CliError } from '../../../lib/errors'
+import { CliError } from '../../../kit'
 
 // The connection types the Auth API accepts (auth: schemas/ConnectionType.ts).
 // The strings are permanent there: persisted on every connection and published

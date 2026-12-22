@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { CONNECTION_TYPES } from '../commands/auth/connections/body'
-import { version } from '../config'
+import { version } from '../kit'
 
 // The tool catalog of `faable mcp` — catalog v1 of
 // arch/deploy/mcp-server-faable.md. Each tool is one CLI command (run_cli.ts);

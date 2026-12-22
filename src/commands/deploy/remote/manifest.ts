@@ -1,10 +1,9 @@
-import { execFile } from "child_process";
-import { createHash } from "crypto";
-import { lstatSync, mkdtempSync, readFileSync, rmSync } from "fs";
-import * as os from "os";
-import * as path from "path";
-import { cmd } from "../../../lib/cmd";
-import { log } from "../../../log";
+import { execFile } from 'child_process'
+import { createHash } from 'crypto'
+import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'fs'
+import * as os from 'os'
+import * as path from 'path'
+import { cmd, log } from '../../../kit'
 
 export interface ManifestFile {
   path: string;

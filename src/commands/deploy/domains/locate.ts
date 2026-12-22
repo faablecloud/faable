@@ -1,7 +1,5 @@
-import { FaableApi, FaableApp, FaableDomain } from '../../../api/FaableApi'
-import { requireProject } from '../../../api/project'
-import { CliError } from '../../../lib/errors'
-import { fetch_page } from '../../../lib/listing'
+import { FaableApi, FaableDomain } from '../../../api/FaableApi'
+import { CliError, FaableApp, fetch_page, requireProject } from '../../../kit'
 import { find_app_id } from '../resolve_app_id'
 import { find_by_fqdn } from './format'
 

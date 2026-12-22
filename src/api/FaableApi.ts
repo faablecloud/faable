@@ -10,9 +10,7 @@ import {
   firstPage,
   page_params,
   projectHeader
-} from './client'
-
-export * from './client'
+} from '../kit'
 
 // POST /installation answers once the installation exists (createInstallation).
 export const INSTALL_TIMEOUT_MS = 180_000

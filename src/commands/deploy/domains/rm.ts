@@ -1,8 +1,6 @@
 import { CommandModule } from 'yargs'
+import { confirm, json_option, log, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { confirm } from '../../../lib/interactive'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 import { redirects_to } from './format'
 import { domain_scope, locate_domain, project_domains } from './locate'
 

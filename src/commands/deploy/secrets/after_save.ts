@@ -1,4 +1,4 @@
-import { SecretsRedeploy } from '../../../api/FaableApi'
+import { SecretsRedeploy } from '../../../kit'
 
 // What happens to the app after a secrets save, in the words the user reads.
 //

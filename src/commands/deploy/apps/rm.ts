@@ -1,9 +1,6 @@
 import { CommandModule } from 'yargs'
+import { CliError, confirm, json_option, log, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { CliError } from '../../../lib/errors'
-import { confirm } from '../../../lib/interactive'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 import { resolve_app_ref } from '../resolve_app_id'
 
 interface AppsRmArgs {

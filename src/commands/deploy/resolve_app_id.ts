@@ -1,7 +1,7 @@
 import { FaableApi } from '../../api/FaableApi'
-import { resolve_app_id } from '../../api/app'
+import { resolve_app_id } from '../../kit'
 
-export { find_app_id, resolve_app_id, resolve_app_ref } from '../../api/app'
+export { find_app_id, resolve_app_id, resolve_app_ref } from '../../kit'
 
 // The app of a command that names one deployment (`inspect`, `logs --build
 // -d`, `redeploy`, `cancel`): a deployment id is globally unique and says

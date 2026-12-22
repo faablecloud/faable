@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
+import { confirm, log } from '../../../kit'
 import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json } from '../render'
 import {
@@ -13,7 +13,6 @@ import {
   Source
 } from './import/adapters'
 import { parse_records } from './import/records'
-import { confirm } from '../../../lib/interactive'
 
 // The server takes at most this many rows per request (POST /user/import).
 export const BATCH_SIZE = 500

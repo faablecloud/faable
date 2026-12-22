@@ -1,20 +1,20 @@
 import { CommandModule } from 'yargs'
-import { FaableClient } from '../../../api/client'
 import { requireSessionToken } from '../../../api/auth_admin'
-import { requireProject } from '../../../api/project'
-import { apikey_strategy } from '../../../api/strategies/apikey.strategy'
-import { bearer_strategy } from '../../../api/strategies/bearer.strategy'
-import { ContextStore } from '../../../lib/ContextStore'
 import {
+  ContextStore,
+  FaableClient,
   ListArgs,
+  apikey_strategy,
+  bearer_strategy,
   fetch_page,
   list_options,
+  log,
   more_hint,
   print,
   print_json,
+  requireProject,
   table_lines
-} from '../../../lib/listing'
-import { log } from '../../../log'
+} from '../../../kit'
 
 // A deploy API key (the hosted MCP) lists its own project's tenants too.
 const deploy_api = async () =>

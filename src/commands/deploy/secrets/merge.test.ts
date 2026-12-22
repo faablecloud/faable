@@ -1,5 +1,5 @@
 import test from 'ava'
-import { Secret } from '../../../api/FaableApi'
+import { Secret } from '../../../api/client'
 import { merge_app_secrets, remove_app_secret } from './merge'
 
 const secret = (

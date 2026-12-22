@@ -4,8 +4,16 @@ import type {
   QuickJSHandle,
   QuickJSWASMModule
 } from 'quickjs-emscripten-core'
-import { CatalogArg, CatalogCommand, matches, walk } from '../lib/catalog'
-import { EFFECTS, Effect, effect_of } from '../lib/effects'
+import {
+  CatalogArg,
+  CatalogCommand,
+  EFFECTS,
+  Effect,
+  effect_of,
+  matches,
+  root_commands,
+  walk
+} from '../kit'
 import { Permission, permission_of } from './oauth'
 import { CliError, CliResult, RunOptions } from './run_cli'
 import { TOOLS } from './tools'
@@ -69,13 +77,9 @@ export const camel = (s: string) =>
   s.replace(/[-_]([a-z0-9])/g, (_m, c: string) => c.toUpperCase())
 
 let catalog_cache: CatalogCommand[] | undefined
-// The CLI's own tree, walked once. Imported here, not at the top: the root
-// command list includes `faable mcp`, which imports this module.
+// The CLI's own tree, walked once.
 const load_catalog = async () => {
-  if (!catalog_cache) {
-    const { ROOT_COMMANDS } = await import('../commands/root')
-    catalog_cache = walk(ROOT_COMMANDS)
-  }
+  if (!catalog_cache) catalog_cache = walk(await root_commands())
   return catalog_cache
 }
 

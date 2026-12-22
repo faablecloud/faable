@@ -1,7 +1,6 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { CliError } from '../../../lib/errors'
-import { log } from '../../../log'
+import { CliError, log } from '../../../kit'
 import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json } from '../render'
 import { public_connection } from './body'

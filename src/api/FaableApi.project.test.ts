@@ -1,6 +1,7 @@
-import test from "ava";
-import { AxiosRequestConfig, AxiosResponse } from "axios";
-import { FaableApi, projectHeader } from "./FaableApi";
+import test from 'ava'
+import { AxiosRequestConfig, AxiosResponse } from 'axios'
+import { FaableApi } from './FaableApi'
+import { projectHeader } from './client'
 
 // The tenant travels as `x-faable-project: project_<hex>`. The app row still
 // says `team_<hex>` (same hex), and `x-faable-team` is deprecated: the api

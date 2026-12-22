@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
+import { log } from '../../../kit'
 import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json, yes_no } from '../render'
 import { assertEmailEvents, assertRecipients } from './shared'

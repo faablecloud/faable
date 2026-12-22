@@ -1,4 +1,4 @@
-import type { SecretPair } from '../../../api/secrets'
+import type { SecretPair } from '../../../kit'
 
 // API limits for a secret (mirrors the server-side schema).
 export const NAME_MAX = 255

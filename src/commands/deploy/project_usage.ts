@@ -1,8 +1,6 @@
 import { CommandModule } from 'yargs'
+import { json_option, log, print, print_json, requireProject } from '../../kit'
 import { requireApi } from './api'
-import { requireProject } from '../../api/project'
-import { json_option, print, print_json } from '../../lib/listing'
-import { log } from '../../log'
 import { until } from './inspect/format'
 
 // Project-wide reads: where the project stands today (deploy quota) and this

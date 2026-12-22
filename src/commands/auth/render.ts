@@ -1,7 +1,7 @@
 // Pure rendering helpers for the `faable auth` read commands.
 
 // JSON output and tables are the listing contract's (src/lib/listing.ts).
-export { print_json, table_lines } from '../../lib/listing'
+export { print_json, table_lines } from '../../kit'
 
 export const yes_no = (v?: boolean): string => (v ? '✓' : '-')
 

@@ -1,5 +1,5 @@
 import type { FaableAuthApi } from '@faable/auth-sdk'
-import { CliError } from '../../../lib/errors'
+import { CliError } from '../../../kit'
 
 export interface RoleRow {
   id: string

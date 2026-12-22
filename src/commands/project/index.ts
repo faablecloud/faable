@@ -1,5 +1,5 @@
 import { CommandModule } from 'yargs'
-import { requireSessionToken, subject } from '../../api/auth_admin'
+import { requireSessionToken, subject } from '../../api/session_token'
 import { loadLiveCredentials } from '../../api/session'
 import { requireApi } from '../../api/context'
 import {

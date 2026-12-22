@@ -1,6 +1,9 @@
-import { CliError } from '../lib/errors'
-import { requireSessionToken } from './auth_admin'
-import { CLI_CLIENT } from './client_id'
+import {
+  CLI_CLIENT,
+  CliError,
+  refuse_api_key,
+  requireSessionToken
+} from '../kit'
 
 // Faable Challenge's site API (the `challenge` service, management section of
 // its src/server.ts). It is not part of api.faable.com: it takes the user's
@@ -86,12 +89,10 @@ export const challenge_error = (
 export const requireChallengeToken = async (
   env = process.env
 ): Promise<string> => {
-  if (!env.FAABLE_TOKEN && env.FAABLE_API_KEY) {
-    throw new CliError(
-      'apikey_session',
-      'Faable Challenge takes a Faable login, not a deploy API key. Run `faable login` (or, on mcp.faable.com, connect by signing in instead of with an API key).'
-    )
-  }
+  refuse_api_key(
+    env,
+    'Faable Challenge takes a Faable login, not a deploy API key. Run `faable login` (or, on mcp.faable.com, connect by signing in instead of with an API key).'
+  )
   return requireSessionToken()
 }
 

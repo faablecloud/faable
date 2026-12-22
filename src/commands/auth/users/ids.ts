@@ -48,4 +48,4 @@ export const parse_user_ids = (
 }
 
 // Lives in lib/stdin.ts, shared with `deploy secrets set -f -`.
-export { read_stdin } from '../../../lib/stdin'
+export { read_stdin } from '../../../kit'

@@ -1,5 +1,5 @@
 import { Argv } from 'yargs'
-import { log } from '../../log'
+import { log } from '../../kit'
 
 // `faable deploy` with nothing to deploy has to show what `deploy` CAN do —
 // the same way `faable auth` lists its subcommands. yargs only hands the

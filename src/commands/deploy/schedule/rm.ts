@@ -1,6 +1,5 @@
 import { CommandModule } from 'yargs'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
+import { json_option, log, print_json } from '../../../kit'
 import { app_option, resolve_app } from './shared'
 
 interface RmArgs {

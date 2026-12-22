@@ -1,6 +1,5 @@
 import type { FaableAuthApi } from '@faable/auth-sdk'
-import { CliError } from '../../../lib/errors'
-import { fetch_page, from_paginator } from '../../../lib/listing'
+import { CliError, fetch_page, from_paginator } from '../../../kit'
 
 export interface UserCredential {
   id: string

@@ -1,7 +1,5 @@
 import { CommandModule } from 'yargs'
-import { confirm } from '../../../lib/interactive'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
+import { confirm, json_option, log, print_json } from '../../../kit'
 import {
   app_option,
   require_completed,

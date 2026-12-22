@@ -1,6 +1,5 @@
 import { FaableApi } from '../../../api/FaableApi'
-import { CliError } from '../../../lib/errors'
-import { fetch_page } from '../../../lib/listing'
+import { CliError, fetch_page } from '../../../kit'
 
 // Before creating an app: is the name free in the project? The api accepts a
 // duplicate, but a second "web" in a project is never what someone retrying

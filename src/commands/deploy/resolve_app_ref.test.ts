@@ -1,5 +1,5 @@
 import test from 'ava'
-import { FaableApp } from '../../api/FaableApi'
+import { FaableApp } from '../../api/client'
 import { resolve_app_ref } from './resolve_app_id'
 
 const app = (id: string, name: string, slug?: string) =>

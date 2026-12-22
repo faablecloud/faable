@@ -1,8 +1,5 @@
-import {
-  FaableApp,
-  FaableArtifact,
-  FaableDeployment
-} from '../../../api/FaableApi'
+import { FaableArtifact } from '../../../api/FaableApi'
+import { FaableApp, FaableDeployment } from '../../../kit'
 import { detected_summary, phase_badge, short_commit, when } from './format'
 
 // Pure rendering of `faable deploy inspect` — everything the platform

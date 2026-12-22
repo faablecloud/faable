@@ -6,12 +6,17 @@ import {
   requireChallengeToken,
   resolveSite
 } from '../../api/challenge'
-import { requireApi } from '../../api/context'
-import { requireProject } from '../../api/project'
-import { CliError } from '../../lib/errors'
-import { confirm } from '../../lib/interactive'
-import { json_option, print, print_json, table_lines } from '../../lib/listing'
-import { log } from '../../log'
+import {
+  CliError,
+  confirm,
+  json_option,
+  log,
+  print,
+  print_json,
+  requireApi,
+  requireProject,
+  table_lines
+} from '../../kit'
 
 // `faable challenge` — Faable Challenge, the proof-of-work check that keeps
 // bots off a site's forms (arch/auth/challenge-standalone-product.md). A

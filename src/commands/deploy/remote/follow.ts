@@ -1,6 +1,6 @@
 import { Writable } from 'stream'
-import { FaableApi, FaableDeployment } from '../../../api/FaableApi'
-import { log } from '../../../log'
+import { FaableApi } from '../../../api/FaableApi'
+import { FaableDeployment, log } from '../../../kit'
 
 const POLL_INTERVAL_MS = 4000
 // Queue wait + build must fit here; the server's own stops (Job deadline
