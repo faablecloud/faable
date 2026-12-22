@@ -4,6 +4,7 @@ import { auth } from './auth'
 import { challenge } from './challenge'
 import { commands } from './commands'
 import { deploy } from './deploy'
+import { files } from './files'
 import { link_deprecated } from './link'
 import { login } from './login'
 import { logout } from './logout'
@@ -19,6 +20,7 @@ export const ROOT_COMMANDS: CommandModule<any, any>[] = [
   deploy,
   auth,
   challenge,
+  files,
   project,
   organization,
   login,
