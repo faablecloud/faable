@@ -26,7 +26,18 @@ mkdirSync(out, { recursive: true })
 
 const result = await build({
   absWorkingDir: root,
-  entryPoints: ['src/index.ts'],
+  // Each product is an entry of its own, dist/plugins/<p>.js, which the core
+  // imports when a command of it runs (src/plugins/embedded.ts): what a
+  // command does not use is never read.
+  entryPoints: {
+    index: 'src/index.ts',
+    ...Object.fromEntries(
+      ['deploy', 'auth', 'challenge', 'files', 'mcp'].map(p => [
+        `plugins/${p}`,
+        `packages/${p}/src/plugin.ts`
+      ])
+    )
+  },
   outdir: 'dist',
   bundle: true,
   splitting: true,

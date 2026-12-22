@@ -34,6 +34,26 @@ export const root_module = async (
   return (await load_product(product)).commands[index]
 }
 
+// A product's top-level command as the root help lists it, from its
+// manifest, for when the product is not loaded: what runs is always the
+// loaded one (src/index.ts loads the product of the word it routes), so its
+// handler is only reached if that routing and yargs' disagree.
+export const root_stub = (name: string): CommandModule<any, any> => {
+  const product = product_of_root(name)
+  if (!product) throw new Error(`No product has the command ${name}`)
+  const { command, aliases, describe, deprecated } =
+    product.manifest.roots.find(r => r.name === name)
+  return {
+    command,
+    aliases,
+    describe,
+    deprecated,
+    handler: () => {
+      throw new Error(`faable ${name}: ${product.manifest.name} was not loaded`)
+    }
+  }
+}
+
 // A product's commands under one top-level command, as the catalog lists
 // them — read from its manifest.
 export const manifest_commands = (name: string) => {
