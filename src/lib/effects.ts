@@ -13,11 +13,21 @@
 
 export type Effect = 'read' | 'write' | 'destructive' | 'local'
 
+// One way for a call to be only a read: every option in `absent` is not
+// given, and each one in `equals` has that value. Data, not code, so that a
+// command's effect can be decided from a manifest without loading the command
+// (arch/cli/plan-subpaquetes.md).
+export interface ReadCondition {
+  absent?: string[]
+  equals?: Record<string, string | number | boolean>
+}
+
 export interface EffectRule {
   // The most a call can do — what the catalog shows.
   effect: Effect
-  // When the effect depends on the arguments: what this call does.
-  of?: (argv: Record<string, any>) => Effect
+  // When the effect depends on the arguments: the call is a read when any of
+  // these holds, and `effect` otherwise.
+  read_if?: ReadCondition[]
   // For the catalog, in words: when the call is only a read.
   read_when?: string
 }
@@ -30,12 +40,18 @@ const L: EffectRule = { effect: 'local' }
 // `--add` / `--rm` change; without them the command lists.
 const lists_unless_add_rm: EffectRule = {
   effect: 'write',
-  of: a => (has(a.add) || has(a.rm) ? 'write' : 'read'),
+  read_if: [{ absent: ['add', 'rm'] }],
   read_when: 'without --add or --rm'
 }
 
+// Given: not missing, not a false flag, not an empty list. Anything else
+// (an empty string, null) counts as given: when in doubt, not a read.
 const has = (v: unknown) =>
   v !== undefined && v !== false && !(Array.isArray(v) && v.length === 0)
+
+const holds = (c: ReadCondition, argv: Record<string, any>) =>
+  (c.absent ?? []).every(k => !has(argv[k])) &&
+  Object.entries(c.equals ?? {}).every(([k, v]) => argv[k] === v)
 
 export const EFFECTS: Record<string, EffectRule> = {
   'deploy launch': W,
@@ -48,8 +64,10 @@ export const EFFECTS: Record<string, EffectRule> = {
   // restored.
   'deploy install': {
     effect: 'write',
-    of: a =>
-      !a.app || (a.app === 'restore' && !a.installation) ? 'read' : 'write',
+    read_if: [
+      { absent: ['app'] },
+      { equals: { app: 'restore' }, absent: ['installation'] }
+    ],
     read_when: 'without <app>, or `restore` without <installation>'
   },
   'deploy github repos': R,
@@ -229,5 +247,5 @@ export const EFFECTS: Record<string, EffectRule> = {
 export const effect_of = (path: string, argv: Record<string, any> = {}) => {
   const rule = EFFECTS[path]
   if (!rule) return undefined
-  return rule.of ? rule.of(argv) : rule.effect
+  return rule.read_if?.some(c => holds(c, argv)) ? 'read' : rule.effect
 }
