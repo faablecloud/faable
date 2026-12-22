@@ -84,3 +84,24 @@ test('an effect that depends on the arguments: install lists without an app', t 
   t.is(effect_of('auth users roles', { add: ['admin'] }), 'write')
   t.is(effect_of('auth users roles', { add: [] }), 'read')
 })
+
+test('the table is data: it survives JSON, so a manifest can carry it', t => {
+  t.deepEqual(JSON.parse(JSON.stringify(EFFECTS)), EFFECTS)
+  for (const [path, rule] of Object.entries(EFFECTS)) {
+    for (const v of Object.values(rule)) t.not(typeof v, 'function', path)
+  }
+})
+
+test('read_if: when in doubt, not a read', t => {
+  // Each condition needs all its parts: `restore` alone lists, with an
+  // installation it restores.
+  t.is(
+    effect_of('deploy install', { app: 'restore', installation: '' }),
+    'write'
+  )
+  t.is(effect_of('deploy install', { app: '' }), 'write')
+  t.is(effect_of('auth users roles', { rm: ['admin'] }), 'write')
+  t.is(effect_of('auth users roles', { add: [], rm: [] }), 'read')
+  t.is(effect_of('auth users roles', { add: null }), 'write')
+  t.is(effect_of('auth roles permissions', { add: false }), 'read')
+})
