@@ -1,8 +1,9 @@
-import { execFile } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
-import path from 'node:path'
-import { promisify } from 'node:util'
 import test from 'ava'
+import { execFile } from 'node:child_process'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { CLI_ARGV } from '../../test/cli'
 
 // `faable deploy app_xxx secrets list` used to DEPLOY: the `[app_id]`
 // positional swallowed the id, the trailing `secrets list` went nowhere, and
@@ -25,7 +26,7 @@ const run = async (args: string[]) => {
   try {
     const { stdout, stderr } = await exec_file(
       process.execPath,
-      ['--import', 'tsx', path.join(root, 'src/index.ts'), ...args, '--json'],
+      [...CLI_ARGV, ...args, '--json'],
       { cwd: root, env: { ...process.env, NO_COLOR: '1' } }
     )
     return { code: 0, output: `${stdout}${stderr}` }
@@ -90,7 +91,10 @@ test('apps are listed as `deploy apps list`, like every other resource', async t
   // The old `deploy list` still works, but isn't advertised next to it.
   t.notRegex(help.output, /faable deploy list/)
 
-  for (const argv of [['deploy', 'apps', 'list', '--help'], ['deploy', 'list', '--help']]) {
+  for (const argv of [
+    ['deploy', 'apps', 'list', '--help'],
+    ['deploy', 'list', '--help']
+  ]) {
     const { code, output } = await run(argv)
     t.is(code, 0, argv.join(' '))
     t.regex(output, /--starting-after/, argv.join(' '))

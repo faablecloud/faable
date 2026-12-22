@@ -1,14 +1,12 @@
 import test from 'ava'
 import { execFile } from 'node:child_process'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { CLI_ARGV } from '../../test/cli'
 
 // `faable commands` is what an agent searches before it calls anything
 // (arch/deploy/cli-code-mode-plan.md, F1): driven through the real entrypoint,
 // with no session — describing the CLI never needs one.
 const exec_file = promisify(execFile)
-const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 const run = async (...args: string[]) => {
   const env: Record<string, string | undefined> = {
@@ -19,7 +17,7 @@ const run = async (...args: string[]) => {
   delete env.FAABLE_TOKEN
   const { stdout } = await exec_file(
     process.execPath,
-    ['--import', 'tsx', path.join(src, 'index.ts'), 'commands', ...args],
+    [...CLI_ARGV, 'commands', ...args],
     { env, maxBuffer: 16 << 20 }
   )
   return stdout

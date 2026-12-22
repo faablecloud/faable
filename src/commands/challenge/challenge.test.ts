@@ -7,6 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { CLI_ARGV } from '../../test/cli'
 
 // `faable challenge` end to end, through the real entrypoint, against a stub
 // of the challenge service (FAABLE_CHALLENGE_URL). The project is passed as an
@@ -103,7 +104,7 @@ const run = async (args: string[], env: Record<string, string>) => {
   try {
     const { stdout, stderr } = await exec_file(
       process.execPath,
-      ['--import', 'tsx', path.join(src, 'index.ts'), ...args],
+      [...CLI_ARGV, ...args],
       {
         cwd: path.resolve(src, '..'),
         env: {
