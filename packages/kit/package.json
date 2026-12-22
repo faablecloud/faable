@@ -1,0 +1,8 @@
+{
+  "name": "@faable/cli-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Faable CLI's core as its products see it: the one module a product imports from the core (arch/cli/plan-subpaquetes.md). Today it re-exports the core in the same bundle.",
+  "type": "module",
+  "main": "src/index.ts"
+}

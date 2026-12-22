@@ -1,7 +1,7 @@
+import { TOOLS } from '@faable/cli-mcp/src/mcp/tools'
 import test from 'ava'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { TOOLS } from '../mcp/tools'
 import { CLI_ARGV } from '../test/cli'
 
 // Every tool of `faable mcp` is one CLI command (src/mcp/tools.ts). A renamed

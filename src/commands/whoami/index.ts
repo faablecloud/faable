@@ -1,7 +1,7 @@
 import { CommandModule } from "yargs";
 
 import { getMe } from "../../api/auth";
-import { resolveTenant, type Tenant } from "../../api/auth_admin";
+import { resolveTenant, type Tenant } from "@faable/cli-auth/src/api/auth_admin";
 import { FaableClient } from "../../api/client";
 import { requireApi } from "../../api/context";
 import { SOURCE_LABEL, requireProject } from "../../api/project";

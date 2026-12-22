@@ -1,38 +1,36 @@
-// faable/product-boundaries: a product sees the core only through src/kit, and
-// never another product; the core never imports src/kit (a cycle). Phase 1,
-// step 3 of arch/cli/plan-subpaquetes.md: the boundary each product package
-// will have, enforced before the packages exist. Tests (and src/test) are
-// exempt: they assemble the whole CLI.
+// faable/product-boundaries: the boundaries the product packages will have
+// once each one is published on its own (arch/cli/plan-subpaquetes.md, phase
+// 1 steps 3 and 4), enforced while they are still bundled into @faable/faable.
+//
+//   - A product (packages/<p>, @faable/cli-<p>) imports the core only through
+//     @faable/cli-kit, and never another product.
+//   - The core (src/) never imports @faable/cli-kit, which re-exports it.
+//   - The core imports a product only where it is listed below: each one is a
+//     place where the loader of phase 2 takes over.
+//
+// Tests (*.test.ts, src/test) are exempt: they assemble the whole CLI.
 import path from 'node:path'
 
-// Who owns what under src/. Everything else is the core.
-export const PRODUCTS = {
-  deploy: ['commands/deploy', 'commands/link', 'api/FaableApi.ts'],
-  // api/auth.ts is the core's: Faable's own login (device code, refresh).
-  auth: ['commands/auth', 'api/auth_admin.ts'],
-  files: ['commands/files', 'api/files.ts'],
-  challenge: ['commands/challenge', 'api/challenge.ts'],
-  mcp: ['mcp', 'commands/mcp']
-}
-
 // Known crossings, each with the step that removes it.
-const ALLOWED = {
-  // The MCP's Auth tools need the connection types; the tools move into the
-  // Auth product in step 4.
-  'mcp -> commands/auth/connections/body': true
+const PRODUCT_TO_PRODUCT = {
+  // The MCP's Auth tools need the connection types until the tools move to
+  // the Auth product (each product exports its own MCP tools, phase 2).
+  'mcp -> @faable/cli-auth/src/commands/auth/connections/body': true
+}
+const CORE_TO_PRODUCT = {
+  // The root command list: the loader registers products in phase 2.
+  'commands/root.ts': true,
+  // `faable whoami` shows the Auth tenant: in phase 2 it asks the product.
+  'commands/whoami/index.ts': true
 }
 
-export const owner_of = rel =>
-  Object.entries(PRODUCTS).find(([, paths]) =>
-    paths.some(
-      p =>
-        rel === p ||
-        rel === p.replace(/\.ts$/, '') ||
-        rel.startsWith(p.replace(/\.ts$/, '') + '/')
-    )
-  )?.[0]
-
-const is_test = rel => /\.test\.ts$/.test(rel) || rel.startsWith('test/')
+const is_test = rel => /\.test\.ts$/.test(rel) || rel.startsWith('src/test/')
+// 'kit', a product name, or 'core' for src/.
+const owner_of = rel => {
+  const m = rel.match(/^packages\/([^/]+)\//)
+  if (m) return m[1]
+  return rel.startsWith('src/') ? 'core' : undefined
+}
 
 export default {
   rules: {
@@ -40,51 +38,50 @@ export default {
       meta: {
         type: 'problem',
         messages: {
-          core: '{{product}} imports the core module {{target}}: import it from src/kit (and add it there if it is new: that is the contract).',
+          core: '{{product}} imports the core ({{target}}): import it from @faable/cli-kit (and add it there if it is new: that is the contract).',
           product:
             "{{product}} imports {{target}}, which is {{other}}'s: a product never imports another one.",
-          kit: 'The core imports src/kit, which re-exports the core: a cycle. Import the core module itself.'
+          kit: 'The core imports @faable/cli-kit, which re-exports the core: a cycle. Import the core module itself.',
+          core_to_product:
+            'The core imports the product {{other}} ({{target}}) from a place not listed in eslint/product-boundaries.js: the core reaches products through the registration only (phase 2: the loader).'
         },
         schema: []
       },
       create(context) {
-        const src = path.join(context.cwd, 'src')
+        const repo = context.cwd
         const file = context.filename
-        if (!file.startsWith(src + path.sep)) return {}
-        const rel = path.relative(src, file).split(path.sep).join('/')
-        const product = owner_of(rel)
-        if (is_test(rel) || rel === 'kit' || rel.startsWith('kit/')) return {}
+        const rel = path.relative(repo, file).split(path.sep).join('/')
+        const owner = owner_of(rel)
+        if (!owner || owner === 'kit' || is_test(rel)) return {}
         const check = node => {
           const spec = node.source?.value
-          if (typeof spec !== 'string' || !spec.startsWith('.')) return
-          const target = path
-            .relative(src, path.resolve(path.dirname(file), spec))
-            .split(path.sep)
-            .join('/')
-            .replace(/\.(ts|js)$/, '')
-          if (target.startsWith('..')) return
-          const to_kit = target === 'kit' || target.startsWith('kit/')
-          if (!product) {
-            if (to_kit) context.report({ node: node.source, messageId: 'kit' })
+          if (typeof spec !== 'string') return
+          let target_owner, target
+          const pkg = spec.match(/^@faable\/cli-([^/]+)(\/.*)?$/)
+          if (pkg) {
+            target_owner = pkg[1]
+            target = spec
+          } else if (spec.startsWith('.')) {
+            target = path
+              .relative(repo, path.resolve(path.dirname(file), spec))
+              .split(path.sep)
+              .join('/')
+            target_owner = owner_of(target + '/')
+          } else return
+          if (!target_owner || target_owner === owner) return
+          const report = (messageId, data = {}) =>
+            context.report({ node: node.source, messageId, data })
+          if (owner === 'core') {
+            if (target_owner === 'kit') return report('kit')
+            if (!CORE_TO_PRODUCT[rel.replace(/^src\//, '')])
+              report('core_to_product', { other: target_owner, target })
             return
           }
-          const other = owner_of(target)
-          if (other === product) return
-          if (other) {
-            if (ALLOWED[`${product} -> ${target}`]) return
-            context.report({
-              node: node.source,
-              messageId: 'product',
-              data: { product, target, other }
-            })
-            return
-          }
-          if (to_kit) return
-          context.report({
-            node: node.source,
-            messageId: 'core',
-            data: { product, target }
-          })
+          if (target_owner === 'kit') return
+          if (target_owner === 'core')
+            return report('core', { product: owner, target })
+          if (PRODUCT_TO_PRODUCT[`${owner} -> ${target}`]) return
+          report('product', { product: owner, target, other: target_owner })
         }
         return {
           ImportDeclaration: check,

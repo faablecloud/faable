@@ -1,6 +1,7 @@
 import test from 'ava'
 import { execFile } from 'node:child_process'
 import {
+  existsSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -669,19 +670,32 @@ test('every confirmation goes through lib/interactive', t => {
   // A raw `prompts` toggle in a command would bring back the silent
   // "Cancelled." exit 0. Only the flows that ARE interactive keep their own.
   const allowed = new Set([
-    'commands/login/index.ts',
-    'commands/link/index.ts',
-    'commands/project/picker.ts'
+    'src/commands/login/index.ts',
+    'packages/deploy/src/commands/link/index.ts',
+    'src/commands/project/picker.ts'
   ])
   const walk = (dir: string): string[] =>
     readdirSync(dir).flatMap(name => {
       const p = path.join(dir, name)
       return statSync(p).isDirectory() ? walk(p) : [p]
     })
-  const offenders = walk(path.join(src, 'commands'))
+  // The core's commands and every product's (packages/<product>/src).
+  const packages = path.join(root, 'packages')
+  const trees = [
+    path.join(src, 'commands'),
+    ...readdirSync(packages)
+      .map(p => path.join(packages, p, 'src', 'commands'))
+      .filter(d => existsSync(d))
+  ]
+  const sources = trees
+    .flatMap(walk)
     .filter(p => p.endsWith('.ts') && !p.endsWith('.test.ts'))
+  // Walking the wrong place would pass with nothing to look at.
+  t.true(sources.some(p => p.endsWith('deploy/launch.ts')))
+  t.true(sources.some(p => p.endsWith('login/index.ts')))
+  const offenders = sources
     .filter(p => /from 'prompts'|from "prompts"/.test(readFileSync(p, 'utf8')))
-    .map(p => path.relative(src, p))
+    .map(p => path.relative(root, p))
     .filter(p => !allowed.has(p))
   t.deepEqual(offenders, [])
 })

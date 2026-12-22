@@ -22,6 +22,7 @@
   },
   "homepage": "https://faable.com/docs/cli",
   "files": ["dist", "bin", "plugin"],
+  "workspaces": ["packages/*"],
   "devDependencies": {
     "@actions/core": "^3.0.0",
     "@eslint/js": "^10.0.1",

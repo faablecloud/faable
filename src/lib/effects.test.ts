@@ -1,7 +1,7 @@
+import { TOOLS } from '@faable/cli-mcp/src/mcp/tools'
 import test from 'ava'
 import { execFileSync } from 'node:child_process'
 import parse from 'yargs-parser'
-import { TOOLS } from '../mcp/tools'
 import { CLI_ARGV } from '../test/cli'
 import { EFFECTS, effect_of } from './effects'
 
