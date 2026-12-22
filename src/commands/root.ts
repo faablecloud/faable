@@ -1,6 +1,12 @@
 import { CommandModule } from 'yargs'
 import { CatalogCommand, walk } from '../lib/catalog'
-import { manifest_commands, root_module } from '../plugins/registry'
+import type { Product } from '../plugins/embedded'
+import {
+  manifest_commands,
+  product_of_root,
+  root_module,
+  root_stub
+} from '../plugins/registry'
 import { agent } from './agent'
 import { commands } from './commands'
 import { login } from './login'
@@ -30,9 +36,19 @@ const ROOTS: (CommandModule<any, any> | string)[] = [
   'link'
 ]
 
-// What src/index.ts registers: every product loaded.
-export const root_modules = () =>
-  Promise.all(ROOTS.map(r => (typeof r === 'string' ? root_module(r) : r)))
+// What src/index.ts registers: the core's commands, `loaded`'s own, and every
+// other product's top-level command as its manifest describes it — enough for
+// the root help, without loading them.
+export const root_modules = (loaded?: Product) =>
+  Promise.all(
+    ROOTS.map(r =>
+      typeof r !== 'string'
+        ? r
+        : loaded && product_of_root(r) === loaded
+          ? root_module(r)
+          : root_stub(r)
+    )
+  )
 
 // Every command, as `faable commands` and the MCP's code mode list them: the
 // core's walked, the products' from their manifests — none is loaded.

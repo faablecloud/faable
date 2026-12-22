@@ -22,7 +22,7 @@ export const is_read_only = (argv: Record<string, any> = {}) =>
 
 const GUARDED = Symbol('read_only_guarded')
 
-const refuse = (path: string, effect: string) =>
+export const refuse = (path: string, effect: string) =>
   new CliError(
     'read_only',
     `\`faable ${path}\` ${effect === 'destructive' ? 'deletes or overwrites' : 'changes'} something in Faable, and the CLI is in read-only mode (FAABLE_READONLY / --read-only). Nothing was sent.`,

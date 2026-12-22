@@ -8,8 +8,10 @@ import { ContextStore } from './lib/ContextStore'
 import { notifyIfUpdateAvailable } from './lib/UpdateChecker'
 import { CliError, error_json, tenant_disabled_error } from './lib/errors'
 import { is_non_interactive } from './lib/interactive'
-import { guard_read_only } from './lib/read_only'
+import { guard_read_only, is_read_only, refuse } from './lib/read_only'
 import { log } from './log'
+import { refused_by_manifest, top_level_word } from './plugins/boot'
+import { product_of_root } from './plugins/registry'
 
 // Where the command acts, on the banner — read locally, never a request.
 // The flag and the env show as typed; the stored one by the name it had when
@@ -27,6 +29,33 @@ const wants_json = () => process.argv.includes('--json') || is_non_interactive()
 
 const fail_json = (err: unknown) => {
   process.stderr.write(JSON.stringify(error_json(err)) + '\n')
+}
+
+// An error of a command, said once: as JSON to a program, in red to a person.
+const report = (raw: Error) => {
+  // A disabled Auth tenant says so, whichever command hit it.
+  const err = tenant_disabled_error(raw) ?? raw
+  // With --json the caller is a program: the error as JSON too, on stderr,
+  // so it can tell a 404 from a 403 without parsing prose (codes in
+  // lib/errors.ts).
+  if (wants_json()) {
+    fail_json(err)
+  } else {
+    log.error(`❌ ${err.message}`)
+  }
+  process.exit(1)
+}
+
+// Only the product of the command that runs is loaded (src/plugins/): the
+// others are their manifests. In read-only mode, a command that always
+// changes Faable is refused from the manifest, before its code is read.
+const args = hideBin(process.argv)
+const word = top_level_word(args)
+const product = word === undefined ? undefined : product_of_root(word)
+if (product) {
+  const refused = refused_by_manifest(product.manifest, args)
+  if (refused && is_read_only(refused.argv))
+    report(refuse(refused.path, refused.effect))
 }
 
 // yargs re-runs before-validation middlewares once per nested command level
@@ -101,7 +130,7 @@ yg.scriptName('faable')
   }, true)
   // The same list `faable commands` describes (src/commands/root.ts), each
   // handler behind the read-only check of its own effect.
-  .command(guard_read_only(await root_modules()))
+  .command(guard_read_only(await root_modules(product)))
   .demandCommand(1)
   // Reject unknown (sub)commands loudly. Without this, a typo'd or
   // not-yet-existing command (`faable secrets list` on a version where it
@@ -109,20 +138,7 @@ yg.scriptName('faable')
   .strictCommands()
   .help()
   .fail(function (msg, raw) {
-    // A disabled Auth tenant says so, whichever command hit it.
-    const err = raw && (tenant_disabled_error(raw) ?? raw)
-    if (err) {
-      // With --json the caller is a program: the error as JSON too, on
-      // stderr, so it can tell a 404 from a 403 without parsing prose
-      // (codes in lib/errors.ts).
-      if (wants_json()) {
-        fail_json(err)
-      } else {
-        log.error(`❌ ${err.message}`)
-      }
-      process.exit(1)
-      return
-    }
+    if (raw) return report(raw)
     if (msg) {
       // The one unknown command worth naming: an app id passed positionally.
       // `faable deploy <app_id> secrets list` used to deploy the working
@@ -145,4 +161,4 @@ yg.scriptName('faable')
       process.exit(1)
     }
   })
-  .parse(hideBin(process.argv), {})
+  .parse(args, {})
