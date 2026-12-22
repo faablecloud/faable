@@ -1,0 +1,65 @@
+// The published CLI is one bundle with no dependencies (arch/cli/plan-subpaquetes.md,
+// phase 0): `npx @faable/faable` downloads one package, not ~180.
+//
+// - ESM with code splitting: what is imported lazily (the MCP server, quickjs
+//   for code mode, `deploy databases connect`'s ws) stays in its own chunk and
+//   costs nothing until it is used.
+// - Node built-ins stay external; everything else is inside.
+// - CommonJS dependencies inside an ESM bundle still call `require` (for
+//   built-ins): the banner gives them one.
+// - quickjs finds its WASM next to the module that loads it
+//   (`new URL('emscripten-module.wasm', import.meta.url)`): it is copied beside
+//   the chunks. So is `open`'s xdg-open.
+import { build } from 'esbuild'
+import { chmodSync, copyFileSync, mkdirSync, rmSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import process from 'node:process'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const out = path.join(root, 'dist')
+const require = createRequire(import.meta.url)
+
+rmSync(out, { recursive: true, force: true })
+mkdirSync(out, { recursive: true })
+
+const result = await build({
+  absWorkingDir: root,
+  entryPoints: ['src/index.ts'],
+  outdir: 'dist',
+  bundle: true,
+  splitting: true,
+  format: 'esm',
+  platform: 'node',
+  target: 'node22',
+  packages: 'bundle',
+  chunkNames: 'chunks/[name]-[hash]',
+  sourcemap: false,
+  minify: true,
+  keepNames: true,
+  legalComments: 'none',
+  metafile: true,
+  logLevel: 'warning',
+  banner: {
+    js: "import { createRequire as __faable_createRequire } from 'node:module';\nconst require = __faable_createRequire(import.meta.url);"
+  }
+})
+
+// The WASM goes where the chunk that loads it looks: dist/chunks/.
+const wasm = require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')
+copyFileSync(wasm, path.join(out, 'chunks', 'emscripten-module.wasm'))
+// `open` runs its own copy of xdg-open, from beside the chunk, when the system
+// has none (a bare Linux): it keeps its execute bit.
+const xdg = path.join(path.dirname(require.resolve('open')), 'xdg-open')
+const xdg_out = path.join(out, 'chunks', 'xdg-open')
+copyFileSync(xdg, xdg_out)
+chmodSync(xdg_out, 0o755)
+
+const outputs = Object.entries(result.metafile.outputs)
+const total = outputs.reduce((n, [, o]) => n + o.bytes, 0)
+const entry = statSync(path.join(out, 'index.js')).size
+process.stdout.write(
+  `dist/: ${outputs.length} files, ${(total / 1e6).toFixed(1)} MB of JS (entry ${(entry / 1e6).toFixed(1)} MB) + quickjs WASM` +
+    '\n'
+)

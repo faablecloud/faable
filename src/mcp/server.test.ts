@@ -4,16 +4,14 @@ import test from 'ava'
 import { mkdtempSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { parse_env } from '../commands/deploy/secrets/parse_env'
+import { CLI_ARGV } from '../test/cli'
 import { APP, start_api } from '../test/stub_api'
 // Faable Auth + the local-only deploy (2026-10-05).
 import { permission_of } from './oauth'
 import { portable_exec_argv } from './run_cli'
 import { as_untrusted, call_tool, error_text, tools_for } from './server'
 import { TOOLS, env_quote } from './tools'
-
-const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 const tool = (name: string) => TOOLS.find(t => t.name === name)!
 
@@ -147,7 +145,7 @@ const connect = async (env: Record<string, string>, extra: string[] = []) => {
   }
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: ['--import', 'tsx', path.join(src, 'index.ts'), 'mcp', ...extra],
+    args: [...CLI_ARGV, 'mcp', ...extra],
     env: {
       ...base,
       HOME: mkdtempSync(path.join(os.tmpdir(), 'faable-mcp-home-')),
@@ -198,6 +196,34 @@ test('end to end over stdio: list, read, and the failure-why flow', async t => {
     t.notRegex(logs, /\bone\b/)
     // Nothing written on the way.
     t.deepEqual(api.writes, [])
+  } finally {
+    await client.close()
+    api.close()
+  }
+})
+
+// Code Mode through the CLI binary itself: the sandbox (quickjs and its wasm)
+// runs inside `faable mcp`, so this is the one test that catches a bundle
+// shipped without them.
+test('end to end with --code: execute runs in the sandbox of the binary', async t => {
+  const api = await start_api()
+  const client = await connect(
+    { FAABLE_TOKEN: 'stub', FAABLE_API_URL: api.url },
+    ['--code']
+  )
+  try {
+    const { tools } = await client.listTools()
+    t.deepEqual(tools.map(x => x.name).sort(), ['execute', 'search'])
+    const r = await client.callTool({
+      name: 'execute',
+      arguments: {
+        code: `const l = await faable.deploy.apps.list()
+               return { first: l.data[0].id, sum: [1, 2, 3].reduce((a, b) => a + b) }`
+      }
+    })
+    t.falsy(r.isError, text_of(r))
+    t.regex(text_of(r), new RegExp(`"first": "${APP.id}"`))
+    t.regex(text_of(r), /"sum": 6/)
   } finally {
     await client.close()
     api.close()

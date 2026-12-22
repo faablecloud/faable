@@ -3,8 +3,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import test from 'ava'
 import { IncomingMessage, Server } from 'node:http'
 import { AddressInfo } from 'node:net'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { CLI_ARGV } from '../test/cli'
 import { APP, PROJECT, start_api } from '../test/stub_api'
 import {
   api_key_of,
@@ -16,7 +15,6 @@ import {
 } from './http'
 import { TOOLS } from './tools'
 
-const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const req = (authorization?: string) =>
   ({ headers: authorization ? { authorization } : {} }) as IncomingMessage
 
@@ -72,7 +70,8 @@ const start_mcp = async (api_url: string) => {
   process.env.FAABLE_API_URL = api_url
   const server: Server = create_http_server({
     port: 0,
-    entry: path.join(src, 'index.ts'),
+    // The bundle the tests build, or the sources (src/test/cli.ts).
+    entry: CLI_ARGV[CLI_ARGV.length - 1],
     base_url: 'http://mcp.test'
   })
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r))

@@ -1,14 +1,12 @@
 import test from 'ava'
 import { execFileSync } from 'node:child_process'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import parse from 'yargs-parser'
 import { TOOLS } from '../mcp/tools'
+import { CLI_ARGV } from '../test/cli'
 import { EFFECTS, effect_of } from './effects'
 
 // The catalog as the CLI prints it — the command tree is only loaded by the
 // real entrypoint (some of its modules are ESM-only).
-const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const catalog: {
   path: string
   effect?: string
@@ -16,14 +14,7 @@ const catalog: {
 }[] = JSON.parse(
   execFileSync(
     process.execPath,
-    [
-      '--import',
-      'tsx',
-      path.join(src, 'index.ts'),
-      'commands',
-      '--hidden',
-      '--json'
-    ],
+    [...CLI_ARGV, 'commands', '--hidden', '--json'],
     { env: { ...process.env, NO_COLOR: '1' }, maxBuffer: 16 << 20 }
   ).toString()
 ).data

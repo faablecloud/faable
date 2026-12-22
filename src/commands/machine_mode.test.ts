@@ -13,6 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { CLI_ARGV } from '../test/cli'
 import {
   ANA,
   APP,
@@ -61,7 +62,7 @@ const run = async (
   try {
     const running = exec_file(
       process.execPath,
-      ['--import', 'tsx', path.join(src, 'index.ts'), ...args],
+      [...CLI_ARGV, ...args],
       {
         cwd: root,
         env: { ...base, HOME: home, NO_COLOR: '1', ...env }

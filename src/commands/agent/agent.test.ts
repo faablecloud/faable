@@ -12,6 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { install_dir, stamped } from '.'
+import { CLI_ARGV } from '../../test/cli'
 
 // `faable agent` (arch/deploy/cli-code-mode-plan.md, F2): the skill bundled
 // in plugin/ — the one the Claude Code plugin serves — installed where an
@@ -29,7 +30,7 @@ const run = async (
   try {
     const { stdout, stderr } = await exec_file(
       process.execPath,
-      ['--import', 'tsx', path.join(src, 'index.ts'), ...args],
+      [...CLI_ARGV, ...args],
       { cwd: root, env: { ...process.env, HOME: home, NO_COLOR: '1', ...env } }
     )
     return { code: 0, stdout, stderr }
@@ -125,28 +126,14 @@ const commands: {
 }[] = JSON.parse(
   execFileSync(
     process.execPath,
-    [
-      '--import',
-      'tsx',
-      path.join(src, 'index.ts'),
-      'commands',
-      '--hidden',
-      '--json'
-    ],
+    [...CLI_ARGV, 'commands', '--hidden', '--json'],
     { env: { ...process.env, NO_COLOR: '1' }, maxBuffer: 16 << 20 }
   ).toString()
 ).data
 const { global_options } = JSON.parse(
   execFileSync(
     process.execPath,
-    [
-      '--import',
-      'tsx',
-      path.join(src, 'index.ts'),
-      'commands',
-      'whoami',
-      '--json'
-    ],
+    [...CLI_ARGV, 'commands', 'whoami', '--json'],
     { env: { ...process.env, NO_COLOR: '1' } }
   ).toString()
 )

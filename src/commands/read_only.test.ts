@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { CLI_ARGV } from '../test/cli'
 import { ANA, APP, start_api } from '../test/stub_api'
 
 // Read-only mode (src/lib/read_only.ts, arch/deploy/cli-code-mode-plan.md F3):
@@ -30,7 +31,7 @@ const run = async (args: string[], env: Record<string, string>) => {
   try {
     const { stdout, stderr } = await exec_file(
       process.execPath,
-      ['--import', 'tsx', path.join(src, 'index.ts'), ...args],
+      [...CLI_ARGV, ...args],
       { cwd: root, env: { ...base, HOME: home, NO_COLOR: '1', ...env } }
     )
     return { code: 0, stdout, stderr }
