@@ -1,7 +1,7 @@
 import { Argv } from 'yargs'
-import { ListArgs } from '../../lib/listing'
+import { ListArgs } from '../../kit'
 
-export { json_option, list_options } from '../../lib/listing'
+export { json_option, list_options } from '../../kit'
 
 // Flags shared by every `faable auth` subcommand. Defined per-leaf (not on the
 // group) so yargs help shows them where they apply. Without either, the

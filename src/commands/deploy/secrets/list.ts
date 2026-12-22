@@ -1,7 +1,6 @@
 import { CommandModule } from 'yargs'
+import { as_list, json_option, log, print, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { as_list, json_option, print, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 import { resolve_app_id } from '../resolve_app_id'
 import { managed_name, managed_warning } from './managed_names'
 import { mask_value } from './mask'

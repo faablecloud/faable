@@ -1,9 +1,9 @@
-import axios from "axios";
-import { readFileSync } from "fs";
-import * as path from "path";
-import { FaableApi } from "../../../api/FaableApi";
-import { log } from "../../../log";
-import { ManifestFile } from "./manifest";
+import axios from 'axios'
+import { readFileSync } from 'fs'
+import * as path from 'path'
+import { FaableApi } from '../../../api/FaableApi'
+import { log } from '../../../kit'
+import { ManifestFile } from './manifest'
 
 const PUT_CONCURRENCY = 8;
 const PUT_RETRIES = 2;

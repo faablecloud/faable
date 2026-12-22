@@ -5,7 +5,7 @@ import type {
   FaableVolumeEntry,
   FaableVolumeOperation
 } from '../../../api/FaableApi'
-import { CliError } from '../../../lib/errors'
+import { CliError } from '../../../kit'
 
 // The pure half of the volumes commands (no api context): waiting for an
 // operation, formatting, and where an import lands. Tested on its own.

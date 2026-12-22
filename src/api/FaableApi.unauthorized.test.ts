@@ -1,6 +1,7 @@
-import test from "ava";
-import { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { FaableApi, is_credential_error } from "./FaableApi";
+import test from 'ava'
+import { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import { FaableApi } from './FaableApi'
+import { is_credential_error } from './client'
 
 // Only a dead credential is "log in again". The api also answers 401 to a
 // valid one that may not do this, and telling that caller to run

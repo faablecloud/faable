@@ -1,15 +1,8 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
+import { log } from '../../../kit'
 import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json } from '../render'
-import {
-  ProfileFieldDeclaration,
-  apply_field_changes,
-  format_field,
-  parse_field_spec,
-  parse_fields_json
-} from './profile_fields'
 import {
   LoginMethodsConfig,
   PasskeyChoice,
@@ -17,6 +10,13 @@ import {
   effective_login_methods,
   has_login_method_changes
 } from './login_methods'
+import {
+  ProfileFieldDeclaration,
+  apply_field_changes,
+  format_field,
+  parse_field_spec,
+  parse_fields_json
+} from './profile_fields'
 import { resolve_client } from './resolve'
 import {
   SIGNUP_PROTECTION_HELP,

@@ -1,8 +1,5 @@
 import { CommandModule } from 'yargs'
-import { CliError } from '../../../lib/errors'
-import { confirm } from '../../../lib/interactive'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
+import { CliError, confirm, json_option, log, print_json } from '../../../kit'
 import { resolve_app } from '../schedule/shared'
 import { volume_dest } from './operation'
 import {

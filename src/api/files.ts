@@ -1,8 +1,11 @@
 import { createReadStream, statSync } from 'node:fs'
 import { Readable } from 'node:stream'
-import { CliError } from '../lib/errors'
-import { requireChallengeToken } from './challenge'
-import { CLI_CLIENT } from './client_id'
+import {
+  CLI_CLIENT,
+  CliError,
+  refuse_api_key,
+  requireSessionToken
+} from '../kit'
 
 // Faable Files' management API (the `files` service, «management» section of
 // its src/server.ts): stores, their tokens and their files, for a member of
@@ -93,14 +96,18 @@ export const files_error = (
   return e
 }
 
-// The same session Challenge takes: a Faable login, not a deploy API key.
+const FILES_LOGIN =
+  'Faable Files takes a Faable login, not a deploy API key. Run `faable login`.'
+
+// A Faable login, not a deploy API key (in the environment or as the stored
+// session): either way the refusal names Files.
 export const requireFilesToken = (env = process.env) =>
-  requireChallengeToken(env).catch(e => {
+  (async () => {
+    refuse_api_key(env, FILES_LOGIN)
+    return requireSessionToken()
+  })().catch(e => {
     if (e instanceof CliError && e.code === 'apikey_session') {
-      throw new CliError(
-        'apikey_session',
-        'Faable Files takes a Faable login, not a deploy API key. Run `faable login`.'
-      )
+      throw new CliError('apikey_session', FILES_LOGIN)
     }
     throw e
   })

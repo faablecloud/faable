@@ -8,9 +8,7 @@ import { pipeline } from 'node:stream/promises'
 import { promisify } from 'node:util'
 import { CommandModule } from 'yargs'
 import type { FaableApi, FaableVolumeOperation } from '../../../api/FaableApi'
-import { CliError } from '../../../lib/errors'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
+import { CliError, json_option, log, print_json } from '../../../kit'
 import { volume_dest } from './operation'
 import {
   app_option,

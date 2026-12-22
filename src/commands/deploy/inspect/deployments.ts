@@ -1,14 +1,14 @@
 import { CommandModule } from 'yargs'
-import { requireApi } from '../api'
 import {
   ListArgs,
   fetch_page,
   list_options,
+  log,
   more_hint,
   print,
   print_json
-} from '../../../lib/listing'
-import { log } from '../../../log'
+} from '../../../kit'
+import { requireApi } from '../api'
 import { resolve_app_id } from '../resolve_app_id'
 import { deployment_row } from './format'
 

@@ -1,8 +1,7 @@
 import openBrowser from 'open'
 import { CommandModule } from 'yargs'
+import { dashboardAppUrl, log } from '../../../kit'
 import { requireApi } from '../api'
-import { dashboardAppUrl } from '../../../lib/dashboard_url'
-import { log } from '../../../log'
 import { resolve_app_id } from '../resolve_app_id'
 
 interface OpenArgs {

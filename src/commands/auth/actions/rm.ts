@@ -1,10 +1,9 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
+import { confirm, log } from '../../../kit'
+import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json } from '../render'
 import { formatTriggers } from './triggers'
-import { TenantArgs, json_option, tenant_options } from '../options'
-import { confirm } from '../../../lib/interactive'
 
 interface ActionsRmArgs extends TenantArgs {
   action_id: string

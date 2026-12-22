@@ -1,7 +1,6 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
-import { fetch_page, more_hint, print } from '../../../lib/listing'
+import { fetch_page, log, more_hint, print } from '../../../kit'
 import { AuthListArgs, list_options, tenant_options } from '../options'
 import { compose_query, range_term, term } from '../query'
 import { print_json, table_lines, truncate, when } from '../render'

@@ -1,7 +1,6 @@
 import { CommandModule } from 'yargs'
+import { json_option, log, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 import { acme_record, cname_target, dns_badge, tls_line } from './format'
 import { domain_scope, locate_domain } from './locate'
 

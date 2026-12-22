@@ -3,7 +3,7 @@ import type {
   FaableCatalogBlueprint,
   FaableInstallation
 } from '../../api/FaableApi'
-import { CliError } from '../../lib/errors'
+import { CliError } from '../../kit'
 
 // The pure part of `faable deploy install` (install.ts): no api client, no
 // config, so the tests import it without the CLI's runtime.

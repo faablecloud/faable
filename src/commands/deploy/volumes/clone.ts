@@ -1,10 +1,7 @@
 import axios from 'axios'
 import { CommandModule } from 'yargs'
 import type { FaableApi } from '../../../api/FaableApi'
-import { CliError } from '../../../lib/errors'
-import { confirm } from '../../../lib/interactive'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
+import { CliError, confirm, json_option, log, print_json } from '../../../kit'
 import {
   app_option,
   require_completed,

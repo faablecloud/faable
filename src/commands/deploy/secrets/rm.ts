@@ -1,11 +1,9 @@
 import { CommandModule } from 'yargs'
+import { confirm, json_option, log, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 import { resolve_app_id } from '../resolve_app_id'
 import { after_save_lines, is_restarting } from './after_save'
 import { remove_app_secret } from './merge'
-import { confirm } from '../../../lib/interactive'
 
 interface SecretsRmArgs {
   name: string

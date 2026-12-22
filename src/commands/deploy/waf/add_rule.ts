@@ -1,6 +1,6 @@
 import { BlockList, isIP } from 'node:net'
 import { FaableApi, FaableAppWaf, FaableWafRule } from '../../../api/FaableApi'
-import { log } from '../../../log'
+import { log } from '../../../kit'
 import { example_path, limit_label } from './format'
 
 export type RuleSelector = {

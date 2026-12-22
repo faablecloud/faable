@@ -1,8 +1,7 @@
 import { CommandModule } from 'yargs'
 import type { FaableApi } from '../../../api/FaableApi'
+import { json_option, log, print, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { json_option, print, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 
 // Where a user installs the Faable GitHub App — the one step of "deploy this
 // repository" that needs a browser (github.com), so it is handed over, never

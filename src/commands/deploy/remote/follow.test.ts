@@ -1,6 +1,7 @@
 import test from 'ava'
 import { Writable } from 'stream'
-import { FaableApi, FaableDeployment } from '../../../api/FaableApi'
+import { FaableApi } from '../../../api/FaableApi'
+import { FaableDeployment } from '../../../api/client'
 import { follow_remote_build, format_build_warnings, unseen } from './follow'
 
 // backlog §379: when the platform already retried a failed build on the

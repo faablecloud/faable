@@ -1,11 +1,11 @@
-import { Writable } from "stream";
-import { FaableApi, FaableApp } from "../../../api/FaableApi";
-import { log } from "../../../log";
-import { git_context } from "../git_context";
-import { format_bytes } from "../inspect/detail";
-import { follow_remote_build } from "./follow";
-import { collect_manifest, ManifestFile } from "./manifest";
-import { upload_missing_blobs } from "./upload";
+import { Writable } from 'stream'
+import { FaableApi } from '../../../api/FaableApi'
+import { FaableApp, log } from '../../../kit'
+import { git_context } from '../git_context'
+import { format_bytes } from '../inspect/detail'
+import { follow_remote_build } from './follow'
+import { ManifestFile, collect_manifest } from './manifest'
+import { upload_missing_blobs } from './upload'
 
 export interface DeployRemoteProps {
   api: FaableApi;

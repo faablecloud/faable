@@ -1,5 +1,5 @@
 import test from 'ava'
-import { FaableApp, FaableDeployment } from '../../../api/FaableApi'
+import { FaableApp, FaableDeployment } from '../../../api/client'
 import {
   artifact_summary,
   deployment_detail,

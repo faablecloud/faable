@@ -2,19 +2,22 @@ import type { FaableAuthApi } from '@faable/auth-sdk'
 import fs from 'fs-extra'
 import os from 'os'
 import path from 'path'
-import { ContextStore } from '../lib/ContextStore'
-import { CredentialsStore } from '../lib/CredentialsStore'
-import { CliError, NOT_LOGGED_IN, tenant_disabled_error } from '../lib/errors'
-import { FaableClient, FaableAuthAccount } from './client'
 import {
   AUTH_DOMAIN,
+  CliError,
+  ContextStore,
+  FaableAuthAccount,
+  FaableClient,
+  apikey_strategy,
+  bearer_strategy,
   createAnonymousAuthApi,
-  createBearerAuthApi
-} from './auth'
-import { requireProject } from './project'
-import { isTokenLive, loadLiveCredentials } from './session'
-import { apikey_strategy } from './strategies/apikey.strategy'
-import { bearer_strategy } from './strategies/bearer.strategy'
+  createBearerAuthApi,
+  isTokenLive,
+  requireProject,
+  requireSessionToken,
+  subject,
+  tenant_disabled_error
+} from '../kit'
 
 export interface AuthAdminOpts {
   authUrl?: string
@@ -32,20 +35,8 @@ export interface Tenant {
   name?: string
 }
 
-// The session bearer: FAABLE_TOKEN, else `faable login` (auto-refreshed).
-export const requireSessionToken = async (): Promise<string> => {
-  if (process.env.FAABLE_TOKEN) return process.env.FAABLE_TOKEN
-  const config = await loadLiveCredentials(new CredentialsStore())
-  if (config?.apikey && !config.token) {
-    // Deploy API keys are not Auth management credentials.
-    throw new CliError(
-      'apikey_session',
-      "You are logged in with an API key, but `faable auth` needs a browser session. Run 'faable login' (without --apikey) first."
-    )
-  }
-  if (!config?.token) throw new CliError('not_logged_in', NOT_LOGGED_IN)
-  return config.token
-}
+// Moved to the core (src/api/session_token.ts): Challenge and Files take it too.
+export { requireSessionToken }
 
 // Which Auth tenant `faable auth` manages, in precedence order:
 //
@@ -186,17 +177,6 @@ export const cachedTenantToken = async (
   const issued = await issueTenantToken(session_token, account_id, api)
   if (issued) await cache.set(account_id, sub, issued)
   return issued
-}
-
-export const subject = (token: string): string | undefined => {
-  try {
-    const claims = JSON.parse(
-      Buffer.from(token.split('.')[1], 'base64url').toString()
-    )
-    return typeof claims.sub === 'string' ? claims.sub : undefined
-  } catch {
-    return undefined
-  }
 }
 
 type CachedToken = { token: string; sub?: string }

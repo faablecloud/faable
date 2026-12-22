@@ -1,11 +1,10 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
-import { fetch_page, from_paginator, more_hint, print } from '../../../lib/listing'
+import { fetch_page, from_paginator, log, more_hint, print } from '../../../kit'
 import { AuthListArgs, list_options, tenant_options } from '../options'
 import { compose_query, range_term, term } from '../query'
-import { resolve_user_ref } from '../users/resolve'
 import { log_status_badge, print_json, table_lines, truncate } from '../render'
+import { resolve_user_ref } from '../users/resolve'
 
 interface LogsListArgs extends AuthListArgs {
   q?: string

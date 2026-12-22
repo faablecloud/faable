@@ -1,9 +1,8 @@
 import { closeSync, fchmodSync, openSync, writeSync } from 'node:fs'
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
+import { confirm, log } from '../../../kit'
 import { TenantArgs, tenant_options } from '../options'
-import { confirm } from '../../../lib/interactive'
 
 // GET /user/export pages at most this many users.
 const PAGE_SIZE = 500

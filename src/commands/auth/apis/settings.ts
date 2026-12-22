@@ -1,5 +1,5 @@
 import { Argv } from 'yargs'
-import { CliError } from '../../../lib/errors'
+import { CliError } from '../../../kit'
 
 // The range the Auth API accepts (auth ApiCreate / ApiUpdate schemas).
 export const TOKEN_LIFETIME_MIN = 60

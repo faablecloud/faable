@@ -1,12 +1,15 @@
 import { CommandModule } from 'yargs'
+import {
+  CliError,
+  Configuration,
+  confirm,
+  dashboardAppUrl,
+  is_non_interactive,
+  log,
+  print_json,
+  requireProject
+} from '../../kit'
 import { requireApi } from './api'
-import { requireProject } from '../../api/project'
-import { Configuration } from '../../lib/Configuration'
-import { dashboardAppUrl } from '../../lib/dashboard_url'
-import { CliError } from '../../lib/errors'
-import { confirm, is_non_interactive } from '../../lib/interactive'
-import { print_json } from '../../lib/listing'
-import { log } from '../../log'
 import { assert_name_free } from './apps/name_free'
 import { git_context } from './git_context'
 import { show_deploy_help } from './help'

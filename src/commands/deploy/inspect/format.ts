@@ -1,4 +1,5 @@
-import { AppLogLine, FaableApp, FaableDeployment } from '../../../api/FaableApi'
+import { AppLogLine } from '../../../api/FaableApi'
+import { FaableApp, FaableDeployment } from '../../../kit'
 
 // Pure formatting helpers for the read commands (logs/status/list/
 // deployments), kept out of the handlers for tests.

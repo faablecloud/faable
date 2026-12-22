@@ -1,13 +1,15 @@
-import { CommandModule } from "yargs";
-import { requireApi } from "../deploy/api";
-import prompts from "prompts";
-import { log } from "../../log";
-import { getGitRemoteUrl } from "../../lib/git_remote";
-import { CliError } from "../../lib/errors";
-import { is_non_interactive } from "../../lib/interactive";
-import { print_json } from "../../lib/listing";
-import { parse_repo } from "../deploy/apps/create";
-import { resolve_app_ref } from "../deploy/resolve_app_id";
+import prompts from 'prompts'
+import { CommandModule } from 'yargs'
+import {
+  CliError,
+  getGitRemoteUrl,
+  is_non_interactive,
+  log,
+  print_json
+} from '../../kit'
+import { requireApi } from '../deploy/api'
+import { parse_repo } from '../deploy/apps/create'
+import { resolve_app_ref } from '../deploy/resolve_app_id'
 
 const DEPLOY_DOCS_URL = "https://faable.com/docs/deploy/github-actions";
 

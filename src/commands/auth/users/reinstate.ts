@@ -1,11 +1,10 @@
 import { CommandModule } from 'yargs'
 import { requireAuthAdmin, withAuthHints } from '../../../api/auth_admin'
-import { log } from '../../../log'
+import { confirm, log } from '../../../kit'
 import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json } from '../render'
 import { parse_user_ids, read_stdin, wants_stdin } from './ids'
 import { resolve_user_refs } from './resolve'
-import { confirm } from '../../../lib/interactive'
 
 interface ReinstateArgs extends TenantArgs {
   user_ids?: string[]

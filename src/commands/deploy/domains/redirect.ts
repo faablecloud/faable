@@ -1,8 +1,6 @@
 import { CommandModule } from 'yargs'
+import { CliError, json_option, log, print_json } from '../../../kit'
 import { requireApi } from '../api'
-import { CliError } from '../../../lib/errors'
-import { json_option, print_json } from '../../../lib/listing'
-import { log } from '../../../log'
 import { find_by_fqdn } from './format'
 import { domain_scope, not_in_project, project_domains } from './locate'
 
