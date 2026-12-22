@@ -1,0 +1,4243 @@
+{
+  "name": "@faable/cli-auth",
+  "contract": 1,
+  "roots": [
+    {
+      "name": "auth",
+      "command": "auth",
+      "aliases": [],
+      "describe": "Manage Faable Auth (users, roles, APIs, sessions, logins, actions, clients, webhooks, email subscriptions, audit logs)"
+    }
+  ],
+  "groups": [
+    {
+      "path": "auth",
+      "aliases": []
+    },
+    {
+      "path": "auth users",
+      "aliases": []
+    },
+    {
+      "path": "auth users tickets",
+      "aliases": []
+    },
+    {
+      "path": "auth roles",
+      "aliases": []
+    },
+    {
+      "path": "auth apis",
+      "aliases": []
+    },
+    {
+      "path": "auth actions",
+      "aliases": []
+    },
+    {
+      "path": "auth clients",
+      "aliases": []
+    },
+    {
+      "path": "auth logs",
+      "aliases": []
+    },
+    {
+      "path": "auth sessions",
+      "aliases": []
+    },
+    {
+      "path": "auth connections",
+      "aliases": []
+    },
+    {
+      "path": "auth webhooks",
+      "aliases": []
+    },
+    {
+      "path": "auth email-subscriptions",
+      "aliases": [
+        "emails"
+      ]
+    },
+    {
+      "path": "auth accounts",
+      "aliases": []
+    }
+  ],
+  "commands": [
+    {
+      "path": "auth users list",
+      "aliases": [],
+      "describe": "List and filter users",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "query",
+          "aliases": [],
+          "type": "string",
+          "describe": "FaableQL filter, e.g. \"suspended:true email_verified:false\" (fields: email, name, phone, suspended, email_verified, country_iso, locale, last_ip)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "q",
+          "aliases": [],
+          "type": "string",
+          "describe": "Full-text search over name/email/phone",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "suspended",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Only suspended users (shorthand for query suspended:true)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "email",
+          "aliases": [],
+          "type": "string",
+          "describe": "Exact email",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "sort",
+          "aliases": [],
+          "type": "string",
+          "describe": "Order: -last_login (most recent login first), last_login (longest absent first), -logins_count, -createdAt (default). Sorting by last_login leaves out users who never logged in",
+          "required": false,
+          "array": false,
+          "choices": [
+            "-last_login",
+            "last_login",
+            "-logins_count",
+            "logins_count",
+            "-createdAt",
+            "createdAt"
+          ]
+        },
+        {
+          "name": "last-login-since",
+          "aliases": [],
+          "type": "string",
+          "describe": "Logged in at or after: 30m, 24h, 7d ago, unix-millis or YYYY-MM-DD",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "last-login-until",
+          "aliases": [],
+          "type": "string",
+          "describe": "Last login at or before (same formats)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "created-since",
+          "aliases": [],
+          "type": "string",
+          "describe": "Signed up at or after (same formats)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "created-until",
+          "aliases": [],
+          "type": "string",
+          "describe": "Signed up at or before (same formats)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "count",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Only count the users matching the filters ({\"total\": N}), across every page",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth users get",
+      "aliases": [],
+      "describe": "Show a user (by id or email), their federated identities and their database login identifiers",
+      "positionals": [
+        {
+          "name": "user_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or email",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth users diagnose",
+      "aliases": [],
+      "describe": "Explain why an email/username someone typed does (or does not) log in",
+      "positionals": [
+        {
+          "name": "identifier",
+          "aliases": [],
+          "type": "string",
+          "describe": "The email or username the person is trying to log in with",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth users update",
+      "aliases": [],
+      "describe": "Update a user's profile (email, name, verified) and, with --email, their login identifier",
+      "positionals": [
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or email",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "email",
+          "aliases": [],
+          "type": "string",
+          "describe": "New email — also becomes the database login identifier (see --profile-only)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "Display name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "email-verified",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Mark the email verified (true) or clear verification (false)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "profile-only",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "With --email, change only the profile email, not the login identifier",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Database connection id or name, when the user has more than one credential",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth users suspend",
+      "aliases": [],
+      "describe": "Suspend one or more users (blocks logins, refresh tokens and sessions)",
+      "positionals": [
+        {
+          "name": "user_ids",
+          "aliases": [],
+          "type": "string",
+          "describe": "User ids (user_…) or emails (exactly one user each); omit them to read ids from stdin",
+          "required": false,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "reason",
+          "aliases": [
+            "r"
+          ],
+          "type": "string",
+          "describe": "Suspension reason, recorded on the user (max 512 chars)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth users reinstate",
+      "aliases": [],
+      "describe": "Reinstate one or more suspended users (re-enables logins and tokens)",
+      "positionals": [
+        {
+          "name": "user_ids",
+          "aliases": [],
+          "type": "string",
+          "describe": "User ids (user_…) or emails (exactly one user each); omit them to read ids from stdin",
+          "required": false,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth users set-password",
+      "aliases": [],
+      "describe": "Set a user's database password directly (overwrites the current one)",
+      "positionals": [
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or email",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "password",
+          "aliases": [],
+          "type": "string",
+          "describe": "The new password. Prefer stdin (keeps it out of shell history) or --generate.",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "generate",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Generate a strong password and print it once",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Database connection id or name, when the user has more than one credential",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth users password-setup",
+      "aliases": [],
+      "describe": "Send a user the email (or code) to set or reset their password",
+      "positionals": [
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or email",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "channel",
+          "aliases": [],
+          "type": "string",
+          "describe": "How to deliver it (default: the tenant's)",
+          "required": false,
+          "array": false,
+          "choices": [
+            "email",
+            "sms",
+            "whatsapp"
+          ]
+        },
+        {
+          "name": "print",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Also print the recovery link, to hand it over by another channel when the email will not reach the person (email channel only)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth users tickets list",
+      "aliases": [],
+      "describe": "List the tickets (reset/verify/invite links) issued for a user",
+      "positionals": [
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or email",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth users tickets revoke",
+      "aliases": [],
+      "describe": "Revoke a ticket (its link stops working immediately)",
+      "positionals": [
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or email",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "ticket_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Ticket id (from `tickets list`)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth users roles",
+      "aliases": [],
+      "describe": "List a user's roles, or assign / remove roles",
+      "positionals": [
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or exact email",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "add",
+          "aliases": [],
+          "type": "string",
+          "describe": "Role to assign (id or exact name) — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "rm",
+          "aliases": [],
+          "type": "string",
+          "describe": "Role to remove (id or exact name) — repeatable",
+          "required": false,
+          "array": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write",
+      "read_if": [
+        {
+          "absent": [
+            "add",
+            "rm"
+          ]
+        }
+      ],
+      "read_when": "without --add or --rm"
+    },
+    {
+      "path": "auth users permissions",
+      "aliases": [],
+      "describe": "What a user's roles grant, per API, and which role gives each permission",
+      "positionals": [
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "User id (user_…) or exact email",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth users import",
+      "aliases": [],
+      "describe": "Import users from another provider, with their password hashes (bcrypt, scrypt, Firebase scrypt, PBKDF2, argon2)",
+      "positionals": [
+        {
+          "name": "file",
+          "aliases": [],
+          "type": "string",
+          "describe": "The export file of the provider you are leaving",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "from",
+          "aliases": [],
+          "describe": "Where the file comes from: auth0 (NDJSON with passwordHash), clerk (CSV), firebase (auth:export JSON), supabase (auth.users dump), keycloak (realm export), faable (faable auth users export)",
+          "required": true,
+          "array": false,
+          "choices": [
+            "auth0",
+            "clerk",
+            "firebase",
+            "supabase",
+            "keycloak",
+            "faable"
+          ]
+        },
+        {
+          "name": "format",
+          "aliases": [],
+          "describe": "Override the file format guessed from --from",
+          "required": false,
+          "array": false,
+          "choices": [
+            "json",
+            "csv"
+          ]
+        },
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Database connection (connection_name) the passwords go to. Defaults to the tenant database connection",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "map-connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Rename a social provider to your connection_name, e.g. google-oauth2=google (repeatable)",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "update-existing",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Set the password hash of users that already exist (same email) instead of skipping them",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "dry-run",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Validate every row on the server without writing anything",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "hash-key",
+          "aliases": [],
+          "type": "string",
+          "describe": "Firebase: base64_signer_key from the password hash parameters",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "salt-separator",
+          "aliases": [],
+          "type": "string",
+          "describe": "Firebase: base64_salt_separator",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "rounds",
+          "aliases": [],
+          "type": "number",
+          "describe": "Firebase: rounds",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "mem-cost",
+          "aliases": [],
+          "type": "number",
+          "describe": "Firebase: mem_cost",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth users export",
+      "aliases": [],
+      "describe": "Export every user as NDJSON, optionally with password hashes (the input of `faable auth users import --from faable`)",
+      "positionals": [
+        {
+          "name": "file",
+          "aliases": [],
+          "type": "string",
+          "describe": "Output file (created with mode 0600). Omit to write to stdout",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-hashes",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Include password hashes. Needs the read:password_hashes permission, is audited and notifies the tenant credentials.exported subscribers",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Database connection (connection_name) whose hashes are exported. Defaults to the tenant database connection",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "force",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Allow writing password hashes to a terminal",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth roles list",
+      "aliases": [],
+      "describe": "List roles",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth roles get",
+      "aliases": [],
+      "describe": "Show a role: its permissions and the users it is assigned to",
+      "positionals": [
+        {
+          "name": "role",
+          "aliases": [],
+          "type": "string",
+          "describe": "Role id (role_…) or exact name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth roles create",
+      "aliases": [],
+      "describe": "Create a role",
+      "positionals": [
+        {
+          "name": "role",
+          "aliases": [],
+          "type": "string",
+          "describe": "Role name, e.g. support or invites-staff",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "The role name, as a flag (for a name that starts with -)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "What users with this role do",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth roles permissions",
+      "aliases": [],
+      "describe": "List a role's permissions, or add / remove permissions of one API",
+      "positionals": [
+        {
+          "name": "role",
+          "aliases": [],
+          "type": "string",
+          "describe": "Role id (role_…) or exact name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "api",
+          "aliases": [],
+          "type": "string",
+          "describe": "API whose permissions --add / --rm name: id (api_…) or identifier (audience URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "add",
+          "aliases": [],
+          "type": "string",
+          "describe": "Permission to grant (from the API's catalog) — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "rm",
+          "aliases": [],
+          "type": "string",
+          "describe": "Permission to revoke — repeatable",
+          "required": false,
+          "array": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write",
+      "read_if": [
+        {
+          "absent": [
+            "add",
+            "rm"
+          ]
+        }
+      ],
+      "read_when": "without --add or --rm"
+    },
+    {
+      "path": "auth roles rm",
+      "aliases": [],
+      "describe": "Delete a role (its users lose its permissions)",
+      "positionals": [
+        {
+          "name": "role",
+          "aliases": [],
+          "type": "string",
+          "describe": "Role id (role_…) or exact name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "auth apis list",
+      "aliases": [],
+      "describe": "List APIs (resource servers)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth apis get",
+      "aliases": [],
+      "describe": "Show an API: token settings and its permission catalog",
+      "positionals": [
+        {
+          "name": "api",
+          "aliases": [],
+          "type": "string",
+          "describe": "API id (api_…) or identifier (audience URL)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth apis create",
+      "aliases": [],
+      "describe": "Create an API (the audience tokens are issued for)",
+      "positionals": [
+        {
+          "name": "identifier",
+          "aliases": [],
+          "type": "string",
+          "describe": "The audience URL clients request, e.g. https://api.example.com (cannot change later)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "token-lifetime",
+          "aliases": [],
+          "type": "string",
+          "describe": "Access token lifetime in seconds, 60–2592000 (30 days); a new API gets 86400",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [],
+          "type": "string",
+          "describe": "Description of the API",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "allow-offline-access",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Clients may request `offline_access` and get a refresh_token for this API",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "skip-consent",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Skip the consent screen for first-party clients",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-roles-in-access-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Access tokens carry a `roles` claim with the user's role names",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-teams-in-access-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Access tokens carry a `teams` claim with the user's team slugs",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-roles-in-id-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "id_tokens issued with an access token for this API carry `roles`",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-teams-in-id-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "id_tokens issued with an access token for this API carry `teams`",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "enforce-policies",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Filter the requested scopes against the permission catalog at issuance",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "Display name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "permission",
+          "aliases": [],
+          "type": "string",
+          "describe": "A permission of its catalog — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "rbac",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Turn on RBAC (and the access_token_authz dialect, which carries `permissions`)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth apis update",
+      "aliases": [],
+      "describe": "Change an API's token settings and permission catalog (its identifier cannot change)",
+      "positionals": [
+        {
+          "name": "api",
+          "aliases": [],
+          "type": "string",
+          "describe": "API id (api_…) or identifier (audience URL)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "token-lifetime",
+          "aliases": [],
+          "type": "string",
+          "describe": "Access token lifetime in seconds, 60–2592000 (30 days); a new API gets 86400",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [],
+          "type": "string",
+          "describe": "Description of the API",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "allow-offline-access",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Clients may request `offline_access` and get a refresh_token for this API",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "skip-consent",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Skip the consent screen for first-party clients",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-roles-in-access-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Access tokens carry a `roles` claim with the user's role names",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-teams-in-access-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Access tokens carry a `teams` claim with the user's team slugs",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-roles-in-id-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "id_tokens issued with an access token for this API carry `roles`",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "include-teams-in-id-token",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "id_tokens issued with an access token for this API carry `teams`",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "enforce-policies",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Filter the requested scopes against the permission catalog at issuance",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "rbac",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "User tokens carry only the requested permissions their roles grant (--rbac), or as before (--no-rbac)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "token-dialect",
+          "aliases": [],
+          "type": "string",
+          "describe": "access_token_authz adds the `permissions` claim (needed for RBAC)",
+          "required": false,
+          "array": false,
+          "choices": [
+            "access_token",
+            "access_token_authz"
+          ]
+        },
+        {
+          "name": "add-permission",
+          "aliases": [],
+          "type": "string",
+          "describe": "Add a permission to the catalog — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "rm-permission",
+          "aliases": [],
+          "type": "string",
+          "describe": "Remove a permission from the catalog — repeatable. Roles that grant it stop granting it",
+          "required": false,
+          "array": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth actions list",
+      "aliases": [],
+      "describe": "List actions",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "query",
+          "aliases": [],
+          "type": "string",
+          "describe": "FaableQL filter, e.g. \"enabled:true\"",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth actions get",
+      "aliases": [],
+      "describe": "Show an action (use --code to print its source)",
+      "positionals": [
+        {
+          "name": "action_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Action identifier",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "code",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Print the action source code",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth actions create",
+      "aliases": [],
+      "describe": "Create an action",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "Action name (max 200 chars)",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "code-file",
+          "aliases": [
+            "f"
+          ],
+          "type": "string",
+          "describe": "Path to a JS file with the action code. The triggers are derived from the hooks it exports (exports.onExecutePostLogin / onExecuteContinue / onExecuteClientCredentials)",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "disabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Create the action disabled",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "order",
+          "aliases": [],
+          "type": "number",
+          "describe": "Execution order (lower runs first, default 0)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth actions update",
+      "aliases": [],
+      "describe": "Update an action (code, name, order, enabled)",
+      "positionals": [
+        {
+          "name": "action_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Action identifier",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "New action name (max 200 chars)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "code-file",
+          "aliases": [
+            "f"
+          ],
+          "type": "string",
+          "describe": "Path to a JS file with the new action code (triggers are re-derived from the hooks it exports)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "order",
+          "aliases": [],
+          "type": "number",
+          "describe": "Execution order (lower runs first)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "enabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Enable (--enabled) or disable (--no-enabled) the action",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth actions rm",
+      "aliases": [],
+      "describe": "Delete an action",
+      "positionals": [
+        {
+          "name": "action_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Action identifier",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "auth clients list",
+      "aliases": [],
+      "describe": "List OAuth clients",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "q",
+          "aliases": [],
+          "type": "string",
+          "describe": "Full-text search over name/description/client_id",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth clients get",
+      "aliases": [],
+      "describe": "Show an OAuth client",
+      "positionals": [
+        {
+          "name": "client_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Client resource id or OAuth client_id",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "secret",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Also print the client secret",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth clients create",
+      "aliases": [],
+      "describe": "Create an OAuth client",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "Client name",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "Client description",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "type",
+          "aliases": [
+            "t"
+          ],
+          "describe": "web: a server app that keeps a secret. spa / native: a browser or mobile app, a public client with PKCE and no secret",
+          "required": false,
+          "array": false,
+          "choices": [
+            "web",
+            "spa",
+            "native"
+          ],
+          "default": "web"
+        },
+        {
+          "name": "callback",
+          "aliases": [],
+          "type": "string",
+          "describe": "Allowed callback (redirect) URL — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "logout-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Allowed post-logout URL — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "web-origin",
+          "aliases": [],
+          "type": "string",
+          "describe": "Allowed web origin (CORS) — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "signup-protection",
+          "aliases": [],
+          "describe": "Bot protection for signups and email codes: off (Actions only), on_risk (proof-of-work when the request looks automated), always (every signup; auth-js < 3.4.0 is refused). Default: on_risk",
+          "required": false,
+          "array": false,
+          "choices": [
+            "off",
+            "on_risk",
+            "always"
+          ]
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth clients update",
+      "aliases": [],
+      "describe": "Update an OAuth client (name, URLs, profile fields, login methods, signup protection)",
+      "positionals": [
+        {
+          "name": "client_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Client resource id or OAuth client_id",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "New client name",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [
+            "d"
+          ],
+          "type": "string",
+          "describe": "New client description",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "add-callback",
+          "aliases": [],
+          "type": "string",
+          "describe": "Add an allowed callback (redirect) URL — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "remove-callback",
+          "aliases": [],
+          "type": "string",
+          "describe": "Remove an allowed callback URL — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "add-logout-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Add an allowed post-logout URL — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "remove-logout-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Remove an allowed post-logout URL — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "add-web-origin",
+          "aliases": [],
+          "type": "string",
+          "describe": "Add an allowed web origin (CORS) — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "remove-web-origin",
+          "aliases": [],
+          "type": "string",
+          "describe": "Remove an allowed web origin — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "add-field",
+          "aliases": [],
+          "type": "string",
+          "describe": "Declare a profile field users may write with PATCH /me: key, key:string[:max_length] or key:enum:a,b,c. Re-adding a key replaces it — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "remove-field",
+          "aliases": [],
+          "type": "string",
+          "describe": "Remove a declared profile field by key — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "fields-json",
+          "aliases": [],
+          "type": "string",
+          "describe": "Replace the whole profile field list with a JSON array of {key, type, options?, max_length?}",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "inherit-fields",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Drop this client's own profile field list and use the tenant's again",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "only-connections",
+          "aliases": [],
+          "type": "string",
+          "describe": "Offer exactly these connections (id or name) on this client's login screen; every other one is removed",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "disable-connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Stop offering a connection (id or name) on this client, also at /authorize — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "enable-connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Offer a removed connection again — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "passkey-login",
+          "aliases": [],
+          "describe": "Passkey sign-in button on this client's login screen; inherit follows the tenant (Pro plan)",
+          "required": false,
+          "array": false,
+          "choices": [
+            "on",
+            "off",
+            "inherit"
+          ]
+        },
+        {
+          "name": "inherit-login-methods",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Drop this client's own login methods and follow the tenant's again",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "signup-protection",
+          "aliases": [],
+          "describe": "Bot protection for signups and email codes: off (Actions only), on_risk (proof-of-work when the request looks automated), always (every signup; auth-js < 3.4.0 is refused)",
+          "required": false,
+          "array": false,
+          "choices": [
+            "off",
+            "on_risk",
+            "always"
+          ]
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth clients rm",
+      "aliases": [],
+      "describe": "Delete an OAuth client",
+      "positionals": [
+        {
+          "name": "client_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Client resource id or OAuth client_id",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "auth logs list",
+      "aliases": [],
+      "describe": "List and filter audit logs",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "query",
+          "aliases": [],
+          "type": "string",
+          "describe": "Raw FaableQL filter (combined with the flags below)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "q",
+          "aliases": [],
+          "type": "string",
+          "describe": "Full-text search over the log message",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "type",
+          "aliases": [],
+          "type": "string",
+          "describe": "Exact event type, e.g. admin.user.updated",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "status",
+          "aliases": [],
+          "type": "string",
+          "describe": "Event status",
+          "required": false,
+          "array": false,
+          "choices": [
+            "success",
+            "failed",
+            "skipped",
+            "info"
+          ]
+        },
+        {
+          "name": "origin",
+          "aliases": [],
+          "type": "string",
+          "describe": "Subsystem prefix, e.g. oauth (matches oauth.*)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "Filter by subject user id",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "email",
+          "aliases": [],
+          "type": "string",
+          "describe": "Filter by the subject user's email (exactly one user)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "expand-user",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Embed each entry's user (email, name) instead of only its id",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "client",
+          "aliases": [],
+          "type": "string",
+          "describe": "Filter by subject client id",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "since",
+          "aliases": [],
+          "type": "string",
+          "describe": "From: a relative age (30m, 24h, 7d), unix-millis or YYYY-MM-DD",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "until",
+          "aliases": [],
+          "type": "string",
+          "describe": "To: a relative age (30m, 24h, 7d), unix-millis or YYYY-MM-DD",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth logs get",
+      "aliases": [],
+      "describe": "Show an audit log entry",
+      "positionals": [
+        {
+          "name": "log_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Log entry identifier",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth sessions list",
+      "aliases": [],
+      "describe": "List sessions (a user's signed-in devices)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "Only this user: id (user_…) or email",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "active",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Only sessions still active (not revoked)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "since",
+          "aliases": [],
+          "type": "string",
+          "describe": "Seen at or after: a relative age (30m, 24h, 7d), unix-millis or YYYY-MM-DD",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "query",
+          "aliases": [],
+          "type": "string",
+          "describe": "Raw FaableQL filter (fields: user, client, connection, status, sid, since, until)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth sessions revoke",
+      "aliases": [],
+      "describe": "Revoke sessions (sign a user out of their devices)",
+      "positionals": [
+        {
+          "name": "session_ids",
+          "aliases": [],
+          "type": "string",
+          "describe": "Session ids (session_…)",
+          "required": false,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "user",
+          "aliases": [],
+          "type": "string",
+          "describe": "Every active session of this user: id (user_…) or email",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth connections list",
+      "aliases": [],
+      "describe": "List login methods (social, passwordless, database)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "enabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Only enabled (or, with --no-enabled, disabled) connections",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth connections create",
+      "aliases": [],
+      "describe": "Create a login method (email code, password, social, OIDC)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "Connection name, e.g. email or google",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "type",
+          "aliases": [
+            "t"
+          ],
+          "describe": "passwordless_email: a code by email. database: username and password. The rest: a social provider, or oidc for any OpenID Connect identity provider",
+          "required": true,
+          "array": false,
+          "choices": [
+            "passwordless_email",
+            "database",
+            "google_oauth2",
+            "github",
+            "microsoft",
+            "apple",
+            "facebook",
+            "linkedin",
+            "discord",
+            "gitlab",
+            "slack",
+            "x",
+            "twitch",
+            "bitbucket",
+            "spotify",
+            "figma",
+            "oidc",
+            "custom"
+          ]
+        },
+        {
+          "name": "enabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Create it on (default) or, with --no-enabled, off",
+          "required": false,
+          "array": false,
+          "default": true
+        },
+        {
+          "name": "client-id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Your OAuth app's client id at the provider. Google, GitHub and Microsoft work without one (Faable's shared app)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "client-secret-file",
+          "aliases": [],
+          "type": "string",
+          "describe": "File with your OAuth app's client secret (Apple: the .p8 key); `-` reads it from stdin. Never on the command line",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "issuer",
+          "aliases": [],
+          "type": "string",
+          "describe": "OIDC issuer URL; its discovery document gives the endpoints",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "authorize-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Authorization endpoint",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "token-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Token endpoint",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "userinfo-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Userinfo endpoint",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "jwks-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "JWKS endpoint (oidc)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "scope",
+          "aliases": [],
+          "type": "string",
+          "describe": "OAuth scopes to request — repeatable. Default: the provider's",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "organization",
+          "aliases": [],
+          "type": "string",
+          "describe": "Organization (organization_…) whose identity provider this is. Only oidc, Pro plan",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "apple-team-id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Apple: your Apple Developer Team ID",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "apple-key-id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Apple: the Key ID of the .p8 key passed with --client-secret-file",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "disable-signup",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Only existing users may log in with it; no new sign-ups",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth connections update",
+      "aliases": [],
+      "describe": "Turn a login method on or off, or rename it",
+      "positionals": [
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Connection id (connection_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "enabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "On, or with --no-enabled off (its users cannot log in with it until it is on again)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "name",
+          "aliases": [
+            "n"
+          ],
+          "type": "string",
+          "describe": "New connection name",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth connections enable",
+      "aliases": [],
+      "describe": "Turn a login method on",
+      "positionals": [
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Connection id (connection_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth connections disable",
+      "aliases": [],
+      "describe": "Turn a login method off (its users cannot log in with it until it is on again)",
+      "positionals": [
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Connection id (connection_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth connections rm",
+      "aliases": [],
+      "describe": "Delete a login method",
+      "positionals": [
+        {
+          "name": "connection",
+          "aliases": [],
+          "type": "string",
+          "describe": "Connection id (connection_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "auth webhooks list",
+      "aliases": [],
+      "describe": "List webhooks",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth webhooks get",
+      "aliases": [],
+      "describe": "Show a webhook",
+      "positionals": [
+        {
+          "name": "webhook_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Webhook id (notificationsubscription_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth webhooks create",
+      "aliases": [],
+      "describe": "Create a webhook (prints its signing secret once)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Where deliveries are POSTed. Must be https.",
+          "required": true,
+          "array": false
+        },
+        {
+          "name": "event",
+          "aliases": [
+            "e"
+          ],
+          "type": "string",
+          "describe": "Event to subscribe to, e.g. user.created — repeatable. Unknown events are refused by the server with the list of valid ones.",
+          "required": true,
+          "array": true
+        },
+        {
+          "name": "secret",
+          "aliases": [],
+          "type": "string",
+          "describe": "Use this signing secret instead of a generated one (whsec_…)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "disabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Create it inactive: nothing is delivered until enabled",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth webhooks update",
+      "aliases": [],
+      "describe": "Change a webhook (URL, events, enabled)",
+      "positionals": [
+        {
+          "name": "webhook_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Webhook id (notificationsubscription_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "url",
+          "aliases": [],
+          "type": "string",
+          "describe": "New https URL",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "event",
+          "aliases": [
+            "e"
+          ],
+          "type": "string",
+          "describe": "Replace the subscribed events — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "enabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Enable (--enabled) or pause (--no-enabled) deliveries",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth webhooks test",
+      "aliases": [],
+      "describe": "Send a signed `ping` to a webhook and show what it answered",
+      "positionals": [
+        {
+          "name": "webhook_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Webhook id (notificationsubscription_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth webhooks rotate-secret",
+      "aliases": [],
+      "describe": "Rotate a webhook's signing secret (the old one stays valid 24 h)",
+      "positionals": [
+        {
+          "name": "webhook_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Webhook id (notificationsubscription_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "secret",
+          "aliases": [],
+          "type": "string",
+          "describe": "Use this secret instead of a generated one",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth webhooks rm",
+      "aliases": [],
+      "describe": "Delete a webhook",
+      "positionals": [
+        {
+          "name": "webhook_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Webhook id (notificationsubscription_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "auth email-subscriptions list",
+      "aliases": [],
+      "describe": "List email subscriptions",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth email-subscriptions create",
+      "aliases": [],
+      "describe": "Email these addresses on tenant events (e.g. a new user)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "to",
+          "aliases": [],
+          "type": "string",
+          "describe": "Recipient email address — repeatable",
+          "required": true,
+          "array": true
+        },
+        {
+          "name": "event",
+          "aliases": [
+            "e"
+          ],
+          "type": "string",
+          "describe": "Event to email about — repeatable. One of: user.created, user.updated, credentials.exported",
+          "required": true,
+          "array": true
+        },
+        {
+          "name": "disabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Create it inactive: nothing is sent until enabled",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth email-subscriptions update",
+      "aliases": [],
+      "describe": "Change an email subscription (recipients, events, enabled)",
+      "positionals": [
+        {
+          "name": "subscription_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Subscription id (notificationsubscription_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "to",
+          "aliases": [],
+          "type": "string",
+          "describe": "Replace the recipients — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "event",
+          "aliases": [
+            "e"
+          ],
+          "type": "string",
+          "describe": "Replace the events — repeatable",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "enabled",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Enable (--enabled) or pause (--no-enabled) the emails",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "auth email-subscriptions rm",
+      "aliases": [],
+      "describe": "Delete an email subscription",
+      "positionals": [
+        {
+          "name": "subscription_id",
+          "aliases": [],
+          "type": "string",
+          "describe": "Subscription id (notificationsubscription_…)",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant id (env FAABLE_AUTH_ACCOUNT). Default: the active project's tenant",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "auth-url",
+          "aliases": [],
+          "type": "string",
+          "describe": "Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "auth accounts list",
+      "aliases": [],
+      "describe": "List the active project's Auth tenants",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 100
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "auth use",
+      "aliases": [],
+      "describe": "Set the Auth tenant to manage in the active project",
+      "positionals": [
+        {
+          "name": "account",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "local"
+    }
+  ],
+  "whoami": true
+}

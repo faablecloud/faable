@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs'
 import { version } from '../../config'
-import { CatalogArg, CatalogCommand, matches, walk } from '../../lib/catalog'
+import { CatalogArg, CatalogCommand, matches } from '../../lib/catalog'
 import { EFFECTS, Effect } from '../../lib/effects'
 import { CliError } from '../../lib/errors'
 import { json_option, print, print_json } from '../../lib/listing'
@@ -121,9 +121,9 @@ export const commands: CommandModule<unknown, CommandsArgs> = {
       ) as any,
   handler: async args => {
     // Imported here: the root list registers this very command.
-    const { ROOT_COMMANDS } = await import('../root')
+    const { command_catalog } = await import('../root')
     const query = (args.query ?? []).join(' ')
-    const found = walk(ROOT_COMMANDS)
+    const found = command_catalog()
       .filter(c => args.hidden || !c.hidden)
       .filter(c => !query || matches(c, query))
       .filter(

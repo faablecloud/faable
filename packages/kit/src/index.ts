@@ -80,8 +80,16 @@ export { dashboardAppUrl } from '../../../src/lib/dashboard_url'
 export { getGitRemoteUrl } from '../../../src/lib/git_remote'
 
 // The command catalog and effects (the MCP reads them).
-export { root_commands } from '../../../src/commands/tree'
-export { matches, walk } from '../../../src/lib/catalog'
+export { command_catalog } from '../../../src/commands/tree'
+export { matches } from '../../../src/lib/catalog'
 export type { CatalogArg, CatalogCommand } from '../../../src/lib/catalog'
 export { effect_of, EFFECTS } from '../../../src/lib/effects'
-export type { Effect } from '../../../src/lib/effects'
+export type {
+  Effect,
+  EffectRule,
+  ReadCondition
+} from '../../../src/lib/effects'
+
+// The contract of a product (each package's src/plugin.ts).
+export { CONTRACT, definePlugin } from '../../../src/plugins/contract'
+export type { Plugin, WhoamiSection } from '../../../src/plugins/contract'

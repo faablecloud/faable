@@ -1,0 +1,63 @@
+{
+  "name": "@faable/cli-mcp",
+  "contract": 1,
+  "roots": [
+    {
+      "name": "mcp",
+      "command": "mcp",
+      "aliases": [],
+      "describe": "Run the Faable MCP server for AI agents and editors (stdio, or --http)"
+    }
+  ],
+  "groups": [],
+  "commands": [
+    {
+      "path": "mcp",
+      "aliases": [],
+      "describe": "Run the Faable MCP server for AI agents and editors (stdio, or --http)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "writes",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Also expose the reversible writes: create apps, set secrets, add domains, retry or cancel builds, change deploy settings (over HTTP: ?mode=write)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "code",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Code Mode: two tools, `search` and `execute`, where the agent writes JavaScript that calls the CLI commands (over HTTP: ?mode=code)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "http",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Serve Streamable HTTP for remote clients, authenticated per request with a Faable API key",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "port",
+          "aliases": [],
+          "type": "number",
+          "describe": "With --http: the port (env PORT)",
+          "required": false,
+          "array": false,
+          "default": 8080
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    }
+  ],
+  "whoami": false
+}

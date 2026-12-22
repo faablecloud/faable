@@ -1,7 +1,6 @@
 import { CommandModule } from "yargs";
 
 import { getMe } from "../../api/auth";
-import { resolveTenant, type Tenant } from "@faable/cli-auth/src/api/auth_admin";
 import { FaableClient } from "../../api/client";
 import { requireApi } from "../../api/context";
 import { SOURCE_LABEL, requireProject } from "../../api/project";
@@ -10,14 +9,17 @@ import { bearer_strategy } from "../../api/strategies/bearer.strategy";
 import { CredentialsStore } from "../../lib/CredentialsStore";
 import { json_option, print, print_json } from "../../lib/listing";
 import { CliError, NOT_LOGGED_IN } from "../../lib/errors";
+import type { WhoamiSection } from "../../plugins/contract";
+import { load_product, whoami_products } from "../../plugins/registry";
 
-// Who you are, and what the CLI acts on: the active project and the Auth
-// tenant `faable auth` would manage. The context is best-effort — a missing
-// project is something to show, not a reason to fail `whoami`.
+// Who you are, and what the CLI acts on: the active project, and what each
+// product says it acts on (the Auth tenant `faable auth` would manage). The
+// context is best-effort — a missing project is something to show, not a
+// reason to fail `whoami`.
 const describeContext = async (token: string) => {
   const api = FaableClient.create({ authStrategy: bearer_strategy, auth: { token } });
   let project: { id: string; name?: string; source: string } | { error: string };
-  let tenant: Tenant | { error: string };
+  const sections: WhoamiSection[] = [];
   try {
     const { id, source } = await requireProject(api);
     const p = await api.getProject(id).catch(() => undefined);
@@ -25,12 +27,10 @@ const describeContext = async (token: string) => {
   } catch (e) {
     project = { error: (e as Error).message };
   }
-  try {
-    tenant = await resolveTenant({}, api);
-  } catch (e) {
-    tenant = { error: (e as Error).message };
+  for (const product of whoami_products()) {
+    sections.push(await (await load_product(product)).whoami(api));
   }
-  return { project, tenant };
+  return { project, sections };
 };
 
 export const whoami: CommandModule<unknown, { json?: boolean }> = {
@@ -90,9 +90,14 @@ export const whoami: CommandModule<unknown, { json?: boolean }> = {
       );
     }
 
-    const { project, tenant } = await describeContext(token);
+    const { project, sections } = await describeContext(token);
     if (args.json) {
-      return print_json({ email: me.email, credential: "token", project, auth_tenant: tenant });
+      return print_json({
+        email: me.email,
+        credential: "token",
+        project,
+        ...Object.fromEntries(sections.map((s) => [s.key, s.value])),
+      });
     }
 
     print(`Logged in as: ${me.email}`);
@@ -102,11 +107,6 @@ export const whoami: CommandModule<unknown, { json?: boolean }> = {
       const name = project.name ? `${project.name} (${project.id})` : project.id;
       print(`Project:      ${name}  [${SOURCE_LABEL[project.source as keyof typeof SOURCE_LABEL]}]`);
     }
-    if ("error" in tenant) {
-      print(`Auth tenant:  none — ${tenant.error}`);
-    } else {
-      const parts = [tenant.name, tenant.account && `(${tenant.account})`, tenant.domain];
-      print(`Auth tenant:  ${parts.filter(Boolean).join(" ")}`);
-    }
+    for (const section of sections) print(section.text);
   },
 };

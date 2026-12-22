@@ -1,7 +1,7 @@
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
 import { configuredProject, setProjectFlag } from './api/project'
-import { ROOT_COMMANDS } from './commands/root'
+import { root_modules } from './commands/root'
 import { version } from './config'
 import { Configuration } from './lib/Configuration'
 import { ContextStore } from './lib/ContextStore'
@@ -101,7 +101,7 @@ yg.scriptName('faable')
   }, true)
   // The same list `faable commands` describes (src/commands/root.ts), each
   // handler behind the read-only check of its own effect.
-  .command(guard_read_only(ROOT_COMMANDS))
+  .command(guard_read_only(await root_modules()))
   .demandCommand(1)
   // Reject unknown (sub)commands loudly. Without this, a typo'd or
   // not-yet-existing command (`faable secrets list` on a version where it

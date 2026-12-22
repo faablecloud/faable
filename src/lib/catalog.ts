@@ -30,8 +30,9 @@ export interface CatalogCommand {
   // Out of the help (`describe: false`): kept for programs that already call
   // it, or for the MCP alone (`deploy waf add`). Listed only on request.
   hidden: boolean
-  // The module yargs runs for it (not printed).
-  module: CommandModule<any, any>
+  // The module yargs runs for it (not printed); absent when the command was
+  // read from a manifest (src/plugins/contract.ts).
+  module?: CommandModule<any, any>
 }
 
 interface Recorded {
@@ -135,11 +136,13 @@ const visible = (opts: any) => !opts.hidden
 // Walks a group: every command, depth first. A command whose builder
 // registers subcommands is a group, not something to call, and is left out;
 // its default subcommand is listed under its own name, flagged. A hidden
-// group hides everything under it.
+// group hides everything under it. The groups themselves, with their
+// aliases, go to `groups` when it is given.
 export const walk = (
   roots: CommandModule<any, any>[],
   prefix: string[] = [],
-  parent_hidden = false
+  parent_hidden = false,
+  groups?: { path: string; aliases: string[] }[]
 ) => {
   const out: CatalogCommand[] = []
   for (const mod of roots) {
@@ -156,7 +159,8 @@ export const walk = (
       for (const [k, v] of Object.entries(builder)) rec.options.set(k, v)
     const path = [...prefix, name]
     if (rec.commands.length) {
-      out.push(...walk(rec.commands, path, hidden))
+      groups?.push({ path: path.join(' '), aliases })
+      out.push(...walk(rec.commands, path, hidden, groups))
       continue
     }
     out.push({

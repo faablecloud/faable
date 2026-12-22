@@ -1,12 +1,11 @@
 import {
   CatalogArg,
   CatalogCommand,
+  command_catalog,
   EFFECTS,
   Effect,
   effect_of,
-  matches,
-  root_commands,
-  walk
+  matches
 } from '@faable/cli-kit'
 import type {
   QuickJSContext,
@@ -77,9 +76,9 @@ export const camel = (s: string) =>
   s.replace(/[-_]([a-z0-9])/g, (_m, c: string) => c.toUpperCase())
 
 let catalog_cache: CatalogCommand[] | undefined
-// The CLI's own tree, walked once.
+// The CLI's own catalog (its products' from their manifests), read once.
 const load_catalog = async () => {
-  if (!catalog_cache) catalog_cache = walk(await root_commands())
+  if (!catalog_cache) catalog_cache = await command_catalog()
   return catalog_cache
 }
 
