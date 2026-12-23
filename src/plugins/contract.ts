@@ -130,3 +130,15 @@ export interface Manifest {
   whoami: boolean
   mcp_tools: ToolMeta[]
 }
+
+// A product as the core knows it: its manifest, read without loading it, and
+// how to load its code. `core`: bundled into @faable/faable
+// (src/plugins/embedded.ts); `installed`: a package of its own, which the
+// core installs the first time a command of it runs (src/plugins/installed.ts).
+export interface Product {
+  manifest: Manifest
+  // Its folder in the repository: packages/<p>.
+  dir: string
+  source: 'core' | 'installed'
+  load: () => Promise<Plugin>
+}

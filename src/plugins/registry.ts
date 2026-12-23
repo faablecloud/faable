@@ -1,6 +1,6 @@
 import type { CommandModule } from 'yargs'
-import type { Plugin } from './contract'
-import { EMBEDDED, type Product } from './embedded'
+import type { Plugin, Product } from './contract'
+import { PRODUCTS } from './products'
 
 // The products the core knows, by what the manifests say — nothing here
 // loads one until a command of it is about to run.
@@ -20,7 +20,7 @@ export const load_product = (product: Product) => {
 // The product a top-level word belongs to (`deploy`, `link`), by name or
 // alias.
 export const product_of_root = (word: string) =>
-  EMBEDDED.find(p =>
+  PRODUCTS.find(p =>
     p.manifest.roots.some(r => r.name === word || r.aliases.includes(word))
   )
 
@@ -65,19 +65,19 @@ export const manifest_commands = (name: string) => {
 }
 
 // The products that add to `faable whoami`.
-export const whoami_products = () => EMBEDDED.filter(p => p.manifest.whoami)
+export const whoami_products = () => PRODUCTS.filter(p => p.manifest.whoami)
 
 // Every tool of `faable mcp`, from the manifests: the server's own first
 // (cli-mcp: the core's commands), then each product's.
 export const tool_catalog = () => {
-  const mcp = EMBEDDED.filter(p => p.manifest.name === '@faable/cli-mcp')
-  const rest = EMBEDDED.filter(p => p.manifest.name !== '@faable/cli-mcp')
+  const mcp = PRODUCTS.filter(p => p.manifest.name === '@faable/cli-mcp')
+  const rest = PRODUCTS.filter(p => p.manifest.name !== '@faable/cli-mcp')
   return [...mcp, ...rest].flatMap(p => p.manifest.mcp_tools)
 }
 
 // A tool's code, to call it: its product is loaded, and only it.
 export const load_tool = async (name: string) => {
-  const product = EMBEDDED.find(p =>
+  const product = PRODUCTS.find(p =>
     p.manifest.mcp_tools.some(t => t.name === name)
   )
   const tools = product && (await (await load_product(product)).mcp_tools?.())

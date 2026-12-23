@@ -202,3 +202,34 @@ export const fake_proxy = async () => {
       })
   }
 }
+
+// A copy of the published core (bin/, dist/, package.json) with the
+// plugins.lock.json the Release workflow would give it: `pins` are the
+// installed products' versions and integrities; each manifest is the
+// repository's. Without packages/ beside it, it can only install them.
+export const core_copy = (
+  pins: Record<string, { version: string; integrity: string }>
+) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'faable-core-'))
+  for (const f of ['bin', 'dist', 'package.json'])
+    cpSync(path.join(REPO_ROOT, f), path.join(dir, f), { recursive: true })
+  const plugins = Object.fromEntries(
+    Object.entries(pins).map(([short, pin]) => [
+      `@faable/cli-${short}`,
+      {
+        ...pin,
+        manifest: JSON.parse(
+          readFileSync(
+            path.join(REPO_ROOT, 'packages', short, 'manifest.json'),
+            'utf8'
+          )
+        )
+      }
+    ])
+  )
+  writeFileSync(
+    path.join(dir, 'plugins.lock.json'),
+    JSON.stringify({ lockfile: 1, plugins }, null, 2)
+  )
+  return dir
+}

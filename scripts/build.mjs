@@ -11,7 +11,14 @@
 //   (`new URL('emscripten-module.wasm', import.meta.url)`): it is copied beside
 //   the chunks. So is `open`'s xdg-open.
 import { build } from 'esbuild'
-import { chmodSync, copyFileSync, mkdirSync, rmSync, statSync } from 'node:fs'
+import {
+  chmodSync,
+  copyFileSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
@@ -20,6 +27,15 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'dist')
 const require = createRequire(import.meta.url)
+
+// The products that are packages of their own, installed by the core
+// (src/plugins/installed.json): not in dist/.
+const INSTALLED = JSON.parse(
+  readFileSync(path.join(root, 'src', 'plugins', 'installed.json'), 'utf8')
+)
+const EMBEDDED = ['deploy', 'auth', 'challenge', 'files', 'mcp'].filter(
+  p => !INSTALLED.includes(p)
+)
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
@@ -32,10 +48,7 @@ const result = await build({
   entryPoints: {
     index: 'src/index.ts',
     ...Object.fromEntries(
-      ['deploy', 'auth', 'challenge', 'files', 'mcp'].map(p => [
-        `plugins/${p}`,
-        `packages/${p}/src/plugin.ts`
-      ])
+      EMBEDDED.map(p => [`plugins/${p}`, `packages/${p}/src/plugin.ts`])
     )
   },
   outdir: 'dist',
@@ -56,6 +69,16 @@ const result = await build({
     js: "import { createRequire as __faable_createRequire } from 'node:module';\nconst require = __faable_createRequire(import.meta.url);"
   }
 })
+
+// An installed product reaches the core only through its manifest in the
+// lock: none of its code may be in dist/.
+const leaked = Object.keys(result.metafile.inputs).filter(f =>
+  INSTALLED.some(p => f.startsWith(`packages/${p}/`))
+)
+if (leaked.length)
+  throw new Error(
+    `dist/ has code of products the core installs: ${leaked.join(', ')}`
+  )
 
 // The WASM goes where the chunk that loads it looks: dist/chunks/.
 const wasm = require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')
