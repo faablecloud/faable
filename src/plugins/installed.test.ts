@@ -9,6 +9,7 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs'
+import net, { type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
@@ -380,6 +381,112 @@ if (process.env.FAABLE_TEST_SRC) {
     } finally {
       await reg.close()
       s.cleanup()
+    }
+  })
+
+  test('a child loads the version its parent resolved (FAABLE_PLUGINS_RESOLVED), and never installs nor checks', async t => {
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    try {
+      const ahead = await run(s.core, ['plugins', 'install', '--all'], s.env)
+      t.is(ahead.status, 0, ahead.stderr)
+      const before = reg.requests.length
+      const ok = await run(s.core, ['challenge', '--help'], {
+        ...s.env,
+        FAABLE_PLUGINS: 'float',
+        FAABLE_PLUGINS_RESOLVED: JSON.stringify({ [NAME]: '0.1.1' })
+      })
+      t.is(ok.status, 0, ok.stderr)
+      // Not installed: an error, and nothing asked of the registry.
+      const missing = await run(s.core, ['challenge', 'usage', '--json'], {
+        ...s.env,
+        FAABLE_PLUGINS: 'float',
+        FAABLE_PLUGINS_RESOLVED: JSON.stringify({ [NAME]: '0.9.9' })
+      })
+      t.like(json_error(missing), {
+        code: 'plugin_unavailable',
+        action: 'retry'
+      })
+      await new Promise(r => setTimeout(r, 300))
+      t.is(reg.requests.length, before)
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
+  test('faable mcp --http installs a product once, in the server, for calls at once whose children each have a HOME of their own', async t => {
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    // No FAABLE_PLUGINS_DIR: the server's cache is under its HOME.
+    const home = scratch()
+    const port = await new Promise<number>(resolve => {
+      const probe = net.createServer().listen(0, '127.0.0.1', () => {
+        const p = (probe.address() as AddressInfo).port
+        probe.close(() => resolve(p))
+      })
+    })
+    const env: Record<string, string> = {
+      ...(process.env as Record<string, string>),
+      NO_COLOR: '1',
+      HOME: home,
+      FAABLE_REGISTRY: reg.url
+    }
+    for (const k of [
+      'FAABLE_PLUGINS_DIR',
+      'XDG_CACHE_HOME',
+      'LOCALAPPDATA',
+      'FAABLE_TOKEN',
+      'FAABLE_API_KEY',
+      'FAABLE_PLUGINS'
+    ])
+      delete env[k]
+    const server = spawn(
+      process.execPath,
+      [
+        path.join(s.core, 'bin', 'faable.js'),
+        'mcp',
+        '--http',
+        '--port',
+        String(port)
+      ],
+      { env }
+    )
+    let stderr = ''
+    server.stderr.on('data', d => (stderr += d))
+    try {
+      const end = Date.now() + 20_000
+      while (!stderr.includes('mcp_http_listening') && Date.now() < end)
+        await new Promise(r => setTimeout(r, 100))
+      t.regex(stderr, /mcp_http_listening/)
+      const call = (id: number) =>
+        fetch(`http://127.0.0.1:${port}/mcp?mode=tools`, {
+          method: 'POST',
+          headers: {
+            authorization: 'Bearer faable_test_key',
+            'content-type': 'application/json',
+            accept: 'application/json, text/event-stream'
+          },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id,
+            method: 'tools/call',
+            params: { name: 'list_challenge_sites', arguments: {} }
+          })
+        }).then(r => r.text())
+      const answers = await Promise.all([1, 2, 3, 4, 5].map(call))
+      // Each one ran challenge's own code (it refuses an API key).
+      for (const a of answers) t.regex(a, /apikey_session/)
+      t.is(reg.tarballs(), 1)
+      t.regex(stderr, /Installing @faable\/cli-challenge 0\.1\.1…/)
+      // Later calls: nothing more from the registry.
+      t.regex(await call(6), /apikey_session/)
+      t.is(reg.tarballs(), 1)
+    } finally {
+      server.kill('SIGTERM')
+      await reg.close()
+      s.cleanup()
+      rmSync(home, { recursive: true, force: true })
     }
   })
 }

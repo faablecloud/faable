@@ -100,6 +100,9 @@ export type {
 } from '../../../src/plugins/contract'
 // The MCP tools of every product, from the manifests; a tool's code to call it.
 export { load_tool, tool_catalog } from '../../../src/plugins/registry'
+// The versions a process that starts a CLI per call resolved, for its
+// children (FAABLE_PLUGINS_RESOLVED).
+export { plugins_resolved_env } from '../../../src/plugins/resolved'
 // What each product is on this machine: `faable plugins list`, /healthz.
 export { plugins_status } from '../../../src/plugins/status'
 export type { PluginStatus } from '../../../src/plugins/status'
