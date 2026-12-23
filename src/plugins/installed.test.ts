@@ -18,6 +18,7 @@ import {
   integrity_of,
   pack_product
 } from '../test/registry'
+import { telemetry_sink } from '../test/telemetry'
 
 // A product the core installs (phase 4 of arch/cli/plan-subpaquetes.md:
 // challenge), end to end: a copy of the published core, its lock pointing at
@@ -229,6 +230,66 @@ if (process.env.FAABLE_TEST_SRC) {
       ])
     } finally {
       await reg.close()
+      s.cleanup()
+    }
+  })
+
+  // The failure report (src/plugins/telemetry.ts): one anonymous POST that
+  // says which package, which version and which code; nothing with
+  // DO_NOT_TRACK.
+  test('a tampered tarball is reported once, anonymously; DO_NOT_TRACK says nothing', async t => {
+    const reg = await fake_registry([
+      {
+        name: NAME,
+        version: '0.1.1',
+        tgz: Buffer.concat([tgz, Buffer.from([0])])
+      }
+    ])
+    const sink = await telemetry_sink()
+    const s = setup(reg.url)
+    try {
+      const env = {
+        ...s.env,
+        FAABLE_TELEMETRY_URL: sink.url,
+        CI: '',
+        GITHUB_ACTIONS: '',
+        GITLAB_CI: ''
+      }
+      const r = await run(s.core, ['challenge', 'sites', 'list', '--json'], env)
+      t.is(json_error(r).code, 'plugin_verification_failed')
+      t.is(sink.reports.length, 1)
+      const [{ method, body }] = sink.reports
+      t.is(method, 'POST')
+      t.deepEqual(Object.keys(body).sort(), [
+        'ci',
+        'cli_version',
+        'code',
+        'event',
+        'package',
+        'version'
+      ])
+      t.like(body, {
+        event: 'plugin_failure',
+        package: NAME,
+        version: '0.1.1',
+        code: 'plugin_verification_failed',
+        ci: false
+      })
+      t.regex(body.cli_version as string, /^\d+\.\d+\.\d+/)
+
+      const quiet = await run(
+        s.core,
+        ['challenge', 'sites', 'list', '--json'],
+        {
+          ...env,
+          DO_NOT_TRACK: '1'
+        }
+      )
+      t.is(json_error(quiet).code, 'plugin_verification_failed')
+      t.is(sink.reports.length, 1)
+    } finally {
+      await reg.close()
+      await sink.close()
       s.cleanup()
     }
   })
