@@ -57,11 +57,17 @@ const run = (
       'FAABLE_PLUGINS_OFFLINE'
     ])
       if (!(k in env)) delete e[k]
-    // In CI (CI, GITHUB_ACTIONS) the CLI would never float: a test that wants
-    // it says so with FAABLE_PLUGINS=float, which wins over them.
-    if (!('FAABLE_PLUGINS' in env)) delete e.FAABLE_PLUGINS
-    // Run through `npx ava`, the tests would look like `npx` to the CLI.
-    if (!('npm_command' in env)) delete e.npm_command
+    // What decides the mode comes from the test, never from where the tests
+    // run: CI sets CI and GITHUB_ACTIONS, `npx ava` sets npm_command.
+    for (const k of [
+      'FAABLE_PLUGINS',
+      'CI',
+      'GITHUB_ACTIONS',
+      'GITLAB_CI',
+      'npm_command',
+      'FAABLE_NONINTERACTIVE'
+    ])
+      if (!(k in env)) delete e[k]
     const child = spawn(
       process.execPath,
       [path.join(core, 'bin', 'faable.js'), ...args],
