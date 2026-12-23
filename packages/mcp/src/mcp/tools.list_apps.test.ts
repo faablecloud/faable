@@ -1,5 +1,5 @@
 import test from 'ava'
-import { TOOLS } from './tools'
+import { TOOLS } from '../../../../src/test/tools'
 
 // list_apps with `latest` (§555 F0): the flag reaches the CLI, and each app
 // carries its newest deployment as id/phase/when — never the failure text,

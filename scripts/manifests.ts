@@ -13,6 +13,6 @@ for (const product of EMBEDDED) {
     product.dir,
     'manifest.json'
   )
-  writeFileSync(file, manifest_json(build_manifest(await product.load())))
+  writeFileSync(file, manifest_json(await build_manifest(await product.load())))
   process.stdout.write(`${path.relative(process.cwd(), file)}\n`)
 }

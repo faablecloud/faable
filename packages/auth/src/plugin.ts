@@ -9,6 +9,7 @@ export default definePlugin({
   name: '@faable/cli-auth',
   commands: [auth],
   effects: EFFECTS,
+  mcp_tools: async () => (await import('./mcp_tools')).TOOLS,
   // `faable whoami`: the Auth tenant `faable auth` would manage. Best-effort:
   // a missing one is something to show, not a reason to fail.
   whoami: async api => {

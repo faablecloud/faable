@@ -1,4 +1,4 @@
-import { TOOLS } from '@faable/cli-mcp/src/mcp/tools'
+import { TOOLS } from '../test/tools'
 import test from 'ava'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'

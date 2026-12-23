@@ -11,7 +11,7 @@ import { APP, start_api } from '../../../../src/test/stub_api'
 import { permission_of } from './oauth'
 import { portable_exec_argv } from './run_cli'
 import { as_untrusted, call_tool, error_text, tools_for } from './server'
-import { TOOLS, env_quote } from './tools'
+import { TOOLS, env_quote } from '../../../../src/test/tools'
 
 const tool = (name: string) => TOOLS.find(t => t.name === name)!
 

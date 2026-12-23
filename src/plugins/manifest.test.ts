@@ -19,7 +19,7 @@ for (const product of EMBEDDED) {
     )
     t.is(
       committed,
-      manifest_json(build_manifest(plugin)),
+      manifest_json(await build_manifest(plugin)),
       'out of date: npm run manifests'
     )
   })
@@ -37,13 +37,13 @@ test('every top-level word belongs to one product at most', t => {
 
 test('a plugin with a command and no effect has no manifest', t => {
   const [deploy] = EMBEDDED
-  return deploy.load().then(plugin => {
+  return deploy.load().then(async plugin => {
     const effects = { ...plugin.effects }
     delete effects['deploy apps rm']
-    t.throws(() => build_manifest({ ...plugin, effects }), {
+    await t.throwsAsync(() => build_manifest({ ...plugin, effects }), {
       message: /commands without an effect: deploy apps rm/
     })
-    t.throws(
+    await t.throwsAsync(
       () =>
         build_manifest({
           ...plugin,

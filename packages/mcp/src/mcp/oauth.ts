@@ -1,5 +1,5 @@
 import { createHash, createPublicKey, verify as rsaVerify } from 'node:crypto'
-import type { ToolDef } from './tools'
+import type { ToolMeta } from '@faable/cli-kit'
 
 // OAuth on mcp.faable.com (Fase 3 of arch/deploy/mcp-server-faable.md; plan
 // in arch/auth/mcp-oauth.md 3.5). The MCP server is a resource server:
@@ -62,7 +62,7 @@ const DEPLOY_TOOLS = new Set(['deploy_app', 'redeploy', 'cancel_deployment'])
 
 /** The permission a tool needs — the same split the api enforces. */
 export const permission_of = (
-  tool: Pick<ToolDef, 'name' | 'write' | 'command'>
+  tool: Pick<ToolMeta, 'name' | 'write' | 'command'>
 ): Permission =>
   tool.command?.[0] === 'auth'
     ? tool.write

@@ -59,5 +59,102 @@
       "effect": "read"
     }
   ],
-  "whoami": false
+  "whoami": false,
+  "mcp_tools": [
+    {
+      "name": "whoami",
+      "title": "Who is logged in",
+      "description": "The Faable account this server acts as, the active project and its Auth tenant, and `server_version` — the Faable CLI version this MCP server runs. Use it first when unsure whether the user is logged in or which project is active, or to check which version is serving.",
+      "command": [
+        "whoami"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "whoami",
+        "title": "Who is logged in",
+        "description": "The Faable account this server acts as, the active project and its Auth tenant, and `server_version` — the Faable CLI version this MCP server runs. Use it first when unsure whether the user is logged in or which project is active, or to check which version is serving.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "title": "Who is logged in",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_projects",
+      "title": "List projects",
+      "description": "The user's Faable projects. Apps, domains and Auth tenants live in a project; pass its id as `project` to the other tools.",
+      "command": [
+        "project",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_projects",
+        "title": "List projects",
+        "description": "The user's Faable projects. Apps, domains and Auth tenants live in a project; pass its id as `project` to the other tools.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "Search by name, slug or description",
+              "type": "string"
+            },
+            "cursor": {
+              "description": "next_cursor from the previous page, to continue a listing",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List projects",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Search by name, slug or description",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "next_cursor from the previous page, to continue a listing",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
 }

@@ -66,3 +66,22 @@ export const manifest_commands = (name: string) => {
 
 // The products that add to `faable whoami`.
 export const whoami_products = () => EMBEDDED.filter(p => p.manifest.whoami)
+
+// Every tool of `faable mcp`, from the manifests: the server's own first
+// (cli-mcp: the core's commands), then each product's.
+export const tool_catalog = () => {
+  const mcp = EMBEDDED.filter(p => p.manifest.name === '@faable/cli-mcp')
+  const rest = EMBEDDED.filter(p => p.manifest.name !== '@faable/cli-mcp')
+  return [...mcp, ...rest].flatMap(p => p.manifest.mcp_tools)
+}
+
+// A tool's code, to call it: its product is loaded, and only it.
+export const load_tool = async (name: string) => {
+  const product = EMBEDDED.find(p =>
+    p.manifest.mcp_tools.some(t => t.name === name)
+  )
+  const tools = product && (await (await load_product(product)).mcp_tools?.())
+  const tool = tools?.find(t => t.name === name)
+  if (!tool) throw new Error(`No product has the MCP tool ${name}`)
+  return tool
+}

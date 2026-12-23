@@ -13,7 +13,7 @@ import {
   modes_of,
   route_of
 } from './http'
-import { TOOLS } from './tools'
+import { TOOLS } from '../../../../src/test/tools'
 
 const req = (authorization?: string) =>
   ({ headers: authorization ? { authorization } : {} }) as IncomingMessage

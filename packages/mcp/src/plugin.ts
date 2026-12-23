@@ -7,5 +7,6 @@ export default definePlugin({
   contract: 1,
   name: '@faable/cli-mcp',
   commands: [mcp],
-  effects: EFFECTS
+  effects: EFFECTS,
+  mcp_tools: async () => (await import('./mcp_tools')).TOOLS
 })

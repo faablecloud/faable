@@ -511,5 +511,6 @@
       "effect": "write"
     }
   ],
-  "whoami": false
+  "whoami": false,
+  "mcp_tools": []
 }

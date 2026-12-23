@@ -2,7 +2,7 @@ import { hintAuthError } from '@faable/cli-auth/src/api/auth_admin'
 import { tenant_status } from '@faable/cli-auth/src/commands/auth/accounts'
 import test from 'ava'
 import { tenant_disabled_error } from '../../../../src/lib/errors'
-import { TOOLS } from './tools'
+import { TOOLS } from '../../../../src/test/tools'
 
 // A disabled Auth tenant (arch/auth/tenant-disable.md): the list says so, and
 // an action that hits auth's 403 `account_disabled` says what happened and
