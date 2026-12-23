@@ -2,6 +2,8 @@ import { version } from '../config'
 import type { Product } from './contract'
 import { plugin_dirs } from './install/dirs'
 import { where_installed } from './install/install'
+import { explicit_version, plugins_mode } from './install/mode'
+import { floating_version } from './install/state'
 import { type LockEntry, read_lock } from './lock'
 import { PRODUCTS } from './products'
 
@@ -20,6 +22,10 @@ export interface PluginStatus {
   commands: string[]
   source: 'core' | 'repository' | 'installed'
   version?: string
+  // Installed products: the lock's version when another one is loaded, and
+  // what chose the one loaded.
+  locked?: string
+  chosen_by?: 'lock' | 'pinned' | 'floating'
   installed: boolean
   path?: string
 }
@@ -34,14 +40,45 @@ export const plugin_status = (p: Product): PluginStatus => {
   const pin = pin_of(p)
   if (!pin)
     return { ...base, source: 'repository', path: p.dir, installed: true }
-  const found = where_installed(plugin_dirs(), p.manifest.name, pin.version)
+  const chosen = chosen_version(p, pin)
+  const found = where_installed(plugin_dirs(), p.manifest.name, chosen.version)
   return {
     ...base,
     source: 'installed',
-    version: pin.version,
+    version: chosen.version,
+    ...(chosen.version !== pin.version && { locked: pin.version }),
+    chosen_by: chosen.chosen_by,
     installed: !!found,
     ...(found && { path: found.dir })
   }
+}
+
+// The version a run loads: the one someone fixed, the newer one the floating
+// mode installed, or the lock's (installed.ts resolves the same way).
+const chosen_version = (
+  p: Product,
+  pin: LockEntry
+): { version: string; chosen_by: 'lock' | 'pinned' | 'floating' } => {
+  let explicit
+  try {
+    explicit = explicit_version(p.dir.replace('packages/', ''))
+  } catch {
+    explicit = undefined
+  }
+  if (explicit) return { version: explicit.version, chosen_by: 'pinned' }
+  if (plugins_mode().mode === 'float') {
+    const dirs = plugin_dirs()
+    for (const dir of dirs) {
+      const v = floating_version(
+        dir,
+        p.manifest.name,
+        pin.version,
+        v => !!where_installed(dirs, p.manifest.name, v)
+      )
+      if (v) return { version: v, chosen_by: 'floating' }
+    }
+  }
+  return { version: pin.version, chosen_by: 'lock' }
 }
 
 export const plugins_status = (): PluginStatus[] => PRODUCTS.map(plugin_status)

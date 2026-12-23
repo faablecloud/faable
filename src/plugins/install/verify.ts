@@ -3,7 +3,7 @@ import { createPublicKey, verify as ecdsa_verify } from 'node:crypto'
 import { CliError } from '../../lib/errors'
 import { type Env, get, registry_url } from './fetch'
 import type { Identity } from './sigstore'
-import KEYS from './trust/npm-keys.json'
+import { trust_file } from './trust_files'
 
 // How a version of a product that is not in the core's lock is trusted
 // (arch/cli/plan-subpaquetes.md, phase 5: a person's CLI floats to the newest
@@ -55,7 +55,7 @@ const refused = (doc: VersionDoc, why: string) =>
 export const verify_registry_signature = (
   doc: VersionDoc,
   published_at: Date,
-  keys: NpmKey[] = KEYS
+  keys: NpmKey[] = trust_file('npm-keys.json')
 ) => {
   const message = Buffer.from(
     `${doc.name}@${doc.version}:${doc.dist.integrity}`

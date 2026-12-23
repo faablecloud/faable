@@ -80,6 +80,7 @@ const CORE_EFFECTS: Record<string, EffectRule> = {
   'plugins list': R,
   'plugins install': L,
   'plugins doctor': R,
+  'plugins update': L,
   'plugins prune': L,
   'plugins path': R
 }

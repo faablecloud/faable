@@ -19,6 +19,7 @@ import { CliError } from '../../lib/errors'
 import { CONTRACT } from '../contract'
 import type { Env } from './fetch'
 import { get, registry_url } from './fetch'
+import { read_state } from './state'
 import { TarRefused, read_tarball } from './tar'
 
 // FAABLE_PLUGINS_OFFLINE=1 (or true): use what is installed, never fetch.
@@ -55,7 +56,7 @@ const USED = '.faable-used'
 const NAME = /^@faable\/cli-[a-z]+$/
 const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/
 
-const folder = (dir: string, name: string) => {
+export const folder = (dir: string, name: string) => {
   if (!NAME.test(name)) throw new Error(`Not a product of the CLI: ${name}`)
   return path.join(dir, ...name.split('/'))
 }
@@ -310,7 +311,6 @@ export const install = async (
       if (code !== 'EEXIST' && code !== 'ENOTEMPTY' && code !== 'EPERM') throw e
       // Another process got there first, past a stale lock: theirs stays.
     }
-    write_state(home, { active: pin.version })
     const installed = found()
     if (!installed) throw new Error(`${name}@${pin.version} did not install`)
     return { ...installed, fresh: true }
@@ -318,13 +318,6 @@ export const install = async (
     rmSync(tmp, { recursive: true, force: true })
     release()
   }
-}
-
-// <dir>/<name>/state.json: the version in use. Written whole or not at all.
-const write_state = (home: string, state: { active: string }) => {
-  const tmp = path.join(home, `.state-${process.pid}.json`)
-  writeFileSync(tmp, JSON.stringify(state, null, 2))
-  renameSync(tmp, path.join(home, 'state.json'))
 }
 
 // The files of an installed version that are not what was installed: none,
@@ -375,14 +368,7 @@ export const prune = (
   now = Date.now()
 ) => {
   const home = folder(dir, name)
-  let active: string | undefined
-  try {
-    active = JSON.parse(
-      readFileSync(path.join(home, 'state.json'), 'utf8')
-    ).active
-  } catch {
-    // no state
-  }
+  const { active } = read_state(dir, name)
   const versions = installed_versions(dir, name)
   const newest = versions.slice(-2)
   const used = (v: string) => {

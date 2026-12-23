@@ -80,6 +80,15 @@ if (leaked.length)
     `dist/ has code of products the core installs: ${leaked.join(', ')}`
   )
 
+// What a floating product version is checked against (scripts/trust-roots.mjs):
+// files beside the code, read when a version is verified.
+mkdirSync(path.join(out, 'trust'), { recursive: true })
+for (const f of ['npm-keys.json', 'sigstore-root.json'])
+  copyFileSync(
+    path.join(root, 'src', 'plugins', 'install', 'trust', f),
+    path.join(out, 'trust', f)
+  )
+
 // The WASM goes where the chunk that loads it looks: dist/chunks/.
 const wasm = require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')
 copyFileSync(wasm, path.join(out, 'chunks', 'emscripten-module.wasm'))

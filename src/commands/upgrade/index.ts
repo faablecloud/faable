@@ -9,6 +9,17 @@ import {
 } from "../../lib/UpdateChecker";
 import { npmDeps, upgradeTo } from "../../lib/self_upgrade";
 import { log } from "../../log";
+import { plugins_mode } from "../../plugins/install/mode";
+import { update_line, update_products } from "../plugins";
+
+// Then the installed products, as `faable plugins update` (only where the CLI
+// floats: CI, npx and programs keep the versions their core pins).
+const update_installed = async () => {
+  if (plugins_mode().mode !== "float") return;
+  for (const r of await update_products())
+    if (r.outcome !== "inside_cli" && r.outcome !== "repository")
+      log.info(update_line(r));
+};
 
 export const upgrade: CommandModule = {
   command: "upgrade",
@@ -27,6 +38,7 @@ export const upgrade: CommandModule = {
 
     if (!isNewerVersion(latest, version)) {
       log.info(`✅ Already on the latest version (${version})`);
+      await update_installed();
       return;
     }
 
@@ -38,6 +50,7 @@ export const upgrade: CommandModule = {
     });
     if (res.ok) {
       spinner.succeed(`Upgraded to ${latest}`);
+      await update_installed();
       return;
     }
 

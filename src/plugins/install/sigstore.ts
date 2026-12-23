@@ -1,10 +1,10 @@
 import { bundleFromJSON } from '@sigstore/bundle'
 import { TrustedRoot } from '@sigstore/protobuf-specs'
 import { Verifier, toSignedEntity, toTrustMaterial } from '@sigstore/verify'
-import ROOT from './trust/sigstore-root.json'
+import { trust_file } from './trust_files'
 
 // Sigstore's verifier, against the trusted root pinned in the core
-// (scripts/trust-roots.mjs): no TUF and no network here. Only verify.ts
+// (trust_files.ts): no TUF and no network here. Only verify.ts
 // imports it, and only when a version that is not in the lock is checked, so
 // a command that runs a pinned product never loads it.
 
@@ -20,11 +20,14 @@ export interface Identity {
 // Throws (PolicyError, VerificationError) unless the bundle is signed by a
 // certificate for `identity`, logged in Rekor and in a CT log.
 export const verify_bundle = (bundle: unknown, identity: Identity) => {
-  verifier ??= new Verifier(toTrustMaterial(TrustedRoot.fromJSON(ROOT)), {
-    tlogThreshold: 1,
-    ctlogThreshold: 1,
-    timestampThreshold: 1
-  })
+  verifier ??= new Verifier(
+    toTrustMaterial(TrustedRoot.fromJSON(trust_file('sigstore-root.json'))),
+    {
+      tlogThreshold: 1,
+      ctlogThreshold: 1,
+      timestampThreshold: 1
+    }
+  )
   verifier.verify(toSignedEntity(bundleFromJSON(bundle)), {
     subjectAlternativeName: identity.san,
     extensions: { issuer: identity.issuer }

@@ -78,7 +78,7 @@ test('a cold install: the version the lock names, its files, and a plugin that l
     // Nothing left of the install itself.
     t.deepEqual(
       tree(path.dirname(got.dir)).filter(f => !f.startsWith('0.1.1')),
-      ['state.json']
+      []
     )
   } finally {
     await reg.close()
