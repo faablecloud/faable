@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { REPO_ROOT } from './cli'
+import { type FakeSigstore, OTHER_WORKFLOW, OUR_WORKFLOW } from './sigstore'
 
 // A registry of our own for the tests of the products' installer, in the line
 // of the fake API servers (src/test/stub_api.ts): it serves a version
@@ -155,6 +156,133 @@ export const fake_registry = async (packages: Published[]) => {
   }
 }
 
+// A registry for the floating mode: the packument of each product (versions,
+// publication times, deprecations, dist-tags), each version's document with
+// the registry's signature, npm's attestations document and the tarballs,
+// all made with `sigstore` (src/test/sigstore.ts). `versions` can be changed
+// while it runs (deprecate one, publish another): `publish` recomputes.
+export interface FloatPublished {
+  name: string
+  version: string
+  tgz: Buffer
+  // When it was published, in hours before now.
+  hours_ago: number
+  contract?: number
+  deprecated?: string
+  // Whose Release signed its provenance; none for a version without one.
+  provenance?: 'ours' | 'other' | 'none'
+}
+
+export const fake_float_registry = async (
+  versions: FloatPublished[],
+  sigstore: FakeSigstore
+) => {
+  const requests: string[] = []
+  let docs = new Map<string, object>()
+  let attestations = new Map<string, object>()
+  let packuments = new Map<string, object>()
+  const server = http.createServer((req, res) => {
+    const url = req.url ?? ''
+    requests.push(url)
+    const json = (o: object) => {
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify(o))
+    }
+    const found = packuments.get(url) ?? docs.get(url) ?? attestations.get(url)
+    if (found) return json(found)
+    const tgz = versions.find(
+      v => url === `/tarballs/${v.name.replace('/', '%2f')}/${v.version}.tgz`
+    )
+    if (tgz) return res.end(tgz.tgz)
+    res.statusCode = 404
+    res.end()
+  })
+  await new Promise<void>(r => server.listen(0, '127.0.0.1', r))
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  const publish = async () => {
+    const d = new Map<string, object>()
+    const a = new Map<string, object>()
+    const p = new Map<string, object>()
+    for (const name of new Set(versions.map(v => v.name))) {
+      const id = name.replace('/', '%2f')
+      const mine = versions.filter(v => v.name === name)
+      const entries: Record<string, object> = {}
+      const time: Record<string, string> = {}
+      for (const v of mine) {
+        const integrity = integrity_of(v.tgz)
+        const provenance = v.provenance ?? 'ours'
+        const doc = {
+          name,
+          version: v.version,
+          faable: { contract: v.contract ?? 1, manifest: 'manifest.json' },
+          ...(v.deprecated && { deprecated: v.deprecated }),
+          dist: {
+            integrity,
+            tarball: `${base}/tarballs/${id}/${v.version}.tgz`,
+            signatures: [
+              sigstore.registry_signature(name, v.version, integrity)
+            ],
+            ...(provenance !== 'none' && {
+              attestations: {
+                url: `${base}/-/npm/v1/attestations/${id}@${v.version}`,
+                provenance: { predicateType: 'https://slsa.dev/provenance/v1' }
+              }
+            })
+          }
+        }
+        entries[v.version] = doc
+        time[v.version] = new Date(
+          Date.now() - v.hours_ago * 3600_000
+        ).toISOString()
+        d.set(`/${id}/${v.version}`, doc)
+        if (provenance !== 'none')
+          a.set(
+            `/-/npm/v1/attestations/${id}@${v.version}`,
+            await sigstore.attestations(
+              name,
+              v.version,
+              integrity,
+              provenance === 'ours' ? OUR_WORKFLOW : OTHER_WORKFLOW
+            )
+          )
+      }
+      const latest = mine
+        .map(v => v.version)
+        .sort((x, y) => {
+          const [a1, b1] = [x, y].map(v => v.split('.').map(Number))
+          return a1[0] - b1[0] || a1[1] - b1[1] || a1[2] - b1[2]
+        })
+        .at(-1)!
+      p.set(`/${id}`, {
+        name,
+        'dist-tags': { latest },
+        versions: entries,
+        time
+      })
+    }
+    docs = d
+    attestations = a
+    packuments = p
+  }
+  await publish()
+  return {
+    url: base,
+    requests,
+    versions,
+    publish,
+    // How many times a tarball of `version` was downloaded.
+    downloads: (version: string) =>
+      requests.filter(
+        r => r.startsWith('/tarballs/') && r.endsWith(`/${version}.tgz`)
+      ).length,
+    close: () =>
+      new Promise<void>(r => {
+        server.closeAllConnections()
+        server.close(() => r())
+      })
+  }
+}
+
 // An HTTP proxy that forwards what it is asked and counts it: plain requests,
 // and the CONNECT tunnels undici's ProxyAgent opens for every target.
 export const fake_proxy = async () => {
@@ -208,11 +336,23 @@ export const fake_proxy = async () => {
 // installed products' versions and integrities; each manifest is the
 // repository's. Without packages/ beside it, it can only install them.
 export const core_copy = (
-  pins: Record<string, { version: string; integrity: string }>
+  pins: Record<string, { version: string; integrity: string }>,
+  // In place of the real npm keys and Sigstore root (src/test/sigstore.ts).
+  { trust }: { trust?: FakeSigstore['trust'] } = {}
 ) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'faable-core-'))
   for (const f of ['bin', 'dist', 'package.json'])
     cpSync(path.join(REPO_ROOT, f), path.join(dir, f), { recursive: true })
+  if (trust) {
+    writeFileSync(
+      path.join(dir, 'dist', 'trust', 'npm-keys.json'),
+      JSON.stringify(trust.npm_keys)
+    )
+    writeFileSync(
+      path.join(dir, 'dist', 'trust', 'sigstore-root.json'),
+      JSON.stringify(trust.sigstore_root)
+    )
+  }
   const plugins = Object.fromEntries(
     Object.entries(pins).map(([short, pin]) => [
       `@faable/cli-${short}`,

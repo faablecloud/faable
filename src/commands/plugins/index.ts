@@ -12,6 +12,8 @@ import {
   version_dir,
   where_installed
 } from '../../plugins/install/install'
+import { plugins_mode } from '../../plugins/install/mode'
+import { type UpdateResult, update_product } from '../../plugins/install/update'
 import { PRODUCTS } from '../../plugins/products'
 import { type PluginStatus, pin_of, plugins_status } from '../../plugins/status'
 
@@ -198,6 +200,86 @@ const plugins_doctor: CommandModule<unknown, { json?: boolean }> = {
   }
 }
 
+interface UpdateArgs {
+  products?: string[]
+  background?: boolean
+  json?: boolean
+}
+
+// What `faable plugins update` reports for the products it does not check.
+type Skipped = { name: string; outcome: 'inside_cli' | 'repository' }
+
+// One check of the registry for each of `products` (faable plugins update,
+// faable upgrade). Only in the floating mode: the caller checks it.
+export const update_products = async (products: Product[] = PRODUCTS) => {
+  const results: (UpdateResult | Skipped)[] = []
+  for (const p of products) {
+    const name = p.manifest.name
+    if (p.source === 'core') {
+      results.push({ name, outcome: 'inside_cli' })
+      continue
+    }
+    const pin = pin_of(p)
+    if (!pin) {
+      results.push({ name, outcome: 'repository' })
+      continue
+    }
+    const dirs = plugin_dirs()
+    results.push(
+      await update_product(name, pin.version, {
+        dir: writable_plugins_dir(dirs),
+        also: dirs
+      })
+    )
+  }
+  return results
+}
+
+export const update_line = (r: UpdateResult | Skipped) =>
+  r.outcome === 'inside_cli'
+    ? `${r.name}: inside this CLI`
+    : r.outcome === 'repository'
+      ? `${r.name}: loads from the repository`
+      : r.outcome === 'updated'
+        ? `${r.name}: ${r.previous} → ${r.version}`
+        : r.outcome === 'withdrawn'
+          ? `${r.name}: ${r.previous} was withdrawn, back to ${r.version}`
+          : r.outcome === 'current'
+            ? `${r.name} ${r.version}: up to date`
+            : `${r.name} ${(r as UpdateResult).version}: kept (${(r as UpdateResult).reason})`
+
+const plugins_update: CommandModule<unknown, UpdateArgs> = {
+  command: 'update [products..]',
+  describe:
+    "Check now for newer versions of the installed products (a person's CLI does it once a day on its own); CI, npx and programs stay on the versions this CLI was released with",
+  builder: yargs =>
+    json_option(yargs)
+      .positional('products', {
+        type: 'string',
+        array: true,
+        description: 'challenge, @faable/cli-challenge… (default: all)'
+      })
+      // The daily check a run starts on its own, in a child it does not wait
+      // for: no output.
+      .option('background', { type: 'boolean', hidden: true }) as any,
+  handler: async args => {
+    const mode = plugins_mode()
+    const chosen = args.products?.length
+      ? pick(args.products, false)
+      : PRODUCTS.filter(p => p.source === 'installed')
+    if (mode.mode !== 'float') {
+      if (args.background) return
+      const why = `This CLI does not float here (${mode.why}): installed products stay at the versions it was released with.`
+      if (args.json) return print_json({ mode, plugins: [] })
+      return print(why)
+    }
+    const results = await update_products(chosen)
+    if (args.background) return
+    if (args.json) return print_json({ mode, plugins: results })
+    for (const r of results) print(update_line(r))
+  }
+}
+
 const plugins_prune: CommandModule<unknown, { json?: boolean }> = {
   command: 'prune',
   describe:
@@ -243,12 +325,13 @@ const plugins_path: CommandModule<unknown, { json?: boolean }> = {
 export const plugins: CommandModule = {
   command: 'plugins',
   describe:
-    'The products of the CLI on this machine (list, install, doctor, prune, path)',
+    'The products of the CLI on this machine (list, install, doctor, update, prune, path)',
   builder: yargs =>
     yargs
       .command(plugins_list)
       .command(plugins_install)
       .command(plugins_doctor)
+      .command(plugins_update)
       .command(plugins_prune)
       .command(plugins_path)
       .demandCommand(1)
