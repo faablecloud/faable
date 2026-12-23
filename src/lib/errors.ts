@@ -24,6 +24,9 @@ export type CliErrorCode =
   | 'domain_unlinked' // 409, the api's code: already in this project, linked to no app
   | 'domain_redirect_invalid' // 422, the api's code: the redirect target is not a serving domain of the project
   | 'account_disabled' // 403, auth's code: the Auth tenant is switched off (by its owner or by staff)
+  | 'plugin_unavailable' // a product of the CLI is not installed and could not be: no network, no writable cache, not in the registry
+  | 'plugin_incompatible' // a product of the CLI speaks another contract than this core
+  | 'plugin_verification_failed' // a downloaded product is not the one the lock names: nothing of it was written
 
 export interface CliErrorFields {
   code?: string
