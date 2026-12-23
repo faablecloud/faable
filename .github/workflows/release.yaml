@@ -25,6 +25,9 @@ jobs:
           node-version: "lts/*"
           cache: "npm"
       - run: npm ci
+      # The npm keys and Sigstore root a floating product is checked against
+      # (src/plugins/install/trust), fresh in what this release ships.
+      - run: node scripts/trust-roots.mjs
       - run: npm test
       - run: npm run build
       - run: npm audit signatures

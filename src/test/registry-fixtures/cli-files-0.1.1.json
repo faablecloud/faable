@@ -1,0 +1,31 @@
+{
+  "name": "@faable/cli-files",
+  "version": "0.1.1",
+  "faable": {
+    "contract": 1,
+    "manifest": "manifest.json"
+  },
+  "dist": {
+    "shasum": "bcdca0cf937e450a32fed6c6cbefd372d4696cc5",
+    "tarball": "https://registry.npmjs.org/@faable/cli-files/-/cli-files-0.1.1.tgz",
+    "fileCount": 5,
+    "integrity": "sha512-s3RaVkUGvI9PvZxVUfyvZWLmySglIcQYMZ762a31iUJuSaGlT3a4KVisNrLQ/3uiqYy6LyRXzsh8TaLozchknQ==",
+    "signatures": [
+      {
+        "sig": "MEUCIAmU9GL/A4u8If2tW4HYFUwJKs7LNRG/k11VmOePcB7uAiEAy5ZEOLLM6YIX8cOxoAwTQmSVHtUJlbG/X5qgwStlNn0=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEQCIEOW1jwrKj7M5X9ljY4A07efbH2U82cZ0TakfSbT7JnAAiBrtq/NHhEOZyXQ6WTlRb/yYuH9HhpF8fFYN8wHgaDWrw==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@faable%2fcli-files@0.1.1",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 31316
+  }
+}

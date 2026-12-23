@@ -1,0 +1,27 @@
+{
+  "name": "@sigstore/verify",
+  "version": "4.1.5",
+  "dist": {
+    "shasum": "e4b9c6aeda4e466451f9d1517b63a48440a6e5d3",
+    "tarball": "https://registry.npmjs.org/@sigstore/verify/-/verify-4.1.5.tgz",
+    "fileCount": 50,
+    "integrity": "sha512-GssxV7495zrTbCud6fGqrhODBndKNpN/pgDzzvJYkPmoBQSpHGID1G3kcqNnXkstV8jlvrU9aPIZ/Ht/6YSM9A==",
+    "signatures": [
+      {
+        "sig": "MEQCICtiGlG+UaSonWz/fo/ixiOD3jemVlOlJ76yHs/2CZmdAiAmp9FR1D98pIiNySbr0pEem/bh5j0cUZy3WSgfXH5JgQ==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEQCIHaBA1C4GFarjzfzOMlSLCmPc0BoZueUEy8G39wdiT4uAiBM/jU6AbeU/j/O9/yeYm5QcUnkJ4GaIiG4muTjyGd9Kg==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@sigstore%2fverify@4.1.5",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 101528
+  }
+}
