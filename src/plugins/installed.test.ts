@@ -78,9 +78,14 @@ if (process.env.FAABLE_TEST_SRC) {
 
   // A core whose lock pins challenge 0.1.1, a cache of its own, and the
   // registry it is told to use.
-  const setup = (registry: string, pin = { version: '0.1.1' }) => {
+  const setup = (
+    registry: string,
+    pin = { version: '0.1.1' },
+    others: Record<string, { version: string; integrity: string }> = {}
+  ) => {
     const core = core_copy({
-      challenge: { version: pin.version, integrity: integrity_of(tgz) }
+      challenge: { version: pin.version, integrity: integrity_of(tgz) },
+      ...others
     })
     const cache = scratch()
     return {
@@ -477,8 +482,15 @@ if (process.env.FAABLE_TEST_SRC) {
   })
 
   test('faable mcp --http installs a product once, in the server, for calls at once whose children each have a HOME of their own', async t => {
-    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
-    const s = setup(reg.url)
+    // The MCP is a product the core installs too (phase 6).
+    const mcp = pack_product('mcp', '0.1.0')
+    const reg = await fake_registry([
+      { name: NAME, version: '0.1.1', tgz },
+      { name: '@faable/cli-mcp', version: '0.1.0', tgz: mcp }
+    ])
+    const s = setup(reg.url, undefined, {
+      mcp: { version: '0.1.0', integrity: integrity_of(mcp) }
+    })
     // No FAABLE_PLUGINS_DIR: the server's cache is under its HOME.
     const home = scratch()
     const port = await new Promise<number>(resolve => {
@@ -538,11 +550,17 @@ if (process.env.FAABLE_TEST_SRC) {
       const answers = await Promise.all([1, 2, 3, 4, 5].map(call))
       // Each one ran challenge's own code (it refuses an API key).
       for (const a of answers) t.regex(a, /apikey_session/)
-      t.is(reg.tarballs(), 1)
-      t.regex(stderr, /Installing @faable\/cli-challenge 0\.1\.1…/)
+      // One download each: the MCP when the server started, challenge for
+      // the five calls.
+      t.is(reg.tarballs(), 2)
+      t.is(stderr.match(/Installing @faable\/cli-mcp 0\.1\.0…/g)?.length, 1)
+      t.is(
+        stderr.match(/Installing @faable\/cli-challenge 0\.1\.1…/g)?.length,
+        1
+      )
       // Later calls: nothing more from the registry.
       t.regex(await call(6), /apikey_session/)
-      t.is(reg.tarballs(), 1)
+      t.is(reg.tarballs(), 2)
     } finally {
       server.kill('SIGTERM')
       await reg.close()
