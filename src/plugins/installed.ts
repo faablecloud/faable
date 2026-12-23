@@ -135,14 +135,52 @@ const resolve = async (short: string, name: string, pin: LockEntry) => {
   return (floating && where_installed(dirs, name, floating)) || from_lock()
 }
 
-const load_installed = async (name: string, dir: string): Promise<Plugin> => {
+// FAABLE_PLUGINS_RESOLVED={"@faable/cli-<p>": "x.y.z"}: the versions a
+// process that starts others (faable mcp, a child per tool) resolved once, so
+// that its children load exactly those and never resolve, install or check
+// anything themselves: ten tools at once cannot be ten installs. Versions,
+// not paths: a child still loads only what is installed in its folders.
+const RELEASE = /^\d+\.\d+\.\d+$/
+
+export const resolved_by_parent = (
+  env: Record<string, string | undefined> = process.env
+): Record<string, string> => {
+  const raw = env.FAABLE_PLUGINS_RESOLVED
+  if (!raw) return {}
+  try {
+    const parsed = JSON.parse(raw)
+    return Object.fromEntries(
+      Object.entries(parsed ?? {}).filter(
+        (e): e is [string, string] =>
+          typeof e[1] === 'string' && RELEASE.test(e[1])
+      )
+    )
+  } catch {
+    return {}
+  }
+}
+
+// What this run loads of `name`, installed if it must be (resolve).
+export const resolve_installed = async (name: string, dir: string) => {
   const lock = read_lock()
-  if (!lock) return workspace_plugin(dir)
-  const found = await resolve(
-    dir.replace('packages/', ''),
-    name,
-    lock.plugins[name]
-  )
+  if (!lock) return undefined
+  const given = resolved_by_parent()[name]
+  if (given) {
+    const found = where_installed(plugin_dirs(), name, given)
+    if (!found)
+      throw new CliError(
+        'plugin_unavailable',
+        `${name} ${given}, which the process that started this one resolved, is not installed in ${plugin_dirs().join(', ')}.`,
+        { action: 'retry' }
+      )
+    return found
+  }
+  return resolve(dir.replace('packages/', ''), name, lock.plugins[name])
+}
+
+const load_installed = async (name: string, dir: string): Promise<Plugin> => {
+  const found = await resolve_installed(name, dir)
+  if (!found) return workspace_plugin(dir)
   mark_used(found)
   await provide_host()
   const plugin: Plugin = (await import(pathToFileURL(found.main).href)).default

@@ -1,3 +1,4 @@
+import { plugins_resolved_env } from '@faable/cli-kit'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import os from 'node:os'
@@ -114,11 +115,14 @@ const parse_error = (stderr: string, code: number | null): CliError => {
   }
 }
 
-export const run_cli = (
+export const run_cli = async (
   args: string[],
   opts: RunOptions = {}
-): Promise<CliResult> =>
-  new Promise(resolve => {
+): Promise<CliResult> => {
+  // The product this command belongs to, resolved (and installed) once in
+  // this process: the child loads that version and installs nothing.
+  const resolved = await plugins_resolved_env(args)
+  return new Promise(resolve => {
     const entry = opts.entry ?? process.argv[1]
     const child = spawn(
       process.execPath,
@@ -127,6 +131,7 @@ export const run_cli = (
         cwd: os.tmpdir(),
         env: {
           ...(opts.env ?? process.env),
+          ...resolved,
           FAABLE_NONINTERACTIVE: '1',
           FAABLE_CLIENT_NAME: opts.client ?? 'faable-mcp',
           NO_COLOR: '1'
@@ -175,3 +180,4 @@ export const run_cli = (
       )
     })
   })
+}
