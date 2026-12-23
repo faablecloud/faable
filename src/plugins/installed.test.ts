@@ -403,13 +403,8 @@ if (process.env.FAABLE_TEST_SRC) {
         version: '0.1.1',
         installed: false
       })
-      t.like(
-        (await list()).find(p => p.name === '@faable/cli-deploy'),
-        {
-          source: 'core',
-          installed: true
-        }
-      )
+      // Since phase 7 no product rides inside the core.
+      t.true((await list()).every(p => p.source === 'installed'))
       const install = await run(
         s.core,
         ['plugins', 'install', '--all', '--json'],
