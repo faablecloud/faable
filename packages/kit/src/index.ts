@@ -100,3 +100,6 @@ export type {
 } from '../../../src/plugins/contract'
 // The MCP tools of every product, from the manifests; a tool's code to call it.
 export { load_tool, tool_catalog } from '../../../src/plugins/registry'
+// What each product is on this machine: `faable plugins list`, /healthz.
+export { plugins_status } from '../../../src/plugins/status'
+export type { PluginStatus } from '../../../src/plugins/status'

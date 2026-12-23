@@ -12,8 +12,8 @@ import {
   version_dir,
   where_installed
 } from '../../plugins/install/install'
-import { type LockEntry, read_lock } from '../../plugins/lock'
 import { PRODUCTS } from '../../plugins/products'
+import { type PluginStatus, pin_of, plugins_status } from '../../plugins/status'
 
 // `faable plugins` — the products of the CLI on this machine
 // (arch/cli/plan-subpaquetes.md, phase 4). Some are inside @faable/faable;
@@ -24,48 +24,14 @@ import { PRODUCTS } from '../../plugins/products'
 
 const short = (p: Product) => p.dir.replace('packages/', '')
 
-// What the lock pins for an installed product: none when this CLI runs from
-// its repository.
-const pin_of = (p: Product): LockEntry | undefined =>
-  p.source === 'installed' ? read_lock()?.plugins[p.manifest.name] : undefined
-
-interface Row {
-  name: string
-  commands: string[]
-  source: 'core' | 'repository' | 'installed'
-  version?: string
-  installed: boolean
-  path?: string
-}
-
-const describe = (p: Product): Row => {
-  const base = {
-    name: p.manifest.name,
-    commands: p.manifest.roots.map(r => r.name)
-  }
-  if (p.source === 'core')
-    return { ...base, source: 'core', version, installed: true }
-  const pin = pin_of(p)
-  if (!pin)
-    return { ...base, source: 'repository', path: p.dir, installed: true }
-  const found = where_installed(plugin_dirs(), p.manifest.name, pin.version)
-  return {
-    ...base,
-    source: 'installed',
-    version: pin.version,
-    installed: !!found,
-    ...(found && { path: found.dir })
-  }
-}
-
 const plugins_list: CommandModule<unknown, { json?: boolean }> = {
   command: ['list', 'ls'],
   describe: 'List the products of the CLI: inside it, or installed and where',
   builder: yargs => json_option(yargs) as any,
   handler: args => {
-    const rows = PRODUCTS.map(describe)
+    const rows = plugins_status()
     if (args.json) return print_json({ plugins: rows, dirs: plugin_dirs() })
-    const where = (r: Row) =>
+    const where = (r: PluginStatus) =>
       r.source === 'core'
         ? 'inside this CLI'
         : r.source === 'repository'

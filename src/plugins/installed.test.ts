@@ -124,6 +124,49 @@ if (process.env.FAABLE_TEST_SRC) {
     }
   })
 
+  test('an image: products installed when it builds, served with FAABLE_PLUGINS_OFFLINE', async t => {
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    const offline = { ...s.env, FAABLE_PLUGINS_OFFLINE: '1' }
+    try {
+      // Not installed and offline: the error, and nothing fetched or written.
+      const missing = await run(
+        s.core,
+        ['challenge', 'usage', '--json'],
+        offline
+      )
+      t.not(missing.status, 0)
+      t.like(json_error(missing), {
+        code: 'plugin_unavailable',
+        action: 'install_plugins_ahead'
+      })
+      t.notRegex(missing.stderr, /Installing/)
+      const ahead = await run(
+        s.core,
+        ['plugins', 'install', '--all', '--json'],
+        offline
+      )
+      t.is(json_error(ahead).code, 'plugin_unavailable')
+      t.not(ahead.status, 0)
+      t.deepEqual(reg.requests, [])
+      t.false(tree(s.cache).some(f => f.includes('cli-challenge')))
+      // The build installs them; then offline serves them.
+      const build = await run(s.core, ['plugins', 'install', '--all'], s.env)
+      t.is(build.status, 0, build.stderr)
+      const served = await run(s.core, ['challenge', '--help'], offline)
+      t.is(served.status, 0, served.stderr)
+      const list = await run(s.core, ['plugins', 'list', '--json'], offline)
+      t.like(
+        JSON.parse(list.stdout).plugins.find((p: any) => p.name === NAME),
+        { source: 'installed', version: '0.1.1', installed: true }
+      )
+      t.is(reg.tarballs(), 1)
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
   test('--read-only refuses a write of challenge before installing it', async t => {
     const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
     const s = setup(reg.url)
