@@ -13,7 +13,7 @@
 // A product's commands declare it in their package (packages/<p>/src/effects.ts):
 // its manifest carries it, so the effect of a call is known without loading the
 // product.
-import { MANIFESTS } from '../plugins/embedded'
+import { MANIFESTS } from '../plugins/products'
 
 export type Effect = 'read' | 'write' | 'destructive' | 'local'
 
@@ -74,7 +74,14 @@ const CORE_EFFECTS: Record<string, EffectRule> = {
   // Writes the skill on this machine (~/.claude/skills or the project).
   'agent install': L,
   'agent skill': R,
-  upgrade: L
+  upgrade: L,
+  // The products of the CLI on this machine (src/commands/plugins): their
+  // cache, nothing in Faable.
+  'plugins list': R,
+  'plugins install': L,
+  'plugins doctor': R,
+  'plugins prune': L,
+  'plugins path': R
 }
 
 export const EFFECTS: Record<string, EffectRule> = {

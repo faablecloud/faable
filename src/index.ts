@@ -32,7 +32,7 @@ const fail_json = (err: unknown) => {
 }
 
 // An error of a command, said once: as JSON to a program, in red to a person.
-const report = (raw: Error) => {
+const report = (raw: Error): never => {
   // A disabled Auth tenant says so, whichever command hit it.
   const err = tenant_disabled_error(raw) ?? raw
   // With --json the caller is a program: the error as JSON too, on stderr,
@@ -57,6 +57,11 @@ if (product) {
   if (refused && is_read_only(refused.argv))
     report(refuse(refused.path, refused.effect))
 }
+
+// The product's code: installed now if it is not yet (src/plugins/installed.ts).
+// A product that cannot be — no network, a tarball that does not check out —
+// fails like any command, as JSON to a program.
+const modules = await root_modules(product).catch(report)
 
 // yargs re-runs before-validation middlewares once per nested command level
 // (`deploy secrets` = 2 runs), so keep the banner and update check to one.
@@ -130,7 +135,7 @@ yg.scriptName('faable')
   }, true)
   // The same list `faable commands` describes (src/commands/root.ts), each
   // handler behind the read-only check of its own effect.
-  .command(guard_read_only(await root_modules(product)))
+  .command(guard_read_only(modules))
   .demandCommand(1)
   // Reject unknown (sub)commands loudly. Without this, a typo'd or
   // not-yet-existing command (`faable secrets list` on a version where it

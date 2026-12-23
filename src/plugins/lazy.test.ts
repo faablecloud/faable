@@ -2,26 +2,35 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import test from 'ava'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cpSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { REPO_ROOT } from '../test/cli'
+import { core_copy } from '../test/registry'
 
 // The core reads a product's manifest, not its code, until a command of the
 // product runs (src/plugins/). Proved on the bundle: a copy of the package
 // with products taken out of dist/plugins/ still answers what the manifests
-// can, and a run that did load one would fail on the missing file.
+// can, and a run that did load one would fail on the missing file. The
+// products the core installs (challenge) cannot be: the copy's lock points
+// them at a registry that is not there, with nothing installed.
 const without = (...products: string[]) => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'faable-lazy-'))
-  for (const f of ['bin', 'dist', 'package.json'])
-    cpSync(path.join(REPO_ROOT, f), path.join(dir, f), { recursive: true })
+  const dir = core_copy({
+    challenge: { version: '0.1.0', integrity: 'sha512-none' }
+  })
   for (const p of products) rmSync(path.join(dir, 'dist', 'plugins', `${p}.js`))
   return dir
 }
 
-const ALL = ['deploy', 'auth', 'challenge', 'files', 'mcp']
+const ALL = ['deploy', 'auth', 'files', 'mcp']
+const plugins_dir = mkdtempSync(path.join(tmpdir(), 'faable-lazy-plugins-'))
 const env = (extra: Record<string, string> = {}) => {
-  const e: Record<string, string> = { ...process.env, NO_COLOR: '1' }
+  const e: Record<string, string> = {
+    ...process.env,
+    NO_COLOR: '1',
+    FAABLE_PLUGINS_DIR: plugins_dir,
+    FAABLE_REGISTRY: 'http://127.0.0.1:9'
+  }
   delete e.FAABLE_READONLY
   return { ...e, ...extra }
 }
@@ -101,7 +110,7 @@ if (process.env.FAABLE_TEST_SRC) {
   })
 
   test('a command loads its own product and no other', t => {
-    const dir = without('deploy', 'challenge', 'files', 'mcp')
+    const dir = without('deploy', 'files', 'mcp')
     try {
       const r = run(dir, ['auth', '--help'])
       t.is(r.status, 0, r.stderr)
@@ -123,7 +132,7 @@ if (process.env.FAABLE_TEST_SRC) {
   })
 
   test('`faable mcp` lists every tool without loading a product', async t => {
-    const dir = without('deploy', 'auth', 'challenge', 'files')
+    const dir = without('deploy', 'auth', 'files')
     const client = new Client({ name: 'test', version: '0' })
     try {
       await client.connect(

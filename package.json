@@ -70,6 +70,7 @@
     "lint": "npx eslint .",
     "lint:fix": "npx eslint . --fix",
     "prepare": "husky",
+    "prepublishOnly": "node scripts/check-lock.mjs",
     "release": "semantic-release",
     "release:products": "node scripts/release-products.mjs"
   },

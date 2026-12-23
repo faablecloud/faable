@@ -4,9 +4,9 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { REPO_ROOT } from '../test/cli'
 import { CONTRACT } from './contract'
-import { EMBEDDED } from './embedded'
 import { provide_host } from './host'
 import { build_manifest, manifest_json } from './manifest'
+import { PRODUCTS } from './products'
 
 // Each product as it is published (packages/<p>/dist/plugin.js, built by
 // scripts/build-products.mjs without the core): loaded with what the core
@@ -15,7 +15,7 @@ import { build_manifest, manifest_json } from './manifest'
 if (process.env.FAABLE_TEST_SRC) {
   test('runs on the bundles only', t => t.pass())
 } else {
-  for (const product of EMBEDDED) {
+  for (const product of PRODUCTS) {
     test(`${product.dir}/dist/plugin.js gives its manifest`, async t => {
       await provide_host()
       const { default: plugin } = await import(

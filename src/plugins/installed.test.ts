@@ -1,0 +1,342 @@
+import test from 'ava'
+import { spawn } from 'node:child_process'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import {
+  core_copy,
+  fake_registry,
+  integrity_of,
+  pack_product
+} from '../test/registry'
+
+// A product the core installs (phase 4 of arch/cli/plan-subpaquetes.md:
+// challenge), end to end: a copy of the published core, its lock pointing at
+// a registry of our own, run as a program would (no TTY). The criterion of
+// the phase.
+const NAME = '@faable/cli-challenge'
+
+interface Run {
+  status: number | null
+  stdout: string
+  stderr: string
+}
+
+const run = (core: string, args: string[], env: Record<string, string>) =>
+  new Promise<Run>(resolve => {
+    // A home of its own: no session of whoever runs the tests is ever used.
+    const e: Record<string, string> = {
+      ...process.env,
+      NO_COLOR: '1',
+      HOME: empty_home,
+      ...env
+    }
+    for (const k of ['FAABLE_READONLY', 'FAABLE_TOKEN', 'FAABLE_API_KEY'])
+      if (!(k in env)) delete e[k]
+    const child = spawn(
+      process.execPath,
+      [path.join(core, 'bin', 'faable.js'), ...args],
+      { env: e }
+    )
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', d => (stdout += d))
+    child.stderr.on('data', d => (stderr += d))
+    child.on('close', status => resolve({ status, stdout, stderr }))
+  })
+
+const json_error = (r: Run) =>
+  JSON.parse(r.stderr.trim().split('\n').pop()!).error
+
+const scratch = () => mkdtempSync(path.join(tmpdir(), 'faable-installed-'))
+const empty_home = scratch()
+
+const tree = (dir: string): string[] =>
+  existsSync(dir)
+    ? readdirSync(dir, { recursive: true, encoding: 'utf8' }).sort()
+    : []
+
+if (process.env.FAABLE_TEST_SRC) {
+  test('runs on the bundle only', t => t.pass())
+} else {
+  let tgz: Buffer
+  let newer: Buffer
+  test.before(() => {
+    tgz = pack_product('challenge', '0.1.1')
+    newer = pack_product('challenge', '0.2.0')
+  })
+
+  // A core whose lock pins challenge 0.1.1, a cache of its own, and the
+  // registry it is told to use.
+  const setup = (registry: string, pin = { version: '0.1.1' }) => {
+    const core = core_copy({
+      challenge: { version: pin.version, integrity: integrity_of(tgz) }
+    })
+    const cache = scratch()
+    return {
+      core,
+      cache,
+      env: { FAABLE_PLUGINS_DIR: cache, FAABLE_REGISTRY: registry },
+      cleanup: () => {
+        rmSync(core, { recursive: true, force: true })
+        rmSync(cache, { recursive: true, force: true })
+      }
+    }
+  }
+
+  test('a cold install: the first command of challenge installs it, the next ones do not', async t => {
+    const reg = await fake_registry([
+      { name: NAME, version: '0.1.1', tgz },
+      { name: NAME, version: '0.2.0', tgz: newer }
+    ])
+    const s = setup(reg.url)
+    try {
+      const first = await run(s.core, ['challenge', '--help'], s.env)
+      t.is(first.status, 0, first.stderr)
+      t.regex(first.stdout, /faable challenge sites/)
+      t.regex(first.stderr, /Installing @faable\/cli-challenge 0\.1\.1…/)
+      // The lock's version, not the registry's newest.
+      t.true(
+        existsSync(path.join(s.cache, '@faable', 'cli-challenge', '0.1.1'))
+      )
+      t.false(
+        existsSync(path.join(s.cache, '@faable', 'cli-challenge', '0.2.0'))
+      )
+      // Installed: no registry at all.
+      const second = await run(s.core, ['challenge', '--help'], {
+        ...s.env,
+        FAABLE_REGISTRY: 'http://127.0.0.1:9'
+      })
+      t.is(second.status, 0, second.stderr)
+      t.notRegex(second.stderr, /Installing/)
+      t.is(reg.tarballs(), 1)
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
+  test('--read-only refuses a write of challenge before installing it', async t => {
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    try {
+      const r = await run(
+        s.core,
+        ['--read-only', 'challenge', 'sites', 'rm', 'x', '--yes', '--json'],
+        s.env
+      )
+      t.is(json_error(r).code, 'read_only')
+      t.deepEqual(reg.requests, [])
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
+  test('with --json, the install says nothing: stderr is for errors', async t => {
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    try {
+      // Installed, then the command runs: with no session, its own error.
+      const r = await run(
+        s.core,
+        ['challenge', 'sites', 'list', '--json'],
+        s.env
+      )
+      t.is(r.status, 1)
+      t.is(reg.tarballs(), 1)
+      t.is(r.stderr.trim().split('\n').length, 1, r.stderr)
+      t.is(json_error(r).code, 'not_logged_in')
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
+  test('a tampered tarball: plugin_verification_failed, and nothing installed', async t => {
+    const reg = await fake_registry([
+      {
+        name: NAME,
+        version: '0.1.1',
+        tgz: Buffer.concat([tgz, Buffer.from([0])])
+      }
+    ])
+    const s = setup(reg.url)
+    try {
+      const r = await run(
+        s.core,
+        ['challenge', 'sites', 'list', '--json'],
+        s.env
+      )
+      t.is(r.status, 1)
+      t.is(r.stdout, '')
+      t.is(json_error(r).code, 'plugin_verification_failed')
+      t.deepEqual(tree(s.cache), [
+        '@faable',
+        path.join('@faable', 'cli-challenge')
+      ])
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
+  test('without network and nothing installed: a JSON plugin_unavailable', async t => {
+    const s = setup('http://127.0.0.1:9')
+    try {
+      const r = await run(
+        s.core,
+        ['challenge', 'sites', 'list', '--json'],
+        s.env
+      )
+      t.is(r.status, 1)
+      const err = json_error(r)
+      t.is(err.code, 'plugin_unavailable')
+      t.is(err.action, 'retry_with_network')
+      // What needs no product still works.
+      const help = await run(s.core, ['--help'], s.env)
+      t.is(help.status, 0)
+      t.regex(help.stdout, /faable challenge/)
+    } finally {
+      s.cleanup()
+    }
+  })
+
+  test('ten at once: one download', async t => {
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    try {
+      const runs = await Promise.all(
+        Array.from({ length: 10 }, () =>
+          run(s.core, ['challenge', '--help'], s.env)
+        )
+      )
+      t.deepEqual(
+        runs.map(r => r.status),
+        Array(10).fill(0),
+        runs.map(r => r.stderr).join('\n')
+      )
+      t.is(reg.tarballs(), 1)
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
+  const root = typeof process.getuid === 'function' && process.getuid() === 0
+
+  test('a home that cannot be written: it installs in the temporary folder', async t => {
+    if (root) return t.pass('root writes anywhere')
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    const home = scratch()
+    const tmp = scratch()
+    try {
+      mkdirSync(path.join(home, '.cache'))
+      chmodSync(home, 0o555)
+      chmodSync(path.join(home, '.cache'), 0o555)
+      const env = {
+        FAABLE_REGISTRY: reg.url,
+        HOME: home,
+        XDG_CACHE_HOME: path.join(home, '.cache'),
+        TMPDIR: tmp
+      }
+      const r = await run(s.core, ['challenge', '--help'], env)
+      t.is(r.status, 0, r.stderr)
+      const uid = process.getuid?.() ?? 'user'
+      t.true(
+        existsSync(
+          path.join(
+            tmp,
+            `faable-plugins-${uid}`,
+            '@faable',
+            'cli-challenge',
+            '0.1.1'
+          )
+        )
+      )
+      // And `plugins path` says so.
+      const where = await run(s.core, ['plugins', 'path', '--json'], env)
+      t.is(
+        JSON.parse(where.stdout).dir,
+        path.join(tmp, `faable-plugins-${uid}`)
+      )
+    } finally {
+      chmodSync(home, 0o755)
+      chmodSync(path.join(home, '.cache'), 0o755)
+      rmSync(home, { recursive: true, force: true })
+      rmSync(tmp, { recursive: true, force: true })
+      await reg.close()
+      s.cleanup()
+    }
+  })
+
+  test('faable plugins: list, install ahead, doctor, and doctor after a change', async t => {
+    const reg = await fake_registry([{ name: NAME, version: '0.1.1', tgz }])
+    const s = setup(reg.url)
+    try {
+      const list = async () =>
+        JSON.parse(
+          (await run(s.core, ['plugins', 'list', '--json'], s.env)).stdout
+        ).plugins
+      const challenge = async () => (await list()).find(p => p.name === NAME)
+      t.like(await challenge(), {
+        source: 'installed',
+        version: '0.1.1',
+        installed: false
+      })
+      t.like(
+        (await list()).find(p => p.name === '@faable/cli-deploy'),
+        {
+          source: 'core',
+          installed: true
+        }
+      )
+      const install = await run(
+        s.core,
+        ['plugins', 'install', '--all', '--json'],
+        s.env
+      )
+      t.is(install.status, 0, install.stderr)
+      t.like(JSON.parse(install.stdout).plugins[0], {
+        name: NAME,
+        version: '0.1.1',
+        result: 'installed'
+      })
+      t.like(await challenge(), { installed: true })
+      const doctor = await run(s.core, ['plugins', 'doctor', '--json'], s.env)
+      t.is(doctor.status, 0, doctor.stderr)
+      const installed = (await challenge()).path
+      writeFileSync(
+        path.join(installed, 'dist', 'plugin.js'),
+        'export default {}\n'
+      )
+      const bad = await run(s.core, ['plugins', 'doctor', '--json'], s.env)
+      t.is(bad.status, 1)
+      t.is(json_error(bad).code, 'plugin_verification_failed')
+      t.deepEqual(JSON.parse(bad.stdout).plugins[0].problems, [
+        'dist/plugin.js changed since it was installed'
+      ])
+      // --force puts it back.
+      const again = await run(
+        s.core,
+        ['plugins', 'install', 'challenge', '--force', '--json'],
+        s.env
+      )
+      t.is(JSON.parse(again.stdout).plugins[0].result, 'installed')
+      t.is((await run(s.core, ['plugins', 'doctor'], s.env)).status, 0)
+      t.is(reg.tarballs(), 2)
+    } finally {
+      await reg.close()
+      s.cleanup()
+    }
+  })
+}

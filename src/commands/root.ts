@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs'
 import { CatalogCommand, walk } from '../lib/catalog'
-import type { Product } from '../plugins/embedded'
+import type { Product } from '../plugins/contract'
 import {
   manifest_commands,
   product_of_root,
@@ -12,6 +12,7 @@ import { commands } from './commands'
 import { login } from './login'
 import { logout } from './logout'
 import { organization } from './organization'
+import { plugins } from './plugins'
 import { project } from './project'
 import { upgrade } from './upgrade'
 import { whoami } from './whoami'
@@ -33,15 +34,22 @@ const ROOTS: (CommandModule<any, any> | string)[] = [
   'mcp',
   agent,
   upgrade,
+  plugins,
   'link'
 ]
+
+// A product's word, when some product has it: a core that cannot describe an
+// installed product (no lock, no repository — never a published one:
+// scripts/check-lock.mjs) runs without its commands rather than not at all.
+const present = (r: CommandModule<any, any> | string) =>
+  typeof r !== 'string' || !!product_of_root(r)
 
 // What src/index.ts registers: the core's commands, `loaded`'s own, and every
 // other product's top-level command as its manifest describes it — enough for
 // the root help, without loading them.
 export const root_modules = (loaded?: Product) =>
   Promise.all(
-    ROOTS.map(r =>
+    ROOTS.filter(present).map(r =>
       typeof r !== 'string'
         ? r
         : loaded && product_of_root(r) === loaded
@@ -53,4 +61,6 @@ export const root_modules = (loaded?: Product) =>
 // Every command, as `faable commands` and the MCP's code mode list them: the
 // core's walked, the products' from their manifests — none is loaded.
 export const command_catalog = (): CatalogCommand[] =>
-  ROOTS.flatMap(r => (typeof r === 'string' ? manifest_commands(r) : walk([r])))
+  ROOTS.filter(present).flatMap(r =>
+    typeof r === 'string' ? manifest_commands(r) : walk([r])
+  )

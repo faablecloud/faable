@@ -3,15 +3,15 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { REPO_ROOT } from '../test/cli'
 import { CONTRACT } from './contract'
-import { EMBEDDED } from './embedded'
 import { build_manifest, manifest_json } from './manifest'
+import { PRODUCTS, source_plugin } from './products'
 
 // What the core knows of a product without loading it is its manifest: it has
 // to say what the code says, or `faable commands`, the read-only check and
 // the root help would describe another CLI.
-for (const product of EMBEDDED) {
+for (const product of PRODUCTS) {
   test(`${product.dir}/manifest.json is the one its plugin gives`, async t => {
-    const plugin = await product.load()
+    const plugin = await source_plugin(product)
     t.is(plugin.contract, CONTRACT)
     const committed = readFileSync(
       path.join(REPO_ROOT, product.dir, 'manifest.json'),
@@ -26,7 +26,7 @@ for (const product of EMBEDDED) {
 }
 
 test('every top-level word belongs to one product at most', t => {
-  const words = EMBEDDED.flatMap(p =>
+  const words = PRODUCTS.flatMap(p =>
     p.manifest.roots.flatMap(r => [r.name, ...r.aliases])
   )
   t.deepEqual(
@@ -36,7 +36,7 @@ test('every top-level word belongs to one product at most', t => {
 })
 
 test('a plugin with a command and no effect has no manifest', t => {
-  const [deploy] = EMBEDDED
+  const [deploy] = PRODUCTS
   return deploy.load().then(async plugin => {
     const effects = { ...plugin.effects }
     delete effects['deploy apps rm']
