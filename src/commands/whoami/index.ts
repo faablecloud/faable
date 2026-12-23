@@ -9,7 +9,7 @@ import { bearer_strategy } from "../../api/strategies/bearer.strategy";
 import { CredentialsStore } from "../../lib/CredentialsStore";
 import { json_option, print, print_json } from "../../lib/listing";
 import { CliError, NOT_LOGGED_IN } from "../../lib/errors";
-import type { WhoamiSection } from "../../plugins/contract";
+import type { Plugin, Product, WhoamiSection } from "../../plugins/contract";
 import { load_product, whoami_products } from "../../plugins/registry";
 
 // Who you are, and what the CLI acts on: the active project, and what each
@@ -27,10 +27,33 @@ const describeContext = async (token: string) => {
   } catch (e) {
     project = { error: (e as Error).message };
   }
-  for (const product of whoami_products()) {
-    sections.push(await (await load_product(product)).whoami(api));
+  const { sections: own, notes } = await product_sections(api);
+  sections.push(...own);
+  return { project, sections, notes };
+};
+
+// What each product says it acts on (cli-auth: the tenant). A product that
+// cannot be had — not installed and no network, FAABLE_PLUGINS_OFFLINE, a
+// registry that refuses it — is a line that says so (`notes`, in the text
+// only: its key in --json is the product's to name), never a failed
+// `whoami`: who you are does not depend on it.
+export const product_sections = async (
+  api: FaableClient,
+  products: Product[] = whoami_products(),
+  load: (p: Product) => Promise<Plugin> = load_product
+): Promise<{ sections: WhoamiSection[]; notes: string[] }> => {
+  const sections: WhoamiSection[] = [];
+  const notes: string[] = [];
+  for (const product of products) {
+    try {
+      const plugin = await load(product);
+      if (plugin.whoami) sections.push(await plugin.whoami(api));
+    } catch (e) {
+      if (!(e instanceof CliError) || !e.code.startsWith("plugin_")) throw e;
+      notes.push(`${product.manifest.name}: not shown — ${e.message}`);
+    }
   }
-  return { project, sections };
+  return { sections, notes };
 };
 
 export const whoami: CommandModule<unknown, { json?: boolean }> = {
@@ -90,7 +113,7 @@ export const whoami: CommandModule<unknown, { json?: boolean }> = {
       );
     }
 
-    const { project, sections } = await describeContext(token);
+    const { project, sections, notes } = await describeContext(token);
     if (args.json) {
       return print_json({
         email: me.email,
@@ -108,5 +131,6 @@ export const whoami: CommandModule<unknown, { json?: boolean }> = {
       print(`Project:      ${name}  [${SOURCE_LABEL[project.source as keyof typeof SOURCE_LABEL]}]`);
     }
     for (const section of sections) print(section.text);
+    for (const note of notes) print(note);
   },
 };
