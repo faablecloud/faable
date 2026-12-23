@@ -245,18 +245,14 @@ export const catalog = (base = PUBLIC_URL) => ({
   tools: tool_catalog()
     .filter(t => !t.local_only)
     .map(t => ({
-      name: t.name,
-      title: t.title,
-      description: t.description,
-      product: product_of(t),
-      access: t.annotations.readOnlyHint
-        ? 'read'
-        : t.write
-          ? 'write'
-          : 'deploy',
-      requires: t.write ? 'mode=write' : undefined,
-      input_schema: t.input_schema
-    }))
+    name: t.name,
+    title: t.title,
+    description: t.description,
+    product: product_of(t),
+    access: t.annotations.readOnlyHint ? 'read' : t.write ? 'write' : 'deploy',
+    requires: t.write ? 'mode=write' : undefined,
+    input_schema: t.input_schema
+  }))
 })
 
 export const llms_txt = (base = PUBLIC_URL) =>
@@ -280,9 +276,8 @@ export const llms_txt = (base = PUBLIC_URL) =>
     ...tool_catalog()
       .filter(t => !t.local_only)
       .map(
-        t =>
-          `- \`${t.name}\`${t.write ? ' (mode=write)' : ''}: ${t.description}`
-      ),
+      t => `- \`${t.name}\`${t.write ? ' (mode=write)' : ''}: ${t.description}`
+    ),
     '',
     `Docs: ${DOCS_URL}`,
     ''
