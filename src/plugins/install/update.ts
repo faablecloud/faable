@@ -1,5 +1,6 @@
 import { CliError } from '../../lib/errors'
 import { CONTRACT } from '../contract'
+import { report_failure } from '../telemetry'
 import { type Env, get, registry_url } from './fetch'
 import { type Packument, choose_float, compare } from './float'
 import { install, where_installed } from './install'
@@ -134,6 +135,7 @@ export const update_product = async (
   try {
     await install_verified(name, version, { dir, also, env }, packument)
   } catch (e) {
+    if (e instanceof CliError) await report_failure(name, version, e.code, env)
     return {
       name,
       version: active,

@@ -18,6 +18,7 @@ import {
   pack_product
 } from '../test/registry'
 import { type FakeSigstore, fake_sigstore } from '../test/sigstore'
+import { telemetry_sink } from '../test/telemetry'
 
 // The floating mode end to end (arch/cli/plan-subpaquetes.md, phase 5): a
 // copy of the built core whose lock pins challenge 0.1.1, a registry that
@@ -211,21 +212,33 @@ if (process.env.FAABLE_TEST_SRC) {
       published('0.1.1', 48),
       published('0.2.0', 7, { provenance: 'other' })
     ])
+    const sink = await telemetry_sink()
     try {
       const r = await run(
         s.core,
         ['plugins', 'update', 'challenge', '--json'],
-        s.float
+        {
+          ...s.float,
+          FAABLE_TELEMETRY_URL: sink.url
+        }
       )
       t.is(r.status, 0, r.stderr)
       const [result] = JSON.parse(r.stdout).plugins
       t.like(result, { name: NAME, version: '0.1.1', outcome: 'refused' })
       t.regex(result.reason, /provenance does not verify/)
+      // The refusal is reported: the version that was refused, not the kept one.
+      t.is(sink.reports.length, 1)
+      t.like(sink.reports[0].body, {
+        package: NAME,
+        version: '0.2.0',
+        code: 'plugin_verification_failed'
+      })
       t.false(installed(s.cache, '0.2.0'))
       t.is(state_of(s.cache).active, undefined)
       const next = await run(s.core, ['challenge', '--help'], s.float)
       t.notRegex(next.stderr, /is now/)
     } finally {
+      await sink.close()
       await s.cleanup()
     }
   })

@@ -13,6 +13,7 @@ import { floating_version, read_state, write_state } from './install/state'
 import { install_verified } from './install/update'
 import INSTALLED_NAMES from './installed.json'
 import { type LockEntry, read_lock } from './lock'
+import { reporting } from './telemetry'
 
 // The products that are not inside @faable/faable (installed.json; phase 4
 // of arch/cli/plan-subpaquetes.md took challenge out): installed the first
@@ -98,10 +99,12 @@ const resolve = async (short: string, name: string, pin: LockEntry) => {
     const found = where_installed(dirs, name, pin.version)
     if (found) return found
     if (!offline(process.env)) say(`Installing ${name} ${pin.version}…`)
-    return install(name, pin, {
-      dir: writable_plugins_dir(dirs),
-      also: dirs
-    })
+    return reporting(name, pin.version, () =>
+      install(name, pin, {
+        dir: writable_plugins_dir(dirs),
+        also: dirs
+      })
+    )
   }
   const explicit = explicit_version(short)
   if (explicit) {
@@ -109,10 +112,12 @@ const resolve = async (short: string, name: string, pin: LockEntry) => {
     const found = where_installed(dirs, name, explicit.version)
     if (found) return found
     say(`Installing ${name} ${explicit.version} (${explicit.from})…`)
-    return install_verified(name, explicit.version, {
-      dir: writable_plugins_dir(dirs),
-      also: dirs
-    })
+    return reporting(name, explicit.version, () =>
+      install_verified(name, explicit.version, {
+        dir: writable_plugins_dir(dirs),
+        also: dirs
+      })
+    )
   }
   if (plugins_mode().mode !== 'float') return from_lock()
   const dir = writable_plugins_dir(dirs)
