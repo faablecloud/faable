@@ -1,10 +1,30 @@
 {
   "name": "@faable/cli-deploy",
-  "version": "0.0.0",
-  "private": true,
-  "description": "faable deploy and faable link \u2014 a product of the Faable CLI, bundled into @faable/faable (not published on its own yet).",
+  "version": "0.0.0-development",
+  "description": "faable deploy and faable link — Faable Deploy: apps, deployments, logs, domains, secrets, databases and volumes. A product of the Faable CLI: @faable/faable loads it; it does not run on its own.",
+  "license": "MIT",
+  "author": "Marc Pomar <marc@faable.com>",
+  "homepage": "https://faable.com/docs/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/faablecloud/faable.git",
+    "directory": "packages/deploy"
+  },
   "type": "module",
-  "dependencies": {
+  "main": "dist/plugin.js",
+  "files": [
+    "dist",
+    "manifest.json"
+  ],
+  "faable": {
+    "contract": 1,
+    "manifest": "manifest.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "devDependencies": {
     "@faable/cli-kit": "*"
   }
 }

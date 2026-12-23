@@ -7,7 +7,7 @@ import faable from "./eslint/product-boundaries.js";
 
 export default [
   {
-    ignores: ["dist/**", "node_modules/**", "**/.next/**"],
+    ignores: ["dist/**", "packages/*/dist/**", "node_modules/**", "**/.next/**"],
   },
   js.configs.recommended, // Configuración básica de ESLint
   {

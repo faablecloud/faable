@@ -20,6 +20,9 @@ const CORE_TO_PRODUCT = {
   'plugins/embedded.ts': true
 }
 
+// The core hands the kit over, at run time, to a product it did not bundle.
+const CORE_TO_KIT = { 'plugins/host.ts': true }
+
 const is_test = rel => /\.test\.ts$/.test(rel) || rel.startsWith('src/test/')
 // 'kit', a product name, or 'core' for src/.
 const owner_of = rel => {
@@ -68,7 +71,8 @@ export default {
           const report = (messageId, data = {}) =>
             context.report({ node: node.source, messageId, data })
           if (owner === 'core') {
-            if (target_owner === 'kit') return report('kit')
+            if (target_owner === 'kit')
+              return CORE_TO_KIT[rel.replace(/^src\//, '')] ? undefined : report('kit')
             if (!CORE_TO_PRODUCT[rel.replace(/^src\//, '')])
               report('core_to_product', { other: target_owner, target })
             return

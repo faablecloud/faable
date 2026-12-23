@@ -74,3 +74,7 @@ process.stdout.write(
   `dist/: ${outputs.length} files, ${(total / 1e6).toFixed(1)} MB of JS (entry ${(entry / 1e6).toFixed(1)} MB) + quickjs WASM` +
     '\n'
 )
+
+// And each product as the package it is published as.
+const { build_products } = await import('./build-products.mjs')
+await build_products()
