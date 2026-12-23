@@ -5,3 +5,5 @@ dist
 .next
 .claude
 .playwright-mcp
+# written by the Release workflow (scripts/plugins-lock.mjs), shipped in the tarball
+plugins.lock.json
