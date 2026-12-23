@@ -6,7 +6,7 @@ import { CliError } from '../lib/errors'
 import { CONTRACT, type Manifest, type Plugin, type Product } from './contract'
 import { provide_host } from './host'
 import { plugin_dirs, writable_plugins_dir } from './install/dirs'
-import { install, mark_used, where_installed } from './install/install'
+import { install, mark_used, offline, where_installed } from './install/install'
 import INSTALLED_NAMES from './installed.json'
 import { read_lock } from './lock'
 
@@ -55,7 +55,8 @@ const load_installed = async (name: string, dir: string): Promise<Plugin> => {
   let found = where_installed(dirs, name, pin.version)
   if (!found) {
     const target = writable_plugins_dir(dirs)
-    if (!quiet()) process.stderr.write(`Installing ${name} ${pin.version}…\n`)
+    if (!quiet() && !offline(process.env))
+      process.stderr.write(`Installing ${name} ${pin.version}…\n`)
     found = await install(name, pin, { dir: target, also: dirs })
   }
   mark_used(found)

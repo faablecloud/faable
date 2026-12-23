@@ -5,6 +5,7 @@ import { IncomingMessage, Server } from 'node:http'
 import { AddressInfo } from 'node:net'
 import { CLI_ARGV } from '../../../../src/test/cli'
 import { APP, PROJECT, start_api } from '../../../../src/test/stub_api'
+import { TOOLS } from '../../../../src/test/tools'
 import {
   api_key_of,
   child_env,
@@ -13,7 +14,6 @@ import {
   modes_of,
   route_of
 } from './http'
-import { TOOLS } from '../../../../src/test/tools'
 
 const req = (authorization?: string) =>
   ({ headers: authorization ? { authorization } : {} }) as IncomingMessage
@@ -224,7 +224,23 @@ test.serial(
       )
       const llms = await (await fetch(`${mcp.url}/llms.txt`)).text()
       t.regex(llms, /http:\/\/mcp\.test\/mcp/)
-      t.is((await fetch(`${mcp.url}/healthz`)).status, 200)
+      const health = await fetch(`${mcp.url}/healthz`)
+      t.is(health.status, 200)
+      // Every product, with where it comes from (the repository has no lock).
+      const { plugins } = (await health.json()) as {
+        plugins: { name: string; source: string; installed: boolean }[]
+      }
+      t.deepEqual(
+        plugins.map(p => p.name).sort(),
+        ['auth', 'challenge', 'deploy', 'files', 'mcp']
+          .map(p => `@faable/cli-${p}`)
+          .sort()
+      )
+      t.true(plugins.every(p => p.installed))
+      t.is(
+        plugins.find(p => p.name === '@faable/cli-challenge')?.source,
+        'repository'
+      )
       t.is((await fetch(`${mcp.url}/mcp`, { method: 'GET' })).status, 405)
       // ChatGPT's domain check: the token from the env, or a 404 without it.
       const challenge = `${mcp.url}/.well-known/openai-apps-challenge`

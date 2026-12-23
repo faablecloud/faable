@@ -1,4 +1,4 @@
-import { tool_catalog, version } from '@faable/cli-kit'
+import { plugins_status, tool_catalog, version } from '@faable/cli-kit'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { mkdtemp, rm } from 'node:fs/promises'
 import http, { IncomingMessage, ServerResponse } from 'node:http'
@@ -309,7 +309,15 @@ export const create_http_server = (opts: HttpOptions) => {
         req.method === 'GET' &&
         (url.pathname === '/healthz' || url.pathname === '/livez')
       ) {
-        return send(res, 200, { ok: true, version })
+        // The version of every product this server serves, and whether
+        // the installed ones are there (an image installs them when it builds).
+        const plugins = plugins_status().map(p => ({
+          name: p.name,
+          source: p.source,
+          version: p.version,
+          installed: p.installed
+        }))
+        return send(res, 200, { ok: true, version, plugins })
       }
       if (req.method === 'GET' && url.pathname === '/') {
         res.writeHead(302, { location: DOCS_URL })

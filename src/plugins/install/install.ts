@@ -21,6 +21,10 @@ import type { Env } from './fetch'
 import { get, registry_url } from './fetch'
 import { TarRefused, read_tarball } from './tar'
 
+// FAABLE_PLUGINS_OFFLINE=1 (or true): use what is installed, never fetch.
+export const offline = (env: Env) =>
+  /^(1|true)$/i.test(env.FAABLE_PLUGINS_OFFLINE ?? '')
+
 // Installing a product of the CLI (arch/cli/plan-subpaquetes.md,
 // «Instalación, caché y verificación»): the version the core's lock names,
 // downloaded from the registry, checked against the lock's integrity, and
@@ -241,6 +245,15 @@ export const install = async (
   const found = () => where_installed([dir, ...also], name, pin.version)
   const before = found()
   if (before) return { ...before, fresh: false }
+  // An image installs its products when it builds and then serves with no
+  // way to npm (mcp.faable.com): one missing there is a broken build, not
+  // something to fetch while answering a request.
+  if (offline(env))
+    throw new CliError(
+      'plugin_unavailable',
+      `${name} ${pin.version} is not installed in ${[dir, ...also].join(', ')} and FAABLE_PLUGINS_OFFLINE is set: install it where the image builds, with faable plugins install --all.`,
+      { action: 'install_plugins_ahead' }
+    )
   const home = folder(dir, name)
   mkdirSync(home, { recursive: true })
   const release = await lock(path.join(home, '.lock'), timeout_ms.lock)
