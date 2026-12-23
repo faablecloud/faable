@@ -45,6 +45,16 @@ const repo = () => {
   return { dir, work, url: `file://${remote}`, commit }
 }
 
+// semantic-release takes the branch from the CI's variables when there are
+// any (env-ci): on a pull request that is the PR's branch, not this
+// repository's main. None of them reach the run.
+const local_env = () =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([k]) => !/^(CI|GITHUB_|RUNNER_|ACTIONS_)/.test(k)
+    )
+  )
+
 const next = async (
   work: string,
   url: string,
@@ -56,7 +66,7 @@ const next = async (
     { ...options, dryRun: true, ci: false, repositoryUrl: url },
     {
       cwd: work,
-      env: { ...process.env, GITHUB_TOKEN: '' },
+      env: local_env(),
       stdout: quiet as any,
       stderr: quiet as any
     }
