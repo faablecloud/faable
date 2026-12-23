@@ -89,9 +89,13 @@ for (const f of ['npm-keys.json', 'sigstore-root.json'])
     path.join(out, 'trust', f)
   )
 
-// The WASM goes where the chunk that loads it looks: dist/chunks/.
-const wasm = require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')
-copyFileSync(wasm, path.join(out, 'chunks', 'emscripten-module.wasm'))
+// The WASM goes where the chunk that loads it looks: dist/chunks/. Only
+// while the MCP (its code mode) is inside the core; installed, cli-mcp
+// carries its own (scripts/build-products.mjs).
+if (EMBEDDED.includes('mcp')) {
+  const wasm = require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')
+  copyFileSync(wasm, path.join(out, 'chunks', 'emscripten-module.wasm'))
+}
 // `open` runs its own copy of xdg-open, from beside the chunk, when the system
 // has none (a bare Linux): it keeps its execute bit.
 const xdg = path.join(path.dirname(require.resolve('open')), 'xdg-open')
@@ -103,7 +107,7 @@ const outputs = Object.entries(result.metafile.outputs)
 const total = outputs.reduce((n, [, o]) => n + o.bytes, 0)
 const entry = statSync(path.join(out, 'index.js')).size
 process.stdout.write(
-  `dist/: ${outputs.length} files, ${(total / 1e6).toFixed(1)} MB of JS (entry ${(entry / 1e6).toFixed(1)} MB) + quickjs WASM` +
+  `dist/: ${outputs.length} files, ${(total / 1e6).toFixed(1)} MB of JS (entry ${(entry / 1e6).toFixed(1)} MB)${EMBEDDED.includes('mcp') ? ' + quickjs WASM' : ''}` +
     '\n'
 )
 
