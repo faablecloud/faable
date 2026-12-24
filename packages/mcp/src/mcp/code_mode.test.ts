@@ -60,7 +60,7 @@ test('the exposed commands and options are exactly the reviewed ones', async t =
     'auth apis list': 'account limit starting-after all',
     'auth clients list': 'account limit starting-after all q',
     'auth clients update':
-      '<client_id> account name description add-callback remove-callback add-logout-url remove-logout-url add-web-origin remove-web-origin add-field remove-field fields-json inherit-fields only-connections disable-connection enable-connection passkey-login inherit-login-methods signup-protection',
+      '<client_id> account name description add-callback remove-callback add-logout-url remove-logout-url add-web-origin remove-web-origin add-field remove-field fields-json inherit-fields only-connections disable-connection enable-connection passkey-login inherit-login-methods signup-protection manual-challenge',
     'auth connections list': 'account limit starting-after all enabled',
     'auth logs list':
       'account limit starting-after all query q type status origin user email expand-user client since until',

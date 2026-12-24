@@ -20,6 +20,7 @@ test('list_auth_clients: each client says its signup protection, absent = off', 
     out.data.map((c: any) => c.signup_protection),
     ['off', 'on_risk', 'always']
   )
+  t.deepEqual(out.data.map((c: any) => c.signup_manual_challenge), ['off', 'off', 'off'])
 })
 
 test('update_auth_client_signup_protection: one flag on clients update, a write', t => {
@@ -43,7 +44,19 @@ test('update_auth_client_signup_protection: the mode is one of the three', t => 
   const input = z.object(tool('update_auth_client_signup_protection').input)
   t.true(input.safeParse({ client: 'c', mode: 'on_risk' }).success)
   t.false(input.safeParse({ client: 'c', mode: 'strict' }).success)
-  t.false(input.safeParse({ client: 'c' }).success)
+  t.false(input.safeParse({ mode: 'on_risk' }).success)
+})
+
+test('update_auth_client_signup_protection: manual_challenge alone, or with the mode', t => {
+  const def = tool('update_auth_client_signup_protection')
+  const input = z.object(def.input)
+  t.true(input.safeParse({ client: 'c', manual_challenge: 'high_band' }).success)
+  t.false(input.safeParse({ client: 'c', manual_challenge: 'always' }).success)
+  t.deepEqual(def.flags({ client: 'my-app', manual_challenge: 'high_band' }), ['my-app', '--manual-challenge', 'high_band'])
+  t.deepEqual(
+    def.flags({ client: 'my-app', mode: 'on_risk', manual_challenge: 'off' }),
+    ['my-app', '--signup-protection', 'on_risk', '--manual-challenge', 'off']
+  )
 })
 
 test('update_auth_client_signup_protection shape: the mode after the write', t => {
@@ -51,5 +64,11 @@ test('update_auth_client_signup_protection shape: the mode after the write', t =
     { id: 'client_1', client_id: 'abc', name: 'App', signup_protection: 'always', client_secret: 'x' },
     {}
   )
-  t.deepEqual(out, { id: 'client_1', client_id: 'abc', name: 'App', signup_protection: 'always' })
+  t.deepEqual(out, {
+    id: 'client_1',
+    client_id: 'abc',
+    name: 'App',
+    signup_protection: 'always',
+    signup_manual_challenge: 'off'
+  })
 })

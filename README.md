@@ -54,7 +54,7 @@ faable deploy status
 | `faable challenge` | [Faable Challenge](https://faable.com/docs/challenge) bot protection: `sites list`, `sites create` (prints the site key and, once, the secret), `sites update`, `sites delete`, `sites rotate-secret`, `usage` (verifications vs the plan's quota) | [Faable Challenge](https://faable.com/docs/cli#faable-challenge) |
 | `faable auth users` | `list` (FaableQL filters), `get` (federated identities included), `suspend`, `reinstate` | [Users](https://faable.com/docs/cli#users) |
 | `faable auth actions` | Login-flow hooks: `list`, `get --code`, `create`, `update`, `rm` | [Actions](https://faable.com/docs/cli#actions) |
-| `faable auth clients` | OAuth clients: `list`, `get --secret`, `create`, `update` (URLs, profile fields, login methods, `--signup-protection off\|on_risk\|always`), `rm` | [OAuth clients](https://faable.com/docs/cli#oauth-clients) |
+| `faable auth clients` | OAuth clients: `list`, `get --secret`, `create`, `update` (URLs, profile fields, login methods, `--signup-protection off\|on_risk\|always`, `--manual-challenge off\|high_band`), `rm` | [OAuth clients](https://faable.com/docs/cli#oauth-clients) |
 | `faable auth logs` | Audit log (read-only): `list` with filters, `get` | [Audit logs](https://faable.com/docs/cli#audit-logs) |
 
 Every command has `--help` and `--json`. `--app` takes an app id, name or slug.
@@ -175,6 +175,7 @@ faable auth users list --suspended --json | jq -r '.data[].id' | faable auth use
 faable auth actions create -n add-claims -t post-login -f ./claims.js
 faable auth clients create -n my-app --callback https://app.example.com/callback
 faable auth clients update my-app --signup-protection always   # bot check on every signup
+faable auth clients update my-app --manual-challenge high_band # riskiest signups hold a button
 faable auth logs list --origin oauth --status failed --since 2026-08-01
 ```
 
