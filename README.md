@@ -26,6 +26,11 @@ Requires Node.js 22.8 or later.
 npm i -g @faable/faable
 ```
 
+Each product (`deploy`, `auth`, `files`, `challenge`, `mcp`) is a separate package,
+`@faable/cli-<product>`, that the CLI installs the first time you use it. Nothing to do on your
+side; for CI caches, pinned versions and machines without network see
+[Products](https://faable.com/docs/cli#products-and-telemetry).
+
 ## Quick start
 
 ```bash

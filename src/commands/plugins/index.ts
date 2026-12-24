@@ -28,7 +28,8 @@ const short = (p: Product) => p.dir.replace('packages/', '')
 
 const plugins_list: CommandModule<unknown, { json?: boolean }> = {
   command: ['list', 'ls'],
-  describe: 'List the products of the CLI: inside it, or installed and where',
+  describe:
+    'List the products of the CLI, their version and where they are installed',
   builder: yargs => json_option(yargs) as any,
   handler: args => {
     const rows = plugins_status()
@@ -90,7 +91,7 @@ const plugins_install: CommandModule<unknown, InstallArgs> = {
       .option('all', {
         type: 'boolean',
         default: false,
-        description: 'Every product that is not inside the CLI'
+        description: 'Every product of the CLI'
       })
       .option('force', {
         type: 'boolean',
