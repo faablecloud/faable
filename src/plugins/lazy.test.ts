@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import test from 'ava'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { REPO_ROOT } from '../test/cli'
@@ -32,10 +32,18 @@ const code_of = (r: { stderr: string }) =>
   JSON.parse(r.stderr.trim().split('\n').pop()!).error.code
 
 const plugins_dir = mkdtempSync(path.join(tmpdir(), 'faable-lazy-plugins-'))
+// The CLI looks for products in every folder it knows, not only
+// FAABLE_PLUGINS_DIR: an empty home, cache and temporary folder keep out what
+// this machine has installed (and its session), as a fresh CI runner has none.
+const home = mkdtempSync(path.join(tmpdir(), 'faable-lazy-home-'))
+mkdirSync(path.join(home, 'tmp'))
 const env = (extra: Record<string, string> = {}) => {
   const e: Record<string, string> = {
     ...process.env,
     NO_COLOR: '1',
+    HOME: home,
+    XDG_CACHE_HOME: path.join(home, '.cache'),
+    TMPDIR: path.join(home, 'tmp'),
     FAABLE_PLUGINS_DIR: plugins_dir,
     FAABLE_REGISTRY: 'http://127.0.0.1:9'
   }
@@ -220,3 +228,8 @@ if (process.env.FAABLE_TEST_SRC) {
     }
   })
 }
+
+test.after.always(() => {
+  rmSync(plugins_dir, { recursive: true, force: true })
+  rmSync(home, { recursive: true, force: true })
+})
