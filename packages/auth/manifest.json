@@ -2423,7 +2423,7 @@
     {
       "path": "auth clients update",
       "aliases": [],
-      "describe": "Update an OAuth client (name, URLs, profile fields, login methods, signup protection)",
+      "describe": "Update an OAuth client (name, URLs, profile fields, login methods, signup protection, manual challenge)",
       "positionals": [
         {
           "name": "client_id",
@@ -2614,6 +2614,17 @@
             "off",
             "on_risk",
             "always"
+          ]
+        },
+        {
+          "name": "manual-challenge",
+          "aliases": [],
+          "describe": "Hold-to-continue challenge: off, or high_band (the riskiest signups and email codes also hold a button for 1.5 s; needs --signup-protection on_risk or always)",
+          "required": false,
+          "array": false,
+          "choices": [
+            "off",
+            "high_band"
           ]
         }
       ],
@@ -5050,7 +5061,7 @@
     {
       "name": "list_auth_clients",
       "title": "List Auth applications",
-      "description": "The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`).",
+      "description": "The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`) and whether its riskiest signups also hold a button (`signup_manual_challenge`).",
       "command": [
         "auth",
         "clients",
@@ -5064,7 +5075,7 @@
       "listed": {
         "name": "list_auth_clients",
         "title": "List Auth applications",
-        "description": "The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`).",
+        "description": "The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`) and whether its riskiest signups also hold a button (`signup_manual_challenge`).",
         "inputSchema": {
           "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
@@ -6848,7 +6859,7 @@
     {
       "name": "update_auth_client_signup_protection",
       "title": "Change an app's signup bot protection",
-      "description": "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. Nothing else on the app changes.",
+      "description": "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. `manual_challenge: high_band` also asks the riskiest of those requests to press and hold a button for 1.5 s (only while `mode` is not `off`; libraries older than auth-js 3.22.0 get the hardest proof of work instead). Pass `mode`, `manual_challenge` or both. Nothing else on the app changes.",
       "command": [
         "auth",
         "clients",
@@ -6863,7 +6874,7 @@
       "listed": {
         "name": "update_auth_client_signup_protection",
         "title": "Change an app's signup bot protection",
-        "description": "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. Nothing else on the app changes.",
+        "description": "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. `manual_challenge: high_band` also asks the riskiest of those requests to press and hold a button for 1.5 s (only while `mode` is not `off`; libraries older than auth-js 3.22.0 get the hardest proof of work instead). Pass `mode`, `manual_challenge` or both. Nothing else on the app changes.",
         "inputSchema": {
           "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
@@ -6873,13 +6884,21 @@
               "description": "The application: client resource id (client_…) or OAuth client_id"
             },
             "mode": {
+              "description": "off, on_risk (new apps start here) or always",
               "type": "string",
               "enum": [
                 "off",
                 "on_risk",
                 "always"
-              ],
-              "description": "off, on_risk (new apps start here) or always"
+              ]
+            },
+            "manual_challenge": {
+              "description": "off (default) or high_band: the riskiest signups and codes also hold a button",
+              "type": "string",
+              "enum": [
+                "off",
+                "high_band"
+              ]
             },
             "tenant": {
               "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
@@ -6891,8 +6910,7 @@
             }
           },
           "required": [
-            "client",
-            "mode"
+            "client"
           ]
         },
         "annotations": {
@@ -6915,13 +6933,21 @@
             "description": "The application: client resource id (client_…) or OAuth client_id"
           },
           "mode": {
+            "description": "off, on_risk (new apps start here) or always",
             "type": "string",
             "enum": [
               "off",
               "on_risk",
               "always"
-            ],
-            "description": "off, on_risk (new apps start here) or always"
+            ]
+          },
+          "manual_challenge": {
+            "description": "off (default) or high_band: the riskiest signups and codes also hold a button",
+            "type": "string",
+            "enum": [
+              "off",
+              "high_band"
+            ]
           },
           "tenant": {
             "description": "Auth tenant id (account_…). Defaults to the project's tenant (list_auth_tenants when it has several).",
@@ -6933,8 +6959,7 @@
           }
         },
         "required": [
-          "client",
-          "mode"
+          "client"
         ],
         "additionalProperties": false
       },

@@ -21,3 +21,23 @@ export const signup_protection_patch = (
   mode: SignupProtection | undefined
 ): { signup_protection: SignupProtection } | Record<string, never> =>
   mode ? { signup_protection: mode } : {}
+
+// The «hold to continue» challenge on top of the proof of work (auth §672 F2,
+// `signup_manual_challenge`): `high_band` asks the riskiest signups and codes
+// to hold a button for 1.5 s. Only asked while signup protection is not
+// `off`. Absent = `off`. auth takes it on `POST /client/:id` only, so only
+// `clients update` sets it.
+export const MANUAL_CHALLENGE_MODES = ['off', 'high_band'] as const
+export type ManualChallenge = (typeof MANUAL_CHALLENGE_MODES)[number]
+
+export const MANUAL_CHALLENGE_HELP =
+  'Hold-to-continue challenge: off, or high_band (the riskiest signups and email codes also hold a button for 1.5 s; needs --signup-protection on_risk or always)'
+
+export const effective_manual_challenge = (client: unknown): ManualChallenge =>
+  (client as { signup_manual_challenge?: ManualChallenge | null } | null)
+    ?.signup_manual_challenge ?? 'off'
+
+export const manual_challenge_patch = (
+  mode: ManualChallenge | undefined
+): { signup_manual_challenge: ManualChallenge } | Record<string, never> =>
+  mode ? { signup_manual_challenge: mode } : {}

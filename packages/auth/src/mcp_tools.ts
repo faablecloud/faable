@@ -488,7 +488,7 @@ export const TOOLS: ToolDef[] = [
     name: 'list_auth_clients',
     title: 'List Auth applications',
     description:
-      'The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`).',
+      'The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`) and whether its riskiest signups also hold a button (`signup_manual_challenge`).',
     input: { search: z.string().optional(), tenant, project },
     command: ['auth', 'clients', 'list'],
     flags: a => [...opt('-q', a.search), '--limit', '100', ...auth_scope(a)],
@@ -499,7 +499,8 @@ export const TOOLS: ToolDef[] = [
       application_type: c.application_type,
       grant_types: c.grant_types,
       // Absent on clients created before the setting existed: those are off.
-      signup_protection: c.signup_protection ?? 'off'
+      signup_protection: c.signup_protection ?? 'off',
+      signup_manual_challenge: c.signup_manual_challenge ?? 'off'
     })),
     annotations: AUTH_READ,
     example: { search: 'web', tenant: 'account_1' }
@@ -1021,7 +1022,7 @@ export const TOOLS: ToolDef[] = [
     name: 'update_auth_client_signup_protection',
     title: "Change an app's signup bot protection",
     description:
-      "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. Nothing else on the app changes.",
+      "Set how one Auth application protects its signups and passwordless codes from bots: `off` relies on Actions only; `on_risk` asks for a proof-of-work challenge when the request looks automated (Tor, datacenter, odd user agent); `always` makes every signup and code to a new address solve it, and refuses client libraries older than @faable/auth-js 3.4.0 — check the app's auth-js version before choosing it. `manual_challenge: high_band` also asks the riskiest of those requests to press and hold a button for 1.5 s (only while `mode` is not `off`; libraries older than auth-js 3.22.0 get the hardest proof of work instead). Pass `mode`, `manual_challenge` or both. Nothing else on the app changes.",
     input: {
       client: z
         .string()
@@ -1030,17 +1031,30 @@ export const TOOLS: ToolDef[] = [
         ),
       mode: z
         .enum(['off', 'on_risk', 'always'])
+        .optional()
         .describe('off, on_risk (new apps start here) or always'),
+      manual_challenge: z
+        .enum(['off', 'high_band'])
+        .optional()
+        .describe(
+          'off (default) or high_band: the riskiest signups and codes also hold a button'
+        ),
       tenant,
       project
     },
     command: ['auth', 'clients', 'update'],
-    flags: a => [a.client, '--signup-protection', a.mode, ...auth_scope(a)],
+    flags: a => [
+      a.client,
+      ...opt('--signup-protection', a.mode),
+      ...opt('--manual-challenge', a.manual_challenge),
+      ...auth_scope(a)
+    ],
     shape: (c: any) => ({
       id: c.id,
       client_id: c.client_id,
       name: c.name,
-      signup_protection: c.signup_protection ?? 'off'
+      signup_protection: c.signup_protection ?? 'off',
+      signup_manual_challenge: c.signup_manual_challenge ?? 'off'
     }),
     write: true,
     annotations: AUTH_WRITE,

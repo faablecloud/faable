@@ -5,7 +5,10 @@ import { TenantArgs, json_option, tenant_options } from '../options'
 import { print_json } from '../render'
 import { ProfileFieldDeclaration, format_field } from './profile_fields'
 import { resolve_client } from './resolve'
-import { effective_signup_protection } from './signup_protection'
+import {
+  effective_manual_challenge,
+  effective_signup_protection
+} from './signup_protection'
 
 interface ClientsGetArgs extends TenantArgs {
   client_id: string
@@ -57,6 +60,7 @@ export const clients_get: CommandModule<unknown, ClientsGetArgs> = {
       `  Fields:      ${fields ? (fields.length ? fields.map(format_field).join(', ') : 'none') : 'inherited from the tenant'}`
     )
     log.info(`  Signup protection: ${effective_signup_protection(client)}`)
+    log.info(`  Manual challenge:  ${effective_manual_challenge(client)}`)
     log.info(`  Created:     ${client.createdAt ?? '-'}`)
   })
 }

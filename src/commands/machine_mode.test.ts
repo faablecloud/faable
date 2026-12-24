@@ -1057,6 +1057,35 @@ test('auth clients create without the option: nothing sent, the server default s
   }
 })
 
+test('auth clients update --manual-challenge: a patch with only the field', async t => {
+  const api = await start_api()
+  try {
+    const out = await run(
+      ['auth', 'clients', 'update', CLIENT_OLD.id, '--manual-challenge', 'high_band', '--json'],
+      auth_env(api.url)
+    )
+    t.is(out.code, 0, out.stderr)
+    t.deepEqual(auth_writes(api.writes), [`POST /client/${CLIENT_OLD.id}`])
+    t.deepEqual(last_body(api), { signup_manual_challenge: 'high_band' })
+  } finally {
+    api.close()
+  }
+})
+
+test('auth clients update --manual-challenge: only off or high_band, and nothing is sent', async t => {
+  const api = await start_api()
+  try {
+    const out = await run(
+      ['auth', 'clients', 'update', CLIENT_OLD.id, '--manual-challenge', 'always'],
+      auth_env(api.url)
+    )
+    t.not(out.code, 0)
+    t.deepEqual(auth_writes(api.writes), [])
+  } finally {
+    api.close()
+  }
+})
+
 test('auth clients update --signup-protection: a patch with only the mode', async t => {
   const api = await start_api()
   try {

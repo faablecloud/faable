@@ -19,10 +19,15 @@ import {
 } from './profile_fields'
 import { resolve_client } from './resolve'
 import {
+  MANUAL_CHALLENGE_HELP,
+  MANUAL_CHALLENGE_MODES,
+  ManualChallenge,
   SIGNUP_PROTECTION_HELP,
   SIGNUP_PROTECTION_MODES,
   SignupProtection,
+  effective_manual_challenge,
   effective_signup_protection,
+  manual_challenge_patch,
   signup_protection_patch
 } from './signup_protection'
 
@@ -46,6 +51,7 @@ interface ClientsUpdateArgs extends TenantArgs {
   passkeyLogin?: PasskeyChoice
   inheritLoginMethods?: boolean
   signupProtection?: SignupProtection
+  manualChallenge?: ManualChallenge
 }
 
 // The update route replaces each list whole, so every list change here is a
@@ -65,7 +71,7 @@ const edit_list = (
 export const clients_update: CommandModule<unknown, ClientsUpdateArgs> = {
   command: 'update <client_id>',
   describe:
-    'Update an OAuth client (name, URLs, profile fields, login methods, signup protection)',
+    'Update an OAuth client (name, URLs, profile fields, login methods, signup protection, manual challenge)',
   builder: yargs =>
     json_option(tenant_options(yargs))
       .positional('client_id', {
@@ -165,6 +171,10 @@ export const clients_update: CommandModule<unknown, ClientsUpdateArgs> = {
         choices: SIGNUP_PROTECTION_MODES,
         description: SIGNUP_PROTECTION_HELP
       })
+      .option('manual-challenge', {
+        choices: MANUAL_CHALLENGE_MODES,
+        description: MANUAL_CHALLENGE_HELP
+      })
       .conflicts('fields-json', ['add-field', 'remove-field', 'inherit-fields'])
       .conflicts('inherit-fields', ['add-field', 'remove-field'])
       .conflicts('inherit-login-methods', [
@@ -189,6 +199,10 @@ export const clients_update: CommandModule<unknown, ClientsUpdateArgs> = {
       .example(
         '$0 auth clients update my-app --signup-protection always',
         'Make every signup of my-app solve the proof-of-work challenge'
+      )
+      .example(
+        '$0 auth clients update my-app --manual-challenge high_band',
+        'Ask the riskiest signups of my-app to press and hold a button'
       )
       .example(
         '$0 auth clients update my-app --add-callback https://app.example.com/cb',
@@ -269,11 +283,12 @@ export const clients_update: CommandModule<unknown, ClientsUpdateArgs> = {
       ...(web_origins ? { web_origins } : {}),
       ...(profile_fields !== undefined ? { profile_fields } : {}),
       ...(login_methods !== undefined ? { login_methods } : {}),
-      ...signup_protection_patch(args.signupProtection)
+      ...signup_protection_patch(args.signupProtection),
+      ...manual_challenge_patch(args.manualChallenge)
     }
     if (Object.keys(patch).length === 0) {
       throw new Error(
-        'Nothing to update — pass a --name, --description, an --add-*/--remove-* option, --fields-json, --inherit-fields, a login-method option or --signup-protection'
+        'Nothing to update — pass a --name, --description, an --add-*/--remove-* option, --fields-json, --inherit-fields, a login-method option, --signup-protection or --manual-challenge'
       )
     }
 
@@ -283,6 +298,17 @@ export const clients_update: CommandModule<unknown, ClientsUpdateArgs> = {
     log.info(`✅ Updated client "${updated.name}" (${updated.client_id})`)
     if (args.signupProtection !== undefined) {
       log.info(`  Signup protection: ${effective_signup_protection(updated)}`)
+    }
+    if (args.manualChallenge !== undefined) {
+      log.info(`  Manual challenge:  ${effective_manual_challenge(updated)}`)
+      if (
+        effective_manual_challenge(updated) === 'high_band' &&
+        effective_signup_protection(updated) === 'off'
+      ) {
+        log.info(
+          '  ⚠️  Signup protection is off: the manual challenge is only asked while it is on_risk or always'
+        )
+      }
     }
     if (login_methods !== undefined) {
       const now = effective_login_methods(
