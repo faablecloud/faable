@@ -232,7 +232,7 @@ test.serial(
       }
       t.deepEqual(
         plugins.map(p => p.name).sort(),
-        ['auth', 'challenge', 'deploy', 'files', 'mcp']
+        ['auth', 'challenge', 'deploy', 'files', 'flags', 'mcp']
           .map(p => `@faable/cli-${p}`)
           .sort()
       )

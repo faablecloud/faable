@@ -4,7 +4,7 @@ import { INSTALLED } from './installed'
 
 // Every product of the CLI, inside the core or installed, in the order the
 // catalog and the MCP list them.
-const ORDER = ['deploy', 'auth', 'challenge', 'files', 'mcp']
+const ORDER = ['deploy', 'auth', 'challenge', 'flags', 'files', 'mcp']
 const rank = (p: Product) => ORDER.indexOf(p.dir.replace('packages/', ''))
 
 export const PRODUCTS: Product[] = [...EMBEDDED, ...INSTALLED].sort(

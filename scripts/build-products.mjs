@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
-export const PRODUCTS = ['deploy', 'auth', 'files', 'challenge', 'mcp']
+export const PRODUCTS = ['deploy', 'auth', 'files', 'challenge', 'flags', 'mcp']
 // The modules the core hands a product instead of the product bundling its
 // own copy: the kit, and zod — which the kit's tool inputs are made of, and
 // which the MCP SDK reads them with, so there must be one. Must match

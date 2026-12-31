@@ -19,7 +19,7 @@ import {
 // at a registry that is not there, with nothing installed, still answers
 // what the manifests can; a run that did load one fails with
 // plugin_unavailable.
-const INSTALLED = ['challenge', 'files', 'auth', 'mcp', 'deploy']
+const INSTALLED = ['challenge', 'flags', 'files', 'auth', 'mcp', 'deploy']
 type Pins = Record<string, { version: string; integrity: string }>
 const unreachable = (extra: Pins = {}): Pins => ({
   ...Object.fromEntries(

@@ -33,7 +33,7 @@ const require = createRequire(import.meta.url)
 const INSTALLED = JSON.parse(
   readFileSync(path.join(root, 'src', 'plugins', 'installed.json'), 'utf8')
 )
-const EMBEDDED = ['deploy', 'auth', 'challenge', 'files', 'mcp'].filter(
+const EMBEDDED = ['deploy', 'auth', 'challenge', 'flags', 'files', 'mcp'].filter(
   p => !INSTALLED.includes(p)
 )
 

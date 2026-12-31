@@ -43,6 +43,7 @@ const INSTRUCTIONS = `Faable Deploy (apps, deployments, logs, domains, secrets) 
 - Roles (RBAC): "what can X do?" → get_auth_user_access; "who has role R / what does it grant?" → get_auth_role. A role grants permissions of one API to the users it is assigned to (update_auth_user_roles); team roles grant none.
 - "Something keeps my app awake / hammers it": get_app_traffic (\`top_ips\`, \`top_endpoints\`) → add_waf_rule (sink answers 404 without waking the app; monitor first when unsure what a rule would catch) → list_waf_rules.
 - Faable Challenge (bot protection for the user's forms): list_challenge_sites, get_challenge_usage (verifications vs the plan's quota); create_challenge_site returns the site key and, once, the secret — tell the user to store the secret on their server.
+- Faable Flags (features turned on and off without a deploy; \`off\` = nobody, \`preview\` = the space's preview users, \`on\` = every user): "which flags are in preview?" → list_flags with \`state\`; "turn on the flags tagged X" → list_flags with \`tag\` X (show the user which they are), then one set_flags_state with that \`tag\` and \`state\` on — never one call per flag; "who turned it on?" → list_flag_changes. \`on\` reaches every user of the app within seconds, with no deploy: only when the user asked for it.
 - "My app says it has no login method available" (a tenant created before 2026-12-14 may have none; newer ones start with \`email\` and \`database\`): list_auth_connections, then create_auth_connection (local server with --writes; elsewhere tell the user to run \`faable auth connections create -n email -t passwordless_email\`). \`passwordless_email\` (a code by email) needs no setup.
 - Before suspend_auth_user, look the user up with get_auth_user and make sure it is the person the user means; always pass the reason.
 - Writes (create_app, install_blueprint, deploy_directory, suspend_auth_user, revoke_auth_sessions…) exist only when the server runs with --writes (hosted: signed in with OAuth, where the user allows them on the Faable consent screen; or ?mode=write with an API key). If one is missing, tell the user how to enable it instead of saying it cannot be done.
@@ -95,6 +96,10 @@ const NEXT_STEP: Record<string, string> = {
   app_required: 'Pass `app` (id, name or slug).',
   project_required:
     'This account sees several projects: call list_projects and pass `project` (on the hosted server, connecting to /mcp/<project> pins it).',
+  space_required:
+    'Call list_flag_spaces and pass `space` (ask the user which if it is not clear).',
+  state_changed:
+    'Do not retry on your own: tell the user what changed and ask whether it still applies.',
   timeout: 'Faable did not answer in time; retry once, then tell the user.'
 }
 

@@ -24,6 +24,7 @@ const ROOTS: (CommandModule<any, any> | string)[] = [
   'deploy',
   'auth',
   'challenge',
+  'flags',
   'files',
   project,
   organization,

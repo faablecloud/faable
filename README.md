@@ -26,7 +26,7 @@ Requires Node.js 22.8 or later.
 npm i -g @faable/faable
 ```
 
-Each product (`deploy`, `auth`, `files`, `challenge`, `mcp`) is a separate package,
+Each product (`deploy`, `auth`, `files`, `challenge`, `flags`, `mcp`) is a separate package,
 `@faable/cli-<product>`, that the CLI installs the first time you use it. Nothing to do on your
 side; for CI caches, pinned versions and machines without network see
 [Products](https://faable.com/docs/cli#products-and-telemetry).
@@ -52,6 +52,7 @@ faable deploy status
 | `faable deploy domains` | Custom domains: `add` (prints the CNAME), `list`, `check`, `rm` | [Domains](https://faable.com/docs/cli#domains) |
 | `faable deploy waf` | Edge rules: `block` (403), `sink` (404 without waking the app), `list`, `rm` | [Edge rules](https://faable.com/docs/cli#edge-rules-waf) |
 | `faable challenge` | [Faable Challenge](https://faable.com/docs/challenge) bot protection: `sites list`, `sites create` (prints the site key and, once, the secret), `sites update`, `sites delete`, `sites rotate-secret`, `usage` (verifications vs the plan's quota) | [Faable Challenge](https://faable.com/docs/cli#faable-challenge) |
+| `faable flags` | Faable Flags (closed beta), features turned on and off without a deploy: `list`, `get`, `set` (`--state on\|preview\|off`, by key or `--tag`), `create`, `update`, `delete`, `history`, and `spaces`, `preview-users`, `keys` | [Faable Flags](https://faable.com/docs/cli#faable-flags) |
 | `faable auth users` | `list` (FaableQL filters), `get` (federated identities included), `suspend`, `reinstate` | [Users](https://faable.com/docs/cli#users) |
 | `faable auth actions` | Login-flow hooks: `list`, `get --code`, `create`, `update`, `rm` | [Actions](https://faable.com/docs/cli#actions) |
 | `faable auth clients` | OAuth clients: `list`, `get --secret`, `create`, `update` (URLs, profile fields, login methods, `--signup-protection off\|on_risk\|always`, `--manual-challenge off\|high_band`), `rm` | [OAuth clients](https://faable.com/docs/cli#oauth-clients) |
@@ -75,8 +76,9 @@ claude mcp add faable -- npx -y @faable/faable mcp
 By default it exposes reads plus `deploy_app` (build the latest commit server-side).
 `faable mcp --writes` adds the reversible writes: create an app from a repository,
 set environment variables, add a domain, retry or cancel a build, change deploy
-settings, rotate a Challenge secret. `delete_app` and `delete_challenge_site`
-are the local server's only deletions. Secret values are never returned, and
+settings, rotate a Challenge secret, turn feature flags on and off. `delete_app`,
+`delete_challenge_site`, `delete_flag` and `revoke_flag_key` are the local server's
+only deletions. Secret values are never returned, and
 logs come back marked as data, not instructions.
 
 ### Scripting and agents
