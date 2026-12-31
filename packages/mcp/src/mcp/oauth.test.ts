@@ -172,6 +172,7 @@ test.serial('a token for another resource is refused', async t => {
 })
 
 test.serial('FAABLE_MCP_AUTH_ISSUERS decides which issuers are trusted', async t => {
+  const OTHER = 'https://faable.auth.faable.link'
   const api = await start_api()
   const mcp = await start_mcp(api.url)
   const status = async (iss: string) =>
@@ -183,9 +184,9 @@ test.serial('FAABLE_MCP_AUTH_ISSUERS decides which issuers are trusted', async t
       )
     ).status
   try {
-    t.is(await status('https://auth.faable.com'), 401)
-    process.env.FAABLE_MCP_AUTH_ISSUERS = `https://auth.faable.com/, ${AUTH_ISSUER}`
-    t.is(await status('https://auth.faable.com'), 200)
+    t.is(await status(OTHER), 401)
+    process.env.FAABLE_MCP_AUTH_ISSUERS = `${OTHER}/, ${AUTH_ISSUER}`
+    t.is(await status(OTHER), 200)
     t.is(await status(AUTH_ISSUER), 200)
     t.is(await status('https://acme.auth.faable.link'), 401)
   } finally {
