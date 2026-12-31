@@ -171,6 +171,30 @@ test.serial('a token for another resource is refused', async t => {
   }
 })
 
+test.serial('FAABLE_MCP_AUTH_ISSUERS decides which issuers are trusted', async t => {
+  const api = await start_api()
+  const mcp = await start_mcp(api.url)
+  const status = async (iss: string) =>
+    (
+      await rpc(
+        `${mcp.url}/mcp`,
+        { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+        `Bearer ${token({ iss, permissions: 'deploy:read' })}`
+      )
+    ).status
+  try {
+    t.is(await status('https://auth.faable.com'), 401)
+    process.env.FAABLE_MCP_AUTH_ISSUERS = `https://auth.faable.com/, ${AUTH_ISSUER}`
+    t.is(await status('https://auth.faable.com'), 200)
+    t.is(await status(AUTH_ISSUER), 200)
+    t.is(await status('https://acme.auth.faable.link'), 401)
+  } finally {
+    delete process.env.FAABLE_MCP_AUTH_ISSUERS
+    mcp.close()
+    api.close()
+  }
+})
+
 test.serial('the tools are what the permissions allow', async t => {
   const api = await start_api()
   const mcp = await start_mcp(api.url)
