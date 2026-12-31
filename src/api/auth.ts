@@ -16,7 +16,13 @@ import { CLI_CLIENT } from "./client_id";
 //  - bearer: `/me` and everything `faable auth` does, with the token the user
 //    already holds. The strategy asks for the token on every request, so
 //    whatever `loadLiveCredentials` refreshed is what goes on the wire.
-export const AUTH_DOMAIN = "https://faable.auth.faable.link";
+//
+// FAABLE_AUTH_DOMAIN: point the CLI's own login at another auth host (staging,
+// or a domain move without a release). Not FAABLE_AUTH_URL, which picks the
+// tenant `faable auth` manages.
+export const AUTH_DOMAIN = (
+  process.env.FAABLE_AUTH_DOMAIN || "https://auth.faable.com"
+).replace(/\/+$/, "");
 export const CLIENT_ID = "c879023b-e34f-4b0c-a262-210e556bc2e4";
 
 // `faable-cli/<version>` (see client_id.ts).

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import test from "ava";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import { AxiosError } from "axios";
@@ -60,4 +61,26 @@ test("a device-flow error keeps the OAuth body where the login loop reads it, an
   const body = (err as { response?: { data?: { error?: string } } }).response?.data;
   t.is(body?.error, "authorization_pending");
   t.is(c.seen.length, 1, "a POST is never replayed — every pending poll would double");
+});
+
+// A new process each time: the domain is read once, when the module loads.
+const domainWith = (value: string) =>
+  execFileSync(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      "--input-type=module",
+      "-e",
+      `const { AUTH_DOMAIN } = await import(${JSON.stringify(new URL("./auth.ts", import.meta.url).href)}); process.stdout.write(AUTH_DOMAIN)`,
+    ],
+    { env: { ...process.env, FAABLE_AUTH_DOMAIN: value }, encoding: "utf8" },
+  );
+
+test("the login goes to auth.faable.com, or wherever FAABLE_AUTH_DOMAIN says", (t) => {
+  t.is(domainWith(""), "https://auth.faable.com");
+  t.is(
+    domainWith("https://faable.auth.staging.faable.link/"),
+    "https://faable.auth.staging.faable.link",
+  );
 });

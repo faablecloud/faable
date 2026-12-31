@@ -20,7 +20,7 @@ import type { ToolMeta } from '@faable/cli-kit'
 // API keys keep working either way.
 
 export const AUTH_ISSUER =
-  process.env.FAABLE_MCP_AUTH_ISSUER ?? 'https://faable.auth.faable.link'
+  process.env.FAABLE_MCP_AUTH_ISSUER ?? 'https://auth.faable.com'
 
 // The issuers trusted in a token (comma-separated origins), read per call: both
 // hosts of the tenant during a domain move. Empty = only AUTH_ISSUER.
