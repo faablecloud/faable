@@ -22,7 +22,7 @@ export const tenant_options = <T>(yargs: Argv<T>) =>
     .option('auth-url', {
       type: 'string',
       description:
-        'Auth tenant base URL, e.g. https://<slug>.auth.faable.link (env FAABLE_AUTH_URL)'
+        'Auth tenant base URL, e.g. https://<slug>.faableauth.com (env FAABLE_AUTH_URL)'
     })
 
 export interface AuthListArgs extends ListArgs, TenantArgs {

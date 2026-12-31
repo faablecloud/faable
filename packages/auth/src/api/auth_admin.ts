@@ -217,7 +217,7 @@ export class TenantTokenCache {
   }
 }
 
-// The tenant behind an Auth host (`<slug>.auth.faable.link` or a custom
+// The tenant behind an Auth host (`<slug>.faableauth.com` or a custom
 // domain), through the anonymous public lookup. `undefined` when it can't be
 // resolved: the server then picks the tenant from the host, as before.
 export const resolveAccountByHost = async (
