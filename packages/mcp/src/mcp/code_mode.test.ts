@@ -113,6 +113,13 @@ test('the exposed commands and options are exactly the reviewed ones', async t =
       'action pattern user-agent query ip rate burst per app description force',
     'deploy waf list': 'app',
     'deploy waf rm': '<pattern> user-agent query ip action app',
+    'flags create': '<key> space description tag',
+    'flags history': 'limit starting-after all space flag',
+    'flags list': 'space tag state',
+    'flags preview-users update': 'space add remove label',
+    'flags set': '<keys> space state tag',
+    'flags spaces list': '',
+    'flags update': '<key> space description tag clear-tags',
     'project list': 'limit starting-after all q mine',
     whoami: ''
   })
@@ -127,6 +134,9 @@ test('nothing destructive, local, or on this disk is on the object', async t => 
     'deploy domains rm',
     'challenge sites rotate-secret',
     'challenge sites delete',
+    'flags delete',
+    'flags keys create',
+    'flags keys revoke',
     'deploy launch',
     'deploy volumes get',
     'deploy run',

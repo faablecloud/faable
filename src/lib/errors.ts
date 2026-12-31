@@ -16,6 +16,8 @@ export type CliErrorCode =
   | 'confirmation_required' // a prompt nobody can answer (no TTY, no --yes)
   | 'app_required' // the command needs --app and could not infer one
   | 'project_required' // several projects and none chosen: --project
+  | 'space_required' // several Flags spaces in the project and none chosen: --space
+  | 'state_changed' // a flag (or a list) is no longer as it was read: nothing was retried
   | 'name_taken' // the name is another app's in the project, or another connection's in the tenant
   | 'operation_failed' // a queued operation (a volume backup, restore…) ended failed
   | 'usage' // bad invocation: unknown command, missing argument…

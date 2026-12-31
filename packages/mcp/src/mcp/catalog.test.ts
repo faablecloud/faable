@@ -84,6 +84,9 @@ for (const [mode, opts] of MODES) {
       { name: 'get_app', arguments: { app: 7 } }, // not a string
       { name: 'list_auth_users', arguments: {} },
       { name: 'list_challenge_sites', arguments: { extra: 'dropped' } },
+      { name: 'set_flags_state', arguments: { tag: 'x', state: 'on' } }, // a write
+      { name: 'set_flags_state', arguments: { tag: 'x', state: 'yes' } },
+      { name: 'delete_flag', arguments: { key: 'x' } }, // local only
       { name: 'create_app', arguments: { repository: 'a/b' } }, // a write
       { name: 'delete_app', arguments: { app: 'web' } }, // local only
       { name: 'no_such_tool', arguments: {} }

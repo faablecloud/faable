@@ -1,6 +1,6 @@
 ---
 name: faable
-description: Operate Faable with the `faable` CLI — apps, deployments, build and runtime logs, why a deploy failed, traffic, domains, secrets, WAF rules, usage and quota, and Faable Auth users, logins and audit logs. Use when the user asks about their Faable apps or projects, a failed deploy, an app that does not work, its logs or traffic, or the users of their Faable Auth tenant.
+description: Operate Faable with the `faable` CLI — apps, deployments, build and runtime logs, why a deploy failed, traffic, domains, secrets, WAF rules, usage and quota, Faable Flags feature flags, and Faable Auth users, logins and audit logs. Use when the user asks about their Faable apps or projects, a failed deploy, an app that does not work, its logs or traffic, turning a feature flag on or off, or the users of their Faable Auth tenant.
 ---
 
 # Faable CLI
@@ -66,6 +66,8 @@ faable commands --effect read --json  # everything that changes nothing
 | Plan and this period's usage | `faable deploy usage --json` |
 | Deploys left today | `faable deploy quota --json` |
 | Who am I, active project and Auth tenant | `faable whoami --json` |
+| Feature flags, by tag or state (`off`, `preview`, `on`) | `faable flags list [--tag <tag>] [--state preview] --json` |
+| Who changed a flag, and when | `faable flags history --flag <key> --json` |
 | Auth users (FaableQL filters, `--count`) | `faable auth users list --query <q> --json` |
 | Auth audit log (failed logins…) | `faable auth logs list --status failed --since <date> --json` |
 
@@ -88,6 +90,12 @@ the deployment id: no `--app` needed.
   app) or `waf monitor` first when unsure what a rule would catch — a write: ask.
 - **Redeploy / deploy the latest commit** (writes, ask first): `deploy redeploy <deployment_id>` rebuilds a
   failed deployment; `deploy trigger --app <app> --wait` builds the deploy branch server-side.
+- **Turn on the flags tagged X** (a write, ask first): `flags list --tag X --json` to show which they
+  are → one `faable flags set --tag X --state on --json`, never a loop over the keys. `off` is nobody,
+  `preview` only the space's preview users, `on` **every user of the app, within seconds and with no
+  deploy**. The answer has `before` and `after` of each flag: report it. `state_changed` means somebody
+  changed one meanwhile and nothing was set: say what changed, do not retry on your own.
+  `space_required`: pass `--space` (`faable flags spaces list`).
 - **Faable Auth:** "who logged in recently?" → `auth users list --sort -last_login --limit 20 --json`
   (`--last-login-since <date>`); "how many signed up this week?" → `auth users list --created-since
   <date> --count --json`; "why can't X log in?" → `auth users diagnose <email>` and `auth logs list

@@ -1,0 +1,1612 @@
+{
+  "name": "@faable/cli-flags",
+  "contract": 1,
+  "roots": [
+    {
+      "name": "flags",
+      "command": "flags",
+      "aliases": [],
+      "describe": "Faable Flags: turn features on and off without a deploy"
+    }
+  ],
+  "groups": [
+    {
+      "path": "flags",
+      "aliases": []
+    },
+    {
+      "path": "flags spaces",
+      "aliases": []
+    },
+    {
+      "path": "flags preview-users",
+      "aliases": []
+    },
+    {
+      "path": "flags keys",
+      "aliases": []
+    }
+  ],
+  "commands": [
+    {
+      "path": "flags list",
+      "aliases": [
+        "ls"
+      ],
+      "describe": "List a space's flags with their state, by tag or state",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "tag",
+          "aliases": [],
+          "type": "string",
+          "describe": "Only the flags with this tag",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "state",
+          "aliases": [],
+          "type": "string",
+          "describe": "Only the flags in this state",
+          "required": false,
+          "array": false,
+          "choices": [
+            "off",
+            "preview",
+            "on"
+          ]
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "flags get",
+      "aliases": [],
+      "describe": "One flag: its state, description, tags and last change",
+      "positionals": [
+        {
+          "name": "key",
+          "aliases": [],
+          "type": "string",
+          "describe": "Flag key, e.g. new-checkout",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "flags set",
+      "aliases": [],
+      "describe": "Set the state of flags, by key or by tag, all or none: on is everybody, live in seconds, with no deploy",
+      "positionals": [
+        {
+          "name": "keys",
+          "aliases": [],
+          "type": "string",
+          "describe": "Flag keys (or --tag)",
+          "required": false,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "state",
+          "aliases": [],
+          "type": "string",
+          "describe": "off: nobody; preview: only the preview users of the space; on: every user",
+          "required": false,
+          "array": false,
+          "choices": [
+            "off",
+            "preview",
+            "on"
+          ]
+        },
+        {
+          "name": "tag",
+          "aliases": [],
+          "type": "string",
+          "describe": "Every flag with this tag, instead of keys",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags create",
+      "aliases": [],
+      "describe": "Create a flag; it starts off",
+      "positionals": [
+        {
+          "name": "key",
+          "aliases": [],
+          "type": "string",
+          "describe": "Flag key, e.g. new-checkout",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [],
+          "type": "string",
+          "describe": "What the flag turns on",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "tag",
+          "aliases": [],
+          "type": "string",
+          "describe": "A tag (repeatable, up to 10)",
+          "required": false,
+          "array": true
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags update",
+      "aliases": [],
+      "describe": "Change a flag's description or tags (its state: flags set)",
+      "positionals": [
+        {
+          "name": "key",
+          "aliases": [],
+          "type": "string",
+          "describe": "Flag key, e.g. new-checkout",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "description",
+          "aliases": [],
+          "type": "string",
+          "describe": "What the flag turns on",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "tag",
+          "aliases": [],
+          "type": "string",
+          "describe": "The full new list of tags (repeatable; replaces the current one)",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "clear-tags",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Leave it without tags",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags delete",
+      "aliases": [
+        "rm"
+      ],
+      "describe": "Delete a flag, which has to be off (asks first; --yes to skip)",
+      "positionals": [
+        {
+          "name": "key",
+          "aliases": [],
+          "type": "string",
+          "describe": "Flag key, e.g. new-checkout",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "flags spaces list",
+      "aliases": [
+        "ls"
+      ],
+      "describe": "List the project's Flags spaces",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "flags spaces get",
+      "aliases": [],
+      "describe": "One space: its flags by state, preview users and web access",
+      "positionals": [
+        {
+          "name": "space",
+          "aliases": [],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "flags spaces create",
+      "aliases": [],
+      "describe": "Create a space: a set of flags with its own keys and preview users",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "A name for the space, e.g. \"Shop\"",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags preview-users list",
+      "aliases": [
+        "ls"
+      ],
+      "describe": "List who gets the flags in preview",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "flags preview-users add",
+      "aliases": [],
+      "describe": "Let users in on the flags in preview (the others stay)",
+      "positionals": [
+        {
+          "name": "users",
+          "aliases": [],
+          "type": "string",
+          "describe": "User ids (the `sub` of the app's users, e.g. user_…)",
+          "required": true,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "label",
+          "aliases": [],
+          "type": "string",
+          "describe": "A name to tell the user by, when adding only one (not their email)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags preview-users remove",
+      "aliases": [
+        "rm"
+      ],
+      "describe": "Take users out of the flags in preview (the others stay)",
+      "positionals": [
+        {
+          "name": "users",
+          "aliases": [],
+          "type": "string",
+          "describe": "User ids (the `sub` of the app's users, e.g. user_…)",
+          "required": true,
+          "array": true
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags preview-users update",
+      "aliases": [],
+      "describe": "Add and remove preview users in one change (the others stay)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "add",
+          "aliases": [],
+          "type": "string",
+          "describe": "A user id to add (repeatable)",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "remove",
+          "aliases": [],
+          "type": "string",
+          "describe": "A user id to remove (repeatable)",
+          "required": false,
+          "array": true
+        },
+        {
+          "name": "label",
+          "aliases": [],
+          "type": "string",
+          "describe": "A name to tell the user by, when adding only one (not their email)",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags keys list",
+      "aliases": [
+        "ls"
+      ],
+      "describe": "List the keys apps read a space with (never their secret)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    },
+    {
+      "path": "flags keys create",
+      "aliases": [],
+      "describe": "Create a key: a server one prints its secret (shown only once), a web one is public",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "name",
+          "aliases": [],
+          "type": "string",
+          "describe": "What reads with it, e.g. \"shop api\"",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "kind",
+          "aliases": [],
+          "type": "string",
+          "describe": "server: a secret, reads every flag; web: public, for a site without a backend",
+          "required": false,
+          "array": false,
+          "choices": [
+            "server",
+            "web"
+          ],
+          "default": "server"
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "write"
+    },
+    {
+      "path": "flags keys revoke",
+      "aliases": [
+        "rm"
+      ],
+      "describe": "Revoke a key: whatever reads flags with it stops being able to (asks first; --yes to skip)",
+      "positionals": [
+        {
+          "name": "key",
+          "aliases": [],
+          "type": "string",
+          "describe": "Key id (key_…) or name",
+          "required": true,
+          "array": false
+        }
+      ],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "yes",
+          "aliases": [
+            "y"
+          ],
+          "type": "boolean",
+          "describe": "Skip the confirmation prompt",
+          "required": false,
+          "array": false,
+          "default": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "destructive"
+    },
+    {
+      "path": "flags history",
+      "aliases": [],
+      "describe": "Who changed what in a space, newest first (of one flag: --flag)",
+      "positionals": [],
+      "options": [
+        {
+          "name": "json",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Output JSON on stdout (for scripting)",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "aliases": [
+            "n"
+          ],
+          "type": "number",
+          "describe": "Items per page (1-200)",
+          "required": false,
+          "array": false,
+          "default": 50
+        },
+        {
+          "name": "starting-after",
+          "aliases": [
+            "cursor"
+          ],
+          "type": "string",
+          "describe": "Cursor to continue from (the next_cursor of the previous page)",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "all",
+          "aliases": [],
+          "type": "boolean",
+          "describe": "Fetch every page",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "name": "space",
+          "aliases": [
+            "s"
+          ],
+          "type": "string",
+          "describe": "Space id (space_…) or name; not needed when the project has only one",
+          "required": false,
+          "array": false
+        },
+        {
+          "name": "flag",
+          "aliases": [],
+          "type": "string",
+          "describe": "Only the changes of this flag",
+          "required": false,
+          "array": false
+        }
+      ],
+      "default_of_group": false,
+      "hidden": false,
+      "effect": "read"
+    }
+  ],
+  "whoami": false,
+  "mcp_tools": [
+    {
+      "name": "list_flag_spaces",
+      "title": "List Flags spaces",
+      "description": "The project's Faable Flags spaces (feature flags): id, name and how many flags each has. A space is a set of flags with its own preview users. Faable Flags is in closed beta: `not_available` means the project is not in it.",
+      "command": [
+        "flags",
+        "spaces",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_flag_spaces",
+        "title": "List Flags spaces",
+        "description": "The project's Faable Flags spaces (feature flags): id, name and how many flags each has. A space is a set of flags with its own preview users. Faable Flags is in closed beta: `not_available` means the project is not in it.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "List Flags spaces",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_flags",
+      "title": "List feature flags",
+      "description": "The feature flags of a Faable Flags space with their state, description and tags, all or only those with a `tag` or in a `state`; also the space's preview users. A flag is `off` (nobody gets the feature), `preview` (only the preview users of its space do) or `on` (EVERY user does).",
+      "command": [
+        "flags",
+        "list"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_flags",
+        "title": "List feature flags",
+        "description": "The feature flags of a Faable Flags space with their state, description and tags, all or only those with a `tag` or in a `state`; also the space's preview users. A flag is `off` (nobody gets the feature), `preview` (only the preview users of its space do) or `on` (EVERY user does).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "tag": {
+              "description": "Only the flags with this tag",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+            },
+            "state": {
+              "description": "Only the flags in this state",
+              "type": "string",
+              "enum": [
+                "off",
+                "preview",
+                "on"
+              ]
+            }
+          }
+        },
+        "annotations": {
+          "title": "List feature flags",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "tag": {
+            "description": "Only the flags with this tag",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+          },
+          "state": {
+            "description": "Only the flags in this state",
+            "type": "string",
+            "enum": [
+              "off",
+              "preview",
+              "on"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_flag_changes",
+      "title": "Read the history of the flags",
+      "description": "Who changed what in a Faable Flags space and when, newest first, with the value before and after: \"who turned X on?\", \"what changed this morning?\". `actor` is the Faable user id. Of one flag with `flag`.",
+      "command": [
+        "flags",
+        "history"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "list_flag_changes",
+        "title": "Read the history of the flags",
+        "description": "Who changed what in a Faable Flags space and when, newest first, with the value before and after: \"who turned X on?\", \"what changed this morning?\". `actor` is the Faable user id. Of one flag with `flag`.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "flag": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$",
+              "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "cursor": {
+              "description": "next_cursor from the previous page, to continue a listing",
+              "type": "string"
+            }
+          }
+        },
+        "annotations": {
+          "title": "Read the history of the flags",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "flag": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "description": "next_cursor from the previous page, to continue a listing",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_flags_state",
+      "title": "Turn feature flags on or off",
+      "description": "Set the state of several feature flags at once, by `keys` or by `tag` (one of the two), all or none. A flag is `off` (nobody gets the feature), `preview` (only the preview users of its space do) or `on` (EVERY user does). It is live in the user's apps within seconds, with no deploy: `on` opens the feature to all their users, and `off` takes it away from those who had it. Look at the flags with list_flags first, and set `on` only when the user asked for exactly that. Returns `before` and `after` of each flag — tell the user. If somebody changed one meanwhile it fails with state_changed and nothing is set: do not retry without telling the user what changed.",
+      "command": [
+        "flags",
+        "set"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": true
+      },
+      "listed": {
+        "name": "set_flags_state",
+        "title": "Turn feature flags on or off",
+        "description": "Set the state of several feature flags at once, by `keys` or by `tag` (one of the two), all or none. A flag is `off` (nobody gets the feature), `preview` (only the preview users of its space do) or `on` (EVERY user does). It is live in the user's apps within seconds, with no deploy: `on` opens the feature to all their users, and `off` takes it away from those who had it. Look at the flags with list_flags first, and set `on` only when the user asked for exactly that. Returns `before` and `after` of each flag — tell the user. If somebody changed one meanwhile it fails with state_changed and nothing is set: do not retry without telling the user what changed.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "keys": {
+              "description": "The flags to set",
+              "minItems": 1,
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,62}$",
+                "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+              }
+            },
+            "tag": {
+              "description": "Every flag with this tag, instead of keys",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "preview",
+                "on"
+              ],
+              "description": "off: nobody; preview: only the preview users; on: every user"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "annotations": {
+          "title": "Turn feature flags on or off",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true,
+          "idempotentHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "keys": {
+            "description": "The flags to set",
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$",
+              "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+            }
+          },
+          "tag": {
+            "description": "Every flag with this tag, instead of keys",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "off",
+              "preview",
+              "on"
+            ],
+            "description": "off: nobody; preview: only the preview users; on: every user"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "create_flag",
+      "title": "Create a feature flag",
+      "description": "Create a feature flag in a Faable Flags space. It starts `off`: nobody gets the feature until set_flags_state. The app's code has to read it by its key (@faable/flags).",
+      "command": [
+        "flags",
+        "create"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": false
+      },
+      "listed": {
+        "name": "create_flag",
+        "title": "Create a feature flag",
+        "description": "Create a feature flag in a Faable Flags space. It starts `off`: nobody gets the feature until set_flags_state. The app's code has to read it by its key (@faable/flags).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$",
+              "description": "Its key, which the code reads: lowercase letters, digits and dashes, e.g. \"new-checkout\". It cannot be changed."
+            },
+            "description": {
+              "description": "What the flag turns on",
+              "type": "string",
+              "maxLength": 300
+            },
+            "tags": {
+              "description": "Tags to handle flags together",
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+              }
+            }
+          },
+          "required": [
+            "key"
+          ]
+        },
+        "annotations": {
+          "title": "Create a feature flag",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true,
+          "idempotentHint": false
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "Its key, which the code reads: lowercase letters, digits and dashes, e.g. \"new-checkout\". It cannot be changed."
+          },
+          "description": {
+            "description": "What the flag turns on",
+            "type": "string",
+            "maxLength": 300
+          },
+          "tags": {
+            "description": "Tags to handle flags together",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+            }
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "update_flag",
+      "title": "Edit a feature flag",
+      "description": "Change a feature flag's description or tags. `tags` is the FULL new list (read it with list_flags and add or drop entries; [] removes them all). Its state does not change: that is set_flags_state.",
+      "command": [
+        "flags",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": true
+      },
+      "listed": {
+        "name": "update_flag",
+        "title": "Edit a feature flag",
+        "description": "Change a feature flag's description or tags. `tags` is the FULL new list (read it with list_flags and add or drop entries; [] removes them all). Its state does not change: that is set_flags_state.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$",
+              "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "tags": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+              }
+            }
+          },
+          "required": [
+            "key"
+          ]
+        },
+        "annotations": {
+          "title": "Edit a feature flag",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true,
+          "idempotentHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+            }
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "update_flag_preview_users",
+      "title": "Add or remove preview users",
+      "description": "Add or remove the users who get the flags in `preview` of a Faable Flags space; the others stay. It applies to EVERY flag in preview of that space, within seconds. Users are ids of the user's own app (`sub`, e.g. user_… — list_auth_users finds them), not emails.",
+      "command": [
+        "flags",
+        "preview-users",
+        "update"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": true
+      },
+      "listed": {
+        "name": "update_flag_preview_users",
+        "title": "Add or remove preview users",
+        "description": "Add or remove the users who get the flags in `preview` of a Faable Flags space; the others stay. It applies to EVERY flag in preview of that space, within seconds. Users are ids of the user's own app (`sub`, e.g. user_… — list_auth_users finds them), not emails.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "add": {
+              "description": "User ids to add",
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\s-]\\S{0,127}$"
+              }
+            },
+            "remove": {
+              "description": "User ids to remove",
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\s-]\\S{0,127}$"
+              }
+            },
+            "label": {
+              "description": "A name to tell the user by, when adding one; not an email",
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "annotations": {
+          "title": "Add or remove preview users",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true,
+          "idempotentHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "add": {
+            "description": "User ids to add",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[^\\s-]\\S{0,127}$"
+            }
+          },
+          "remove": {
+            "description": "User ids to remove",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[^\\s-]\\S{0,127}$"
+            }
+          },
+          "label": {
+            "description": "A name to tell the user by, when adding one; not an email",
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "write": true
+    },
+    {
+      "name": "delete_flag",
+      "title": "Delete a feature flag",
+      "description": "Delete a feature flag, which has to be `off`. It cannot be undone, and code that still reads it gets it as off — confirm with the user first. Only on the local server with `faable mcp --writes`.",
+      "command": [
+        "flags",
+        "delete"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "delete_flag",
+        "title": "Delete a feature flag",
+        "description": "Delete a feature flag, which has to be `off`. It cannot be undone, and code that still reads it gets it as off — confirm with the user first. Only on the local server with `faable mcp --writes`.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$",
+              "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        },
+        "annotations": {
+          "title": "Delete a feature flag",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "Flag key, e.g. \"new-checkout\" — list_flags shows them"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    },
+    {
+      "name": "revoke_flag_key",
+      "title": "Revoke a Flags key",
+      "description": "Revoke a key an app reads its Faable Flags with, e.g. when it leaked. Whatever uses it stops getting changes, and it cannot be undone — confirm with the user which key first (if the name is wrong, the error lists the keys there are). Only on the local server with `faable mcp --writes`.",
+      "command": [
+        "flags",
+        "keys",
+        "revoke"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "listed": {
+        "name": "revoke_flag_key",
+        "title": "Revoke a Flags key",
+        "description": "Revoke a key an app reads its Faable Flags with, e.g. when it leaked. Whatever uses it stops getting changes, and it cannot be undone — confirm with the user which key first (if the name is wrong, the error lists the keys there are). Only on the local server with `faable mcp --writes`.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+              "type": "string"
+            },
+            "space": {
+              "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+              "type": "string"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "Key id (key_…) or name"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        },
+        "annotations": {
+          "title": "Revoke a Flags key",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Project id, name or slug. Defaults to the active project (`faable project use`).",
+            "type": "string"
+          },
+          "space": {
+            "description": "Space id (space_…) or name — list_flag_spaces shows them. Only needed when the project has several.",
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[^-]",
+            "description": "Key id (key_…) or name"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "write": true,
+      "local_only": true
+    }
+  ]
+}

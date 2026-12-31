@@ -65,12 +65,14 @@ test('by default: reads and deploy_app; the writes only with --writes', t => {
     )
   }
   // Only reads are marked read-only, and the destructive tools — deleting an
-  // app or a Challenge site, rotating a Challenge secret — are writes, local
+  // app, a Challenge site or a flag, revoking a Flags key, rotating a Challenge secret — are writes, local
   // only except the rotation (Marc, 18-11: a leaked secret is urgent and the
   // hosted server still deletes nothing).
   const destructive = [
     'delete_app',
     'delete_challenge_site',
+    'delete_flag',
+    'revoke_flag_key',
     'rotate_challenge_secret'
   ]
   for (const t2 of TOOLS) {

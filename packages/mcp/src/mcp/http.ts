@@ -266,7 +266,7 @@ export const llms_txt = (base = PUBLIC_URL) =>
       : `Endpoint: ${base}/mcp (Streamable HTTP). Authenticate with a Faable API key: \`Authorization: Bearer <key>\` (create one in the dashboard, project settings → API keys). The key belongs to one project and only acts there.`,
     '',
     `- \`${base}/mcp/<project>\` pins every call to one project.`,
-    '- `?mode=write` adds the reversible writes (create apps, set secrets, add domains, retry or cancel builds, change deploy settings, rotate a Challenge secret). Nothing is ever deleted.',
+    '- `?mode=write` adds the reversible writes (create apps, set secrets, add domains, retry or cancel builds, change deploy settings, rotate a Challenge secret, turn feature flags on and off). Nothing is ever deleted.',
     '- `?readonly=1` exposes reads only.',
     '- Code Mode: two tools instead of the list below — `search` returns the TypeScript signatures of Faable CLI commands, and `execute` runs JavaScript that calls them as `faable.deploy.apps.list({ latest: true })` in a sandbox (QuickJS, no network or files), so one call can loop over every app. It is the default with an API key (`?mode=tools` lists the tools instead); with OAuth, ask for it with `?mode=code`. `?mode=code,write` adds the reversible writes.',
     '- Local alternative, no key: `npx -y @faable/faable mcp` (uses `faable login`).',

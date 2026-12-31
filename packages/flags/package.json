@@ -1,0 +1,30 @@
+{
+  "name": "@faable/cli-flags",
+  "version": "0.0.0-development",
+  "description": "faable flags — Faable Flags: turn features on and off without a deploy. A product of the Faable CLI: @faable/faable loads it; it does not run on its own.",
+  "license": "MIT",
+  "author": "Marc Pomar <marc@faable.com>",
+  "homepage": "https://faable.com/docs/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/faablecloud/faable.git",
+    "directory": "packages/flags"
+  },
+  "type": "module",
+  "main": "dist/plugin.js",
+  "files": [
+    "dist",
+    "manifest.json"
+  ],
+  "faable": {
+    "contract": 1,
+    "manifest": "manifest.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "devDependencies": {
+    "@faable/cli-kit": "*"
+  }
+}
