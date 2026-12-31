@@ -22,6 +22,16 @@ import type { ToolMeta } from '@faable/cli-kit'
 export const AUTH_ISSUER =
   process.env.FAABLE_MCP_AUTH_ISSUER ?? 'https://faable.auth.faable.link'
 
+// The issuers trusted in a token (comma-separated origins), read per call: both
+// hosts of the tenant during a domain move. Empty = only AUTH_ISSUER.
+const trusted_issuers = (): string[] => {
+  const listed = (process.env.FAABLE_MCP_AUTH_ISSUERS ?? '')
+    .split(',')
+    .map(i => i.trim().replace(/\/$/, ''))
+    .filter(Boolean)
+  return listed.length ? listed : [AUTH_ISSUER]
+}
+
 export const oauth_enabled = () =>
   !!process.env.FAABLE_MCP_CLIENT_ID && !!process.env.FAABLE_MCP_CLIENT_SECRET
 
@@ -165,7 +175,8 @@ export const verify_access_token = async (
     throw new InvalidToken('malformed token')
   }
   if (header.alg !== 'RS256') throw new InvalidToken('unexpected algorithm')
-  if (claims.iss !== AUTH_ISSUER) throw new InvalidToken('unexpected issuer')
+  if (!trusted_issuers().includes(claims.iss))
+    throw new InvalidToken('unexpected issuer')
   const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud]
   // RFC 8707 / MCP: a token for another resource is not ours to accept.
   if (!aud.includes(resource))
