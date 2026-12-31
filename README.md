@@ -162,7 +162,7 @@ faable deploy domains add app.example.com
 
 `faable auth` manages a [Faable Auth](https://faable.com/docs/auth) tenant and
 reuses your `faable login` session. Point it at your tenant with
-`--auth-url https://<account>.auth.faable.link` (or `FAABLE_AUTH_URL`).
+`--auth-url https://<account>.faableauth.com` (or `FAABLE_AUTH_URL`).
 
 ```bash
 faable auth users list --query email_verified:false --limit 50
