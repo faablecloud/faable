@@ -415,7 +415,7 @@ export const TOOLS: ToolDef[] = [
       limit: z.number().int().min(1).max(100).optional()
     },
     command: ['deploy', 'github', 'repos'],
-    flags: a => [...opt('-q', a.query), ...opt('--limit', a.limit)],
+    flags: a => [...optText('-q', a.query), ...opt('--limit', a.limit)],
     annotations: READ,
     example: { query: 'web', limit: 10 }
   },

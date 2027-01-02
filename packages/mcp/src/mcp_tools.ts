@@ -1,5 +1,5 @@
 import { type ToolDef, version } from '@faable/cli-kit'
-import { READ, cursor, opt, page } from '@faable/cli-kit/src/tools'
+import { READ, cursor, opt, optText, page } from '@faable/cli-kit/src/tools'
 import { z } from 'zod'
 
 // The MCP tools of the core's own commands (who is logged in, the projects),
@@ -37,7 +37,7 @@ export const TOOLS: ToolDef[] = [
     flags: a => [
       '--limit',
       '50',
-      ...opt('-q', a.query),
+      ...optText('-q', a.query),
       ...opt('--starting-after', a.cursor)
     ],
     shape: page((p: any) => ({ id: p.id, name: p.name, slug: p.slug })),

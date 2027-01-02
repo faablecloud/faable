@@ -291,7 +291,7 @@ export const TOOLS: ToolDef[] = [
     },
     command: ['auth', 'users', 'list'],
     flags: a => [
-      ...opt('-q', a.search),
+      ...optText('-q', a.search),
       ...opt('--email', a.email),
       ...(a.suspended === undefined
         ? []
@@ -491,7 +491,12 @@ export const TOOLS: ToolDef[] = [
       'The applications (OAuth clients) of the Auth tenant: web apps, SPAs, native apps and machine-to-machine clients, with the signup bot protection each one applies (`signup_protection`) and whether its riskiest signups also hold a button (`signup_manual_challenge`).',
     input: { search: z.string().optional(), tenant, project },
     command: ['auth', 'clients', 'list'],
-    flags: a => [...opt('-q', a.search), '--limit', '100', ...auth_scope(a)],
+    flags: a => [
+      ...optText('-q', a.search),
+      '--limit',
+      '100',
+      ...auth_scope(a)
+    ],
     shape: page((c: any) => ({
       id: c.id,
       client_id: c.client_id,
@@ -779,7 +784,12 @@ export const TOOLS: ToolDef[] = [
       project
     },
     command: ['auth', 'users', 'suspend'],
-    flags: a => [a.user, '--reason', a.reason, '--yes', ...auth_scope(a)],
+    flags: a => [
+      a.user,
+      ...optText('--reason', a.reason),
+      '--yes',
+      ...auth_scope(a)
+    ],
     write: true,
     annotations: AUTH_WRITE,
     example: { user: 'ana@example.com', reason: 'chargeback' }

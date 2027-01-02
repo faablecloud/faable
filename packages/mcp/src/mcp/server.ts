@@ -19,6 +19,7 @@ import {
   McpError
 } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
+import { tool_argv } from './argv'
 import {
   CodeAccess,
   ExecuteResult,
@@ -117,7 +118,7 @@ export const call_tool = async (
   args: Record<string, unknown>,
   run: (argv: string[], opts: RunOptions) => Promise<CliResult> = run_cli
 ) => {
-  const result = await run([...tool.command, ...tool.flags(args)], {
+  const result = await run(tool_argv(tool, args), {
     input: tool.stdin?.(args),
     ...(tool.timeout_ms ? { timeout_ms: tool.timeout_ms } : {})
   })
